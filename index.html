@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuatro Caminos</title>
+<meta name="claude:search" content="Cuatro Caminos: colección de aventuras conversacionales en primera persona. En la portada eliges una historia; al jugar, una ilustración de lo que ves ocupa la mitad superior y debajo se narra la historia con cuatro botones de decisión. La primera historia, El Faro de Punta Gris, trata de un naufragio en plena tormenta y un faro apagado. Estilo librojuego o «elige tu propia aventura», con sonido, partidas guardadas y varios finales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenso, nocturno, de cuento marinero
+   IDEA: un librojuego ilustrado: grabado arriba, página narrada abajo
+   PICTURE: escenas SVG en capas (tormenta, faro, cabaña, cueva) con lluvia animada
+   COLOUR y TYPE: azul tormenta profundo, espuma pálida, ámbar de farol como acento · IM Fell English SC + Spectral
+   LAYOUT: pantalla partida 50/50, decisiones en rejilla 2×2 */
+:root{color-scheme:dark;--bg:#0b1320;--panel:#101b2c;--ink:#e6ecf3;--mute:#94a3b8;--amb:#ffc46b;--line:#22324a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Spectral,Georgia,serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100dvh;display:grid;grid-template-rows:1fr 1fr;max-width:900px;margin:0 auto}
+.view{position:relative;overflow:hidden;background:#05080f;border-bottom:2px solid var(--line)}
+.view svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s}
+.view svg.out{opacity:0}
+.hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2;pointer-events:none}
+.ttl{font:20px/1 "IM Fell English SC",serif;color:#f3e6c8;text-shadow:0 2px 6px #000}
+.ship{font-size:13px;color:#cfd8e3;text-shadow:0 1px 4px #000;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.meter{width:72px;height:6px;background:#0008;border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--amb);transition:width .5s}
+.rain{animation:fall .7s linear infinite}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(260px)}}
+.flick{animation:flk 2.4s ease-in-out infinite}
+@keyframes flk{50%{opacity:.6}}
+.beam{animation:sweep 5s ease-in-out infinite;transform-box:fill-box}
+@keyframes sweep{50%{opacity:.35}}
+.spin{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:translateX(-40px)}}
+.sweep{animation:swp 2.8s linear infinite}@keyframes swp{from{transform:translateX(-320px)}to{transform:translateX(320px)}}
+.fla{animation:fla .22s ease-in-out infinite alternate;transform-origin:200px 144px}@keyframes fla{to{transform:scale(.94,1.1)}}
+.flash{position:absolute;inset:0;background:#dfe9ff;opacity:0;pointer-events:none;z-index:1}
+.flash.go{animation:fl 1.1s ease-out}
+@keyframes fl{0%{opacity:0}6%{opacity:.75}14%{opacity:.1}22%{opacity:.55}100%{opacity:0}}
+</style>
+<style>
+.home{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:1fr 1fr;max-width:900px;margin:0 auto}
+.home[hidden]{display:none}
+.hpic{position:relative;overflow:hidden;border-bottom:2px solid var(--line)}.hpic svg{position:absolute;inset:0;width:100%;height:100%}
+.hbody{padding:18px max(4vw,16px) calc(16px + env(safe-area-inset-bottom));overflow-y:auto;background:var(--panel)}
+.hbody h1{margin:0;font:clamp(38px,9vw,52px)/1.05 "IM Fell English SC",serif;color:#f3e6c8;text-wrap:balance}
+.hbody .lead{margin:4px 0 16px;color:var(--mute);font-style:italic}
+.card{display:grid;gap:6px;margin-bottom:12px}
+.story{display:grid;gap:3px;width:100%;padding:14px 16px;text-align:left;cursor:pointer;color:var(--ink);background:#16243a;border:1px solid #2c4060;border-left:4px solid var(--amb);border-radius:10px;font:inherit}
+.story:hover{background:#1e3150;border-color:var(--amb)}.story:focus-visible,.cont:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.st{font:24px/1.1 "IM Fell English SC",serif;color:var(--amb)}.sd{font-size:15px;line-height:1.4}.sm{font-size:13px;color:var(--mute)}
+.cont{justify-self:start;min-height:40px;padding:6px 14px;font:600 14px Spectral,serif;color:var(--ink);background:transparent;border:1px solid #2c4060;border-radius:20px;cursor:pointer}
+.cont:hover{border-color:var(--amb);color:var(--amb)}
+.soon{color:var(--mute);font-size:14px;margin:4px 0 0}
+</style>
+<section class="home" id="home" aria-label="Portada">
+<div class="hpic"><svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1424"/><stop offset="1" stop-color="#2a3a52"/></linearGradient><radialGradient id="hmo"><stop offset="0" stop-color="#f6ecd0" stop-opacity=".9"/><stop offset="1" stop-color="#f6ecd0" stop-opacity="0"/></radialGradient><radialGradient id="hl"><stop offset="0" stop-color="#ffd58a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="260" fill="url(#hs)"/>
+<g fill="#dfe6f0"><circle cx="120" cy="38" r="0.6" opacity="0.9"/><circle cx="202" cy="61" r="0.6" opacity="0.4"/><circle cx="34" cy="2" r="0.8" opacity="0.9"/><circle cx="148" cy="102" r="0.6" opacity="0.4"/><circle cx="266" cy="68" r="0.8" opacity="0.6"/><circle cx="399" cy="22" r="0.6" opacity="0.6"/><circle cx="109" cy="120" r="0.6" opacity="0.9"/><circle cx="133" cy="102" r="0.8" opacity="0.4"/><circle cx="84" cy="39" r="0.8" opacity="0.9"/><circle cx="374" cy="109" r="0.8" opacity="0.4"/><circle cx="310" cy="43" r="1.1" opacity="0.6"/><circle cx="259" cy="31" r="0.6" opacity="0.4"/><circle cx="242" cy="35" r="0.6" opacity="0.9"/><circle cx="153" cy="0" r="0.8" opacity="0.9"/><circle cx="360" cy="112" r="0.8" opacity="0.9"/><circle cx="99" cy="52" r="0.8" opacity="0.9"/><circle cx="147" cy="55" r="0.8" opacity="0.4"/><circle cx="119" cy="39" r="0.8" opacity="0.4"/><circle cx="41" cy="5" r="0.8" opacity="0.9"/><circle cx="143" cy="66" r="1.1" opacity="0.9"/><circle cx="241" cy="89" r="0.8" opacity="0.4"/><circle cx="344" cy="25" r="0.6" opacity="0.6"/><circle cx="103" cy="81" r="1.1" opacity="0.6"/><circle cx="141" cy="23" r="0.8" opacity="0.6"/><circle cx="382" cy="75" r="0.8" opacity="0.9"/><circle cx="285" cy="25" r="0.8" opacity="0.4"/><circle cx="31" cy="90" r="0.6" opacity="0.6"/><circle cx="391" cy="74" r="1.1" opacity="0.4"/><circle cx="62" cy="42" r="0.6" opacity="0.6"/><circle cx="235" cy="3" r="0.6" opacity="0.6"/><circle cx="357" cy="10" r="0.8" opacity="0.9"/><circle cx="345" cy="41" r="0.6" opacity="0.6"/><circle cx="147" cy="41" r="0.6" opacity="0.9"/><circle cx="210" cy="110" r="1.1" opacity="0.9"/><circle cx="39" cy="37" r="1.1" opacity="0.4"/><circle cx="227" cy="37" r="0.6" opacity="0.6"/><circle cx="195" cy="76" r="0.6" opacity="0.6"/><circle cx="293" cy="1" r="0.8" opacity="0.4"/><circle cx="232" cy="21" r="0.8" opacity="0.6"/><circle cx="148" cy="73" r="0.6" opacity="0.6"/><circle cx="106" cy="54" r="0.6" opacity="0.4"/><circle cx="30" cy="7" r="0.6" opacity="0.9"/><circle cx="86" cy="76" r="1.1" opacity="0.4"/><circle cx="310" cy="5" r="1.1" opacity="0.6"/><circle cx="298" cy="31" r="0.8" opacity="0.4"/><circle cx="62" cy="106" r="1.1" opacity="0.6"/></g>
+<circle cx="318" cy="58" r="60" fill="url(#hmo)" opacity=".5"/><circle cx="318" cy="58" r="20" fill="#f3ead2"/><circle cx="326" cy="52" r="17" fill="#1a2740"/>
+<path d="M0 150Q60 120 130 138T260 128T400 140V260H0Z" fill="#17222f"/><path d="M0 172Q100 150 200 166T400 160V260H0Z" fill="#111a24"/>
+<path d="M0 214Q120 190 200 196Q290 202 400 186V260H0Z" fill="#0c131b"/>
+<path d="M200 260L194 200M200 260Q150 232 30 226M200 260Q262 228 395 214M194 200Q180 172 150 152M194 200Q230 170 286 150" stroke="#5b5440" stroke-width="9" fill="none" stroke-linecap="round" opacity=".85"/>
+<rect x="196" y="96" width="7" height="110" fill="#3a2b1e"/><rect x="200" y="96" width="3" height="110" fill="#000" opacity=".25"/>
+<path d="M203 104h52l10 9-10 9h-52z" fill="#6e5236"/><path d="M196 128h-52l-10 9 10 9h52z" fill="#5e452d"/><path d="M203 150h46l9 8-9 8h-46z" fill="#6e5236"/><path d="M196 168h-44l-9 8 9 8h44z" fill="#5e452d"/>
+<path d="M203 104h52l10 9" stroke="#8d6c48" stroke-width="2" fill="none"/><path d="M196 128h-52l-10 9" stroke="#7a5b3d" stroke-width="2" fill="none"/>
+<circle cx="203" cy="92" r="40" fill="url(#hl)" class="flick"/><rect x="198" y="84" width="10" height="13" rx="2" fill="#ffd58a" stroke="#2a2420" stroke-width="2"/>
+<g fill="#0a1410"><path d="M30 120L54.2 169.5H43.2L63.0 208.0H46.5L67.4 230H-7.400000000000006L13.5 208.0H-3.0L16.8 169.5H5.800000000000001Z"/><path d="M70 148L87.6 184.0H79.6L94.0 212.0H82.0L97.2 228H42.8L58.0 212.0H46.0L60.4 184.0H52.4Z"/><path d="M360 102L386.4 156.0H374.4L396.0 198.0H378.0L400.8 222H319.2L342.0 198.0H324.0L345.6 156.0H333.6Z"/><path d="M390 130L409.8 170.5H400.8L417.0 202.0H403.5L420.6 220H359.4L376.5 202.0H363.0L379.2 170.5H370.2Z"/><path d="M110 156L118.8 174.0H114.8L122.0 188.0H116.0L123.6 196H96.4L104.0 188.0H98.0L105.2 174.0H101.2Z"/><path d="M300 138L310.12 158.7H305.52L313.8 174.8H306.9L315.64 184H284.36L293.1 174.8H286.2L294.48 158.7H289.88Z"/></g>
+</svg></div>
+<div class="hbody"><h1>Cuatro Caminos</h1><p class="lead">Historias ilustradas donde cada decisión abre un camino distinto.</p><div id="list"></div></div>
+</section>
+<main class="app">
+<section class="view" id="view" aria-label="Lo que ves">
+  <div class="flash" id="flash"></div>
+  <div class="hud"><span class="ttl" id="ttl"></span><span class="ship" id="ship"><span id="mlab"></span> <span class="meter"><i id="mt" style="width:100%"></i></span></span></div>
+</section>
+<style>
+.panel{display:flex;flex-direction:column;padding:14px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));gap:10px;background:var(--panel);overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tools{display:flex;gap:6px;flex:none}
+.tools button,.dlg button{min-height:36px;padding:4px 12px;font:600 13px/1 Spectral,serif;color:var(--ink);background:transparent;border:1px solid #2c4060;border-radius:18px;cursor:pointer}
+.tools button:hover,.dlg button:hover{border-color:var(--amb);color:var(--amb)}
+.tools button:focus-visible,.dlg button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:10;padding:16px}
+.dlg[hidden]{display:none}
+.box{width:min(460px,100%);background:var(--panel);border:1px solid #2c4060;border-radius:12px;padding:18px}
+.box h3{margin:0 0 12px;font:24px/1.1 "IM Fell English SC",serif;color:var(--amb)}
+.slot{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.slot div{flex:1;font-size:14px;line-height:1.3}.slot small{display:block;color:var(--mute);font-size:13px}
+.slot button:disabled{opacity:.35;cursor:default}
+.box .note{font-size:13px;color:var(--mute);margin:10px 0 12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3a2a10;border:1px solid var(--amb);color:#f3e6c8;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:11}
+.toast.on{opacity:1}
+.inv{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}
+.inv span{font-size:13px;padding:1px 9px;border:1px solid var(--line);border-radius:20px;color:var(--amb)}
+.inv em{font-size:13px;color:var(--mute)}
+.txt{flex:1;overflow-y:auto;cursor:pointer;padding-right:4px}
+.txt p{margin:0 0 .6em;max-width:70ch}
+.txt q{font-style:italic;color:#f3e6c8}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{min-height:52px;padding:8px 12px;font:600 15px/1.25 Spectral,serif;color:var(--ink);background:#16243a;border:1px solid #2c4060;border-radius:8px;text-align:left;cursor:pointer;transition:background .15s,opacity .3s}
+.opts button:hover{background:#1e3150;border-color:var(--amb)}
+.opts button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.opts button b{color:var(--amb);margin-right:6px}
+.opts.hide button{opacity:0;pointer-events:none}
+.opts .full{grid-column:1/-1;text-align:center;background:#3a2a10;border-color:var(--amb)}
+.endt{font:26px/1.1 "IM Fell English SC",serif;color:var(--amb);margin:0 0 .4em}
+@media(max-width:600px){body{font-size:16px}.opts button{font-size:14px;min-height:48px}.ttl{font-size:16px}}
+</style>
+<section class="panel">
+  <div class="bar"><div class="inv" id="inv"></div><div class="tools"><button id="snd" aria-pressed="true">Sonido: sí</button><button id="sv">Partidas</button><button id="hm">Inicio</button></div></div>
+  <div class="txt" id="txt" aria-live="polite" title="Toca para mostrar todo el texto"></div>
+  <div class="opts" id="opts"></div>
+</section>
+</main>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="box"><h3 id="dlgt">Partidas guardadas</h3><div id="slots"></div><p class="note">Las partidas se guardan en este navegador. La ranura automática se actualiza con cada decisión.</p><button id="close">Cerrar</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const S={f:{},t:0,scene:null,node:null};
+let N,SC,ITEMS,SND,AMB,OUT,PL,MAXT,STORY;
+const MAXT_FARO=26;
+const has=k=>!!S.f[k];
+const set=(...k)=>k.forEach(x=>S.f[x]=true);
+const ITEMS_FARO={cuchillo:'Cuchillo oxidado',aceite:'Lata de aceite',cerillas:'Cerillas',llave:'Llave de hierro',lente:'Lente de repuesto',leido:'Diario del farero',anciana:'Marta te acompaña',herido:'Tobillo dolorido'};
+
+/* ---------- ilustraciones ---------- */
+const R=(a,b,i)=>a+((i*9301+49297)%233280)/233280*(b-a);
+function rain(o=.35){let l='';for(let i=0;i<70;i++){const x=R(-10,420,i*3),y=R(0,260,i*7);l+=`<line x1="${x}" y1="${y}" x2="${x-5}" y2="${y+13}"/>`}
+ return `<g stroke="rgba(190,215,255,${o})" stroke-width="1"><g class="rain"><g>${l}</g><g transform="translate(0,-260)">${l}</g></g></g>`}
+const sky=(a,b,id='s')=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs><rect width="400" height="260" fill="url(#${id})"/>`;
+function ship(x,y,s,tilt=0){return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${s})"><path d="M-34 0H34L25 11H-25Z" fill="#04070c"/><rect x="-2" y="-40" width="3" height="40" fill="#04070c"/><path d="M1 -38L22 -6H1Z" fill="#17222f"/><path d="M-1 -30L-18 -6H-1Z" fill="#141d29"/><circle cx="-18" cy="5" r="1.6" fill="#ffd27a" class="flick"/><circle cx="12" cy="5" r="1.6" fill="#ffd27a"/></g>`}
+function tower(x,b,h,lit){const w=h*.18,t=h*.11;let st='';for(let i=1;i<5;i+=2){const y1=b-h*i/5,y2=b-h*(i+1)/5;const k1=w-(w-t)*i/5,k2=w-(w-t)*(i+1)/5;st+=`<path d="M${x-k1} ${y1}L${x+k1} ${y1}L${x+k2} ${y2}L${x-k2} ${y2}Z" fill="#7a2f2f" opacity=".75"/>`}
+ return `${lit?`<path class="beam" d="M${x} ${b-h-t*.7}L${x-260} ${b-h-60}L${x-260} ${b-h+40}Z" fill="#ffe7a8" opacity=".55"/><circle cx="${x}" cy="${b-h-t*.7}" r="${t*3}" fill="url(#glow)"/>`:''}
+ <path d="M${x-w} ${b}L${x+w} ${b}L${x+t} ${b-h}L${x-t} ${b-h}Z" fill="#cfcabd"/><path d="M${x} ${b}L${x+w} ${b}L${x+t} ${b-h}L${x} ${b-h}Z" fill="#000" opacity=".25"/>${st}
+ <rect x="${x-t*1.3}" y="${b-h-2}" width="${t*2.6}" height="3" fill="#2a2f38"/><rect x="${x-t*.9}" y="${b-h-t*1.4}" width="${t*1.8}" height="${t*1.4}" fill="${lit?'#ffe9a8':'#1d2836'}" stroke="#2a2f38" stroke-width="1.5"/><path d="M${x-t*1.1} ${b-h-t*1.4}L${x} ${b-h-t*2.2}L${x+t*1.1} ${b-h-t*1.4}Z" fill="#2a2f38"/>`}
+const waves=(y,c,o=1)=>`<path d="M0 ${y}Q25 ${y-6} 50 ${y}T100 ${y}T150 ${y}T200 ${y}T250 ${y}T300 ${y}T350 ${y}T400 ${y}V260H0Z" fill="${c}" opacity="${o}"/>`;
+const pine=(x,b,h,c='#0a1410')=>`<path d="M${x} ${b-h}L${x+h*.22} ${b-h*.55}H${x+h*.12}L${x+h*.3} ${b-h*.2}H${x+h*.15}L${x+h*.34} ${b}H${x-h*.34}L${x-h*.15} ${b-h*.2}H${x-h*.3}L${x-h*.12} ${b-h*.55}H${x-h*.22}Z" fill="${c}"/>`;
+const shipPos=()=>Math.min(S.t/MAXT,1);
+
+const SC_FARO={
+ playa(){const p=shipPos();return sky('#1a2840','#3b4a5e')+`<path d="M0 70Q120 40 220 60T400 50V0H0Z" fill="#0d1726" opacity=".7"/>`+
+  waves(140,'#1b2b3e')+ship(110+p*70,132+p*14,.45+p*.7,-3)+waves(150,'#22374d')+
+  `<path d="M280 150L300 70L340 60L400 64V170Z" fill="#141c26"/><path d="M300 70L340 60L345 80L305 95Z" fill="#232e3b"/>`+tower(352,64,46,has('encendido'))+
+  waves(172,'#2c4760',.9)+`<path d="M0 190Q120 178 230 186T400 182V260H0Z" fill="#6b6352"/><path d="M0 214Q150 204 400 212V260H0Z" fill="#544d40"/>
+  <g transform="translate(70 214) rotate(-12)"><path d="M0 0H90L78 14H8Z" fill="#3b2a1d"/><path d="M8 0H78" stroke="#5a412d" stroke-width="3"/><rect x="20" y="-18" width="4" height="20" fill="#3b2a1d" transform="rotate(30 22 0)"/></g>
+  <rect x="190" y="224" width="44" height="5" fill="#4a3626" transform="rotate(8 210 226)"/>`+rain()},
+ faro(){return sky('#14223a','#2f3e52')+`<circle cx="60" cy="50" r="40" fill="#22314a" opacity=".5"/>`+tower(200,230,190,has('encendido'))+
+  `<rect x="186" y="198" width="28" height="32" rx="13" fill="#2b2118"/><rect x="186" y="198" width="28" height="32" rx="13" fill="none" stroke="#151110" stroke-width="2"/>
+  ${has('abierto')?`<rect x="190" y="202" width="20" height="28" fill="#0a0807"/>`:`<circle cx="208" cy="216" r="4" fill="none" stroke="#9aa0a6" stroke-width="2"/><rect x="204" y="217" width="8" height="7" fill="#7d8389"/>`}
+  <path d="M0 230Q70 214 130 226T270 222T400 228V260H0Z" fill="#1a2028"/><path d="M0 244Q200 232 400 246V260H0Z" fill="#11151b"/>
+  <circle cx="90" cy="236" r="16" fill="#232a33"/><circle cx="318" cy="238" r="22" fill="#20262e"/><path d="M243 120Q252 170 240 226" stroke="#1e3a24" stroke-width="5" fill="none"/><path d="M246 150l8-6M242 180l9 2M246 205l-8-4" stroke="#24452b" stroke-width="3"/>`+rain()},
+ cabana(){return sky('#121d30','#24313f')+pine(40,210,150)+pine(360,215,170)+pine(320,200,120,'#0d1a14')+
+  `<path d="M110 210V140L200 90L290 140V210Z" fill="#3a2b20"/><path d="M200 90L290 140V210H200Z" fill="#000" opacity=".2"/><path d="M98 146L200 82L302 146" stroke="#1d150f" stroke-width="10" fill="none"/>
+  <rect x="140" y="150" width="34" height="28" fill="#ffc46b" class="flick"/><path d="M157 150V178M140 164H174" stroke="#3a2b20" stroke-width="3"/><circle cx="157" cy="164" r="38" fill="url(#glow)" opacity=".5"/>
+  <rect x="216" y="152" width="34" height="58" fill="#20170f"/>${has('abierto_c')?'':`<rect x="236" y="152" width="14" height="58" fill="#120c08"/>`}
+  <rect x="250" y="70" width="14" height="40" fill="#2a2018"/><path d="M0 210Q200 200 400 212V260H0Z" fill="#141a16"/>`+rain(.3)},
+ cabint(){return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs><rect width="400" height="260" fill="#2a1d14"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="0" y="${i*30}" width="400" height="2" fill="#1d140d"/>`).join('')}
+  <rect x="270" y="80" width="100" height="110" fill="#3d2f26"/><rect x="290" y="120" width="60" height="70" fill="#120c09"/>${has('fuego')?`<path d="M300 190Q320 140 340 190Z" fill="#ff9a3c" class="flick"/><circle cx="320" cy="170" r="60" fill="url(#glow)" opacity=".6"/>`:''}
+  <rect x="262" y="72" width="116" height="10" fill="#4a3a2f"/>${has('cerillas')?'':`<rect x="300" y="62" width="16" height="10" fill="#b8402e"/>`}
+  ${has('llave')?'':`<circle cx="70" cy="80" r="3" fill="#888"/><path d="M70 82v20m0 0h6m-6-6h5" stroke="#b9a77a" stroke-width="2.5"/><circle cx="70" cy="80" r="6" fill="none" stroke="#b9a77a" stroke-width="2.5"/>`}
+  <rect x="40" y="250" width="0" height="0"/><path d="M60 175H230V185H60Z" fill="#5a4230"/><rect x="70" y="185" width="8" height="55" fill="#3e2c1f"/><rect x="212" y="185" width="8" height="55" fill="#3e2c1f"/>
+  <rect x="120" y="166" width="40" height="10" fill="#d8cfb6" transform="rotate(-6 140 170)"/><path d="M190 175v-16h10v16" fill="#6b5a3a"/><circle cx="195" cy="155" r="10" fill="url(#glow)"/>
+  <rect y="240" width="400" height="20" fill="#1a110b"/>`},
+ bosque(){return sky('#0b1424','#17241f')+[20,80,150,260,330,390].map((x,i)=>pine(x,240,170+(i%3)*30,i%2?'#07100c':'#0b1712')).join('')+
+  `<path d="M150 240Q170 150 230 150Q290 150 300 240Z" fill="#060a08"/><path d="M168 240Q180 175 228 172Q272 175 284 240Z" fill="#020403"/>
+  ${has('anciana')?'':`<circle cx="120" cy="196" r="34" fill="url(#glow)" class="flick"/><rect x="116" y="190" width="8" height="12" fill="#ffd27a"/><path d="M104 240L112 200H134L140 240Z" fill="#050806"/><circle cx="123" cy="192" r="7" fill="#050806"/>`}
+  <path d="M0 236Q200 226 400 238V260H0Z" fill="#0c1410"/>`+rain(.22)},
+ cueva(){const lit=has('luzcueva'),hi=has('marea')?190:208,rock=lit?'#3b2c20':'#141a20';
+  return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient><radialGradient id="mt" cx=".25" cy=".75" r=".85"><stop offset="0" stop-color="#ffb35c" stop-opacity=".5"/><stop offset=".55" stop-color="#a0581e" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <rect width="400" height="260" fill="#05070a"/>
+  ${lit?`<path d="M110 ${hi}Q130 110 205 92Q280 110 300 ${hi}Z" fill="#2a1e15"/><path d="M150 ${hi}Q165 140 205 128Q250 140 262 ${hi}Z" fill="#1a120c"/>
+   <path d="M228 176H305L300 ${hi}H222Z" fill="#5a4530"/><path d="M228 176H305" stroke="#8a6a48" stroke-width="2"/>
+   ${[[130,150,18],[285,140,14],[175,120,10]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="#4a3826"/>`).join('')}`:''}
+  <path d="M0 0H400V260H330Q340 120 200 60Q60 120 70 260H0Z" fill="${rock}"/>
+  <path d="M40 260Q60 90 200 40Q340 90 360 260" fill="none" stroke="${lit?'#56412d':'#1d252e'}" stroke-width="16"/>
+  ${lit?[[120,96,30],[160,74,22],[215,62,26],[262,74,20],[300,100,28],[95,130,18]].map(([x,y,h])=>`<path d="M${x-7} ${y}L${x} ${y+h}L${x+7} ${y}Z" fill="#5c4630"/><path d="M${x} ${y}L${x} ${y+h}L${x+7} ${y}Z" fill="#000" opacity=".25"/>`).join('')+
+   `<path d="M40 200Q30 150 52 110M352 200Q368 150 345 112" stroke="#8a6a48" stroke-width="3" fill="none" opacity=".6"/>`:''}
+  ${has('lente')?'':`<circle cx="262" cy="168" r="${lit?22:16}" fill="url(#glow)" class="flick"/><ellipse cx="262" cy="170" rx="11" ry="7" fill="#cfe6ff"/>${lit?`<path d="M250 172h24l-3 6h-18z" fill="#8a7a5a"/>`:''}`}
+  <rect y="${hi}" width="400" height="80" fill="${lit?'#1d3a40':'#0f2a3a'}" opacity=".92"/><path d="M0 ${hi}h400" stroke="${lit?'#d7a060':'#4a7a92'}" stroke-width="1.5" stroke-dasharray="20 10"/>
+  ${lit?`${[0,1,2,3].map(i=>`<path d="M${70+i*30} ${hi+12+i*9}h${40-i*6}" stroke="#ffb35c" stroke-width="2" opacity="${.5-i*.1}" class="flick"/>`).join('')}
+   <rect width="400" height="260" fill="url(#mt)" class="flick"/><circle cx="108" cy="182" r="120" fill="url(#glow)" opacity=".35" class="flick"/>
+   <path d="M40 260Q60 230 96 200L110 212Q80 240 76 260Z" fill="#26303c"/><ellipse cx="102" cy="204" rx="13" ry="9" fill="#c08a68"/><path d="M96 198q6-6 12 0" stroke="#9a6a50" stroke-width="2" fill="none"/>
+   <path d="M104 200L114 180" stroke="#d9c49a" stroke-width="2.5"/><path d="M115 167Q121 176 115 182Q109 176 115 167Z" fill="#fff0b8" class="flick"/><circle cx="115" cy="178" r="5" fill="#ff8a2a" opacity=".7"/>`:''}`},
+ faroint(){return `<rect width="400" height="260" fill="#1c1f24"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M0 ${i*30}H400" stroke="#262a30" stroke-width="2"/>`).join('')}
+  <rect x="160" y="0" width="80" height="260" fill="#14171b"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${170+(i%2)*30} ${230-i*34}h60l-${(i%2)*30} 10h-60z" fill="#5b5f66"/>`).join('')}<rect x="198" y="0" width="5" height="240" fill="#3a3e44"/>
+  ${has('aceite')?'':`<rect x="290" y="200" width="20" height="22" fill="#6b6f3a"/>`}<ellipse cx="70" cy="200" rx="28" ry="8" fill="#4a3424"/><rect x="42" y="200" width="56" height="40" fill="#4a3424"/><rect x="42" y="212" width="56" height="3" fill="#2a1d14"/><rect x="96" y="210" width="50" height="34" fill="#3e2c1f" rx="4"/>
+  <rect x="330" y="120" width="12" height="80" fill="#444"/><rect x="333" y="${has('palanca')?150:100}" width="6" height="40" fill="#8a8f96" transform="rotate(${has('palanca')?25:-25} 336 ${has('palanca')?150:140})"/>
+  <rect y="240" width="400" height="20" fill="#111316"/><circle cx="200" cy="10" r="80" fill="#9ab" opacity=".05"/>`},
+ escalera(){let s='';for(let i=0;i<14;i++){const a=i*0.75,r=40+i*12,y=250-i*16;s+=`<path d="M200 ${y}L${200+Math.cos(a)*r} ${y-6+Math.sin(a)*8}L${200+Math.cos(a+.5)*r} ${y+Math.sin(a+.5)*8}Z" fill="${i==6?'#2a2e34':'#6b7078'}" opacity="${1-i*.05}"/>`}
+  return `<defs><radialGradient id="up"><stop offset="0" stop-color="#3b4a60"/><stop offset="1" stop-color="#0a0c10"/></radialGradient></defs><rect width="400" height="260" fill="url(#up)"/><circle cx="200" cy="40" r="30" fill="#7f93ad" opacity=".25"/>${s}<rect x="196" y="0" width="8" height="260" fill="#30343a"/>
+  <rect x="60" y="80" width="10" height="34" fill="#7f9ec2" opacity=".6"/>`},
+ lampara(){const p=shipPos(),lit=has('encendido'),spin=has('girando'),full=has('llena'),nl=has('cambiada');
+  const lc=nl?'#e8f7ff':'#aab8c2';
+  const panel=x=>`<g transform="translate(${x} 0)"><rect x="-20" y="66" width="40" height="110" fill="${nl?'#9fd0f5':'#7d8f9c'}" opacity="${nl?.32:.28}"/>${[7,14,21].map(r=>`<circle cx="0" cy="124" r="${r}" fill="none" stroke="${lc}" stroke-width="1.4" opacity=".75"/>`).join('')}${[84,96,152,164].map(y=>`<path d="M-20 ${y}Q0 ${y-5} 20 ${y}" stroke="${lc}" fill="none" opacity=".6"/>`).join('')}<path d="M-20 66V176" stroke="#56636e" stroke-width="1.6"/></g>`;
+  let panels='';for(let x=140;x<=300;x+=40)panels+=panel(x);
+  return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
+   <clipPath id="lens"><path d="M150 172Q150 78 200 68Q250 78 250 172Z"/></clipPath>
+   <linearGradient id="bm" x1="0" x2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity="0"/><stop offset=".5" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
+  <rect width="400" height="260" fill="#0c1422"/>${[0,1,2,3].map(i=>`<rect x="${i*100+8}" y="20" width="84" height="140" fill="#1b2b42"/>`).join('')}
+  ${waves(130,'#1b2b3e')}${ship(150+p*60,120+p*10,.35+p*.5,-2)}<rect x="0" y="160" width="400" height="100" fill="#22262c"/>${[0,1,2,3,4].map(i=>`<rect x="${i*100}" y="0" width="8" height="165" fill="#2c3036"/>`).join('')}
+  ${lit?`<rect width="400" height="260" fill="#ffcf7a" opacity=".1"/><circle cx="200" cy="125" r="150" fill="url(#glow)" opacity=".55"/>`+
+    (spin?`<rect class="sweep" x="150" y="0" width="100" height="260" fill="url(#bm)"/>`:`<path d="M200 118L400 60V190Z" fill="#fff3c4" opacity=".14"/>`):''}
+  <rect x="158" y="214" width="84" height="26" fill="#6e5a35"/><rect x="158" y="214" width="84" height="4" fill="#a08650"/><rect x="200" y="214" width="42" height="26" fill="#000" opacity=".2"/>
+  <rect x="172" y="176" width="56" height="38" fill="#0f141b" stroke="#a08650" stroke-width="2.5"/>
+  ${full?`<rect x="174" y="183" width="52" height="29" fill="#c88a1f" opacity=".88"/><path d="M174 183h52" stroke="#f3c15a" stroke-width="2"/><path d="M180 189v18" stroke="#f7d27a" stroke-width="2" opacity=".5"/>`:`<rect x="174" y="208" width="52" height="4" fill="#3a2a12"/><path d="M178 190l6 10M215 186l-5 12" stroke="#2a323d" stroke-width="1.2"/>`}
+  <g clip-path="url(#lens)"><rect x="150" y="66" width="100" height="110" fill="#141c28"/>
+   ${lit?`<circle cx="200" cy="128" r="48" fill="url(#glow)"/><g class="fla"><path d="M200 104Q213 126 200 144Q187 126 200 104Z" fill="#fff3c4"/><path d="M200 116Q206 128 200 140Q194 128 200 116Z" fill="#ffffff"/></g>`:`<rect x="197" y="132" width="6" height="12" fill="#2b2b2b"/><path d="M195 132h10" stroke="#555" stroke-width="2"/>`}
+   <g class="${spin?'spin':''}">${panels}</g>
+   ${nl?`<path d="M162 90Q170 80 182 76" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/>`:`<path d="M212 70L222 98L214 118L226 146L218 172" stroke="#0a0f16" stroke-width="2.5" fill="none"/><path d="M222 98L238 104M214 118L198 126" stroke="#0a0f16" stroke-width="1.6"/><path d="M226 146L236 150L230 160Z" fill="#0a0f16"/><rect x="150" y="66" width="100" height="110" fill="#6b6150" opacity=".18"/>`}
+  </g>
+  <path d="M150 172Q150 78 200 68Q250 78 250 172Z" fill="none" stroke="#a08650" stroke-width="3"/><path d="M146 172h108" stroke="#a08650" stroke-width="4"/><path d="M188 68Q200 56 212 68" fill="#a08650"/>`+rain(.2)},
+ marta(){return sky('#0b1424','#16231f')+[25,95,320,385].map(x=>pine(x,262,210,'#08110d')).join('')+
+  `<defs><radialGradient id="lf" cx=".25" cy=".8" r=".9"><stop offset="0" stop-color="#ffc46b" stop-opacity=".5"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient></defs>
+  <rect width="400" height="260" fill="url(#lf)" class="flick"/>
+  <path d="M88 260Q110 178 200 170Q290 178 312 260Z" fill="#2e2a3b"/><path d="M200 172Q290 178 312 260H220Z" fill="#000" opacity=".2"/>
+  <path d="M134 150Q128 58 200 48Q272 58 266 150Q262 192 240 202H160Q137 192 134 150Z" fill="#363250"/>
+  <ellipse cx="200" cy="128" rx="44" ry="54" fill="#cf9f7e"/>
+  <path d="M200 74Q244 80 244 128Q244 178 200 182Q228 150 226 128Q228 100 200 74Z" fill="#6e4636" opacity=".4"/>
+  <path d="M157 104Q166 70 200 70Q234 70 244 104Q228 88 200 89Q172 88 157 104Z" fill="#bdb8ae"/><path d="M160 104q-3 18 2 30M240 104q3 18-2 30" stroke="#bdb8ae" stroke-width="4" fill="none"/>
+  <path d="M181 98q19-5 38 0M185 104q15-4 30 0" stroke="#a5735a" fill="none" stroke-width="1"/>
+  <path d="M171 113q10-6 21 0M208 113q10-6 21 0" stroke="#857a6c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="182" cy="122" rx="5" ry="3.6" fill="#2a1d18"/><ellipse cx="218" cy="122" rx="5" ry="3.6" fill="#2a1d18"/><circle cx="180.5" cy="121" r="1.3" fill="#ffe9c2"/><circle cx="216.5" cy="121" r="1.3" fill="#ffe9c2"/>
+  <path d="M175 129q7 4 14 0M211 129q7 4 14 0" stroke="#9a6c55" fill="none" stroke-width="1.2"/>
+  <path d="M200 120q-4 18-8 24q8 4 14 0" stroke="#8a5a45" fill="none" stroke-width="2"/>
+  <path d="M178 150q-4 8 0 16M222 150q4 8 0 16" stroke="#a5735a" fill="none" stroke-width="1.2"/>
+  <path d="M186 160q14-4 28 0" stroke="#7a4636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M134 150Q140 204 168 214L160 200Q147 180 147 150Q147 102 170 80Q138 96 134 150Z" fill="#2a2640"/><path d="M266 150Q260 204 232 214L240 200Q253 180 253 150Q253 102 230 80Q262 96 266 150Z" fill="#2a2640"/>
+  ${[[150,70],[240,64],[262,120],[140,128]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#cfe2ff" opacity=".7"/>`).join('')}
+  <circle cx="95" cy="200" r="78" fill="url(#glow)" class="flick"/>
+  <path d="M83 172h24l-3-8H86z" fill="#2a2420"/><rect x="82" y="174" width="26" height="36" rx="3" fill="#ffd58a" stroke="#2a2420" stroke-width="3" class="flick"/><path d="M95 174v36M82 192h26" stroke="#2a2420" stroke-width="2"/><path d="M89 164q6-12 12 0" stroke="#2a2420" stroke-width="2.5" fill="none"/>
+  <ellipse cx="95" cy="160" rx="11" ry="7" fill="#b88566"/><path d="M60 260Q70 200 88 166" stroke="#2e2a3b" stroke-width="18" fill="none"/>`+rain(.25)},
+ amanecer(){return sky('#f4a96a','#ffd9a0','sa')+`<circle cx="120" cy="130" r="34" fill="#fff0c8"/>`+waves(130,'#3f6c88')+ship(180,128,.8)+waves(150,'#2f5670')+
+  `<path d="M280 150L300 70L340 60L400 64V170Z" fill="#2b2a30"/>`+tower(352,64,46,true)+waves(175,'#244a62')+`<path d="M0 200Q150 190 400 204V260H0Z" fill="#c9b48e"/>`},
+ naufragio(){return sky('#0a1120','#1d2838')+waves(140,'#132233')+`<path d="M120 150L180 120L260 150Z" fill="#0d151f"/>`+ship(200,130,1.2,24)+waves(150,'#1a2c40')+
+  `<path d="M150 150l-14-30M260 150l18-26" stroke="#c9d6e3" stroke-width="2" opacity=".6"/>`+waves(178,'#21384e')+rain(.45)},
+ ahogado(){let b='';for(let i=0;i<18;i++)b+=`<circle cx="${R(40,360,i)}" cy="${R(20,240,i*5)}" r="${R(2,7,i*11)}" fill="none" stroke="#9cc6e0" opacity=".5"/>`;
+  return sky('#0a3047','#02080d','sw')+`<path d="M0 0H400V30Q200 50 0 30Z" fill="#3d6f8c" opacity=".5"/>`+b},
+};
+
+/* ---------- historia ---------- */
+const N_FARO={
+ inicio:{img:'playa',t:`<p>Despiertas boca abajo sobre la arena helada. La lluvia te golpea la nuca y el mar ruge a pocos metros. No recuerdas cómo has llegado aquí; sólo el crujido de un bote partiéndose contra las rocas.</p><p>Al norte, sobre el acantilado, se alza un faro <b>apagado</b>. Y entre la niebla distingues las luces de un barco que avanza, sin saberlo, directo hacia los arrecifes.</p>`,
+  o:[['Subir por el sendero hacia el faro','faro'],['Registrar los restos del bote','bote'],['Ir hacia la luz de una cabaña','cabana'],['Gritar hacia el barco','gritar']]},
+ bote:{img:'playa',on:()=>set('cuchillo','aceite'),t:`<p>Apartas tablas astilladas. Bajo un banco encuentras una <b>lata de aceite</b> medio llena y un <b>cuchillo oxidado</b>. Te guardas ambos.</p><p>El barco parece un poco más cerca cada vez que levantas la vista.</p>`,
+  o:[['Subir hacia el faro','faro'],['Ir hacia la cabaña','cabana'],['Caminar hacia el bosque','bosque'],['Gritar hacia el barco','gritar']]},
+ gritar:{img:'playa',t:`<p>Gritas hasta quedarte ronco. El viento se traga tu voz antes de que llegue al agua.</p><p>Pero algo se mueve en las dunas: una figura encorvada, con un <b>farol</b>, se aleja hacia los pinos.</p>`,
+  o:[['Seguir a la figura del farol','bosque'],['Subir hacia el faro','faro'],['Registrar los restos del bote','bote'],['Ir hacia la cabaña','cabana']]},
+ faro:{img:'faro',t:()=>has('abierto')?`<p>La puerta del faro está abierta, tal y como la dejaste. El viento silba dentro de la torre.</p>`:`<p>El faro es enorme visto desde abajo, de pintura roja desconchada. La puerta de hierro está cerrada con un <b>candado</b> oxidado. En la parte trasera, una enredadera trepa hasta una ventana rota.</p>`,
+  o:()=>has('abierto')?[['Entrar en el faro','faroint'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque'],['Bajar a la playa','playa2']]:
+   [['Abrir el candado con una llave',()=>has('llave')?'abrir':'sinllave'],['Forzarlo con el cuchillo',()=>has('cuchillo')?'forzar':'sinnada'],['Trepar por la enredadera','trepar'],['Volver a la playa','playa2']]},
+ sinllave:{img:'faro',t:`<p>Palpas tus bolsillos. No tienes ninguna llave. Quizá alguien en la isla tenga una.</p>`,o:()=>N.faro.o()},
+ sinnada:{img:'faro',t:`<p>Tiras del candado con las manos desnudas. Sólo consigues cortarte con el óxido. Necesitas algo con lo que hacer palanca.</p>`,o:()=>N.faro.o()},
+ abrir:{img:'faro',on:()=>set('abierto'),t:`<p>La llave gira con un chasquido seco. El candado cae al barro y la puerta se abre con un gemido de bisagras.</p>`,o:[['Entrar','faroint'],['Mirar el mar antes de entrar','mirarmar'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque']]},
+ forzar:{img:'faro',on:()=>set('abierto'),t:`<p>Metes la hoja en el arco del candado y empujas con todo tu peso. El cuchillo se parte… pero el candado también. La puerta cede.</p>`,o:[['Entrar','faroint'],['Mirar el mar antes de entrar','mirarmar'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque']]},
+ trepar:{img:'faro',on:()=>set('abierto','herido'),t:`<p>La enredadera resbala. A mitad de camino una rama se suelta y caes de lado sobre el tobillo. Apretando los dientes, vuelves a subir y te cuelas por la ventana. Desde dentro descorres el cerrojo de la puerta.</p>`,o:[['Mirar alrededor','faroint'],['Subir la escalera de inmediato','escalera'],['Salir a por ayuda','cabana'],['Descansar un momento','descanso']]},
+ descanso:{img:'faroint',t:`<p>Te sientas en un barril. El dolor afloja un poco, pero cada minuto cuenta: por la tronera ves las luces del barco cada vez más grandes.</p>`,o:[['Subir la escalera','escalera'],['Registrar la planta baja','faroint'],['Salir','faro'],['Tirar de la palanca','palanca']]},
+ mirarmar:{img:'playa',t:`<p>Desde el acantilado el barco se ve con claridad: un pesquero grande, con la proa apuntando al arrecife. Calculas que no le queda mucho.</p>`,o:[['Entrar al faro','faroint'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque'],['Volver a la playa','playa2']]},
+ playa2:{img:'playa',t:`<p>Vuelves a la orilla. La marea ha subido y las olas ya lamen los restos del bote.</p>`,o:[['Registrar los restos del bote','bote'],['Subir hacia el faro','faro'],['Ir a la cabaña','cabana'],['Caminar hacia el bosque','bosque']]},
+ cabana:{img:'cabana',t:`<p>Una cabaña de pescador, con humo frío en la chimenea y una ventana iluminada por una vela. La puerta está entornada.</p>`,
+  o:[['Entrar','cabint'],['Mirar por la ventana','ventana'],['Llamar a la puerta','llamar'],['Ir al faro','faro']]},
+ ventana:{img:'cabana',t:`<p>Por el cristal empañado ves una mesa con un cuaderno abierto, una vela casi consumida y, colgada de un clavo, una <b>llave grande de hierro</b>. No hay nadie.</p>`,o:[['Entrar','cabint'],['Llamar a la puerta','llamar'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
+ llamar:{img:'cabana',t:`<p>Golpeas la puerta. Nadie responde, pero la puerta se abre un palmo más con el viento, como invitándote.</p>`,o:[['Entrar','cabint'],['Mirar por la ventana','ventana'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
+ cabint:{img:'cabint',on:()=>set('abierto_c'),t:()=>`<p>Huele a sal y a tabaco viejo. Sobre la mesa, un <b>diario</b> abierto. ${has('cerillas')?'':'En la repisa de la chimenea, una caja de <b>cerillas</b>. '}${has('llave')?'':'Junto a la puerta, una <b>llave</b> cuelga de un clavo.'}</p>`,
+  o:()=>[[has('cerillas')?'Encender la chimenea':'Coger las cerillas',has('cerillas')?'fuego':'cerillas'],['Leer el diario','diario'],[has('llave')?'Registrar los cajones':'Coger la llave',has('llave')?'cajones':'llave'],['Salir','cabana']]},
+ cerillas:{img:'cabint',on:()=>set('cerillas'),t:`<p>La caja está seca. Dentro quedan <b>siete cerillas</b>. Las guardas en el bolsillo interior, lejos de la lluvia.</p>`,o:()=>N.cabint.o()},
+ llave:{img:'cabint',on:()=>set('llave'),t:`<p>Descuelgas la <b>llave</b>. Es pesada, con una etiqueta de cuero gastada: «FARO».</p>`,o:()=>N.cabint.o()},
+ cajones:{img:'cabint',t:`<p>Sólo encuentras anzuelos, una foto de una pareja frente al faro y una carta sin enviar firmada por «Marta».</p>`,o:()=>N.cabint.o()},
+ fuego:{img:'cabint',on:()=>set('fuego'),t:`<p>Gastas tiempo en prender la leña húmeda. El calor te devuelve el pulso a los dedos… pero fuera el barco no se detiene por tu comodidad.</p>`,o:()=>N.cabint.o()},
+ diario:{img:'cabint',on:()=>set('leido'),t:`<p>Última entrada, con letra temblorosa:</p><p><q>La lámpara quema aceite, que no se olvide. La lente se rajó con la última helada; guardé la de repuesto en la cueva, a salvo de ladrones. Si el mecanismo se atasca: dos golpes secos a la palanca de abajo. Y nunca entréis en la cueva con la marea subiendo.</q></p>`,o:()=>N.cabint.o()},
+ bosque:{img:'bosque',on:()=>{delete S.f.luzcueva},t:()=>has('anciana')?`<p>Los pinos crujen con el viento. Entre las raíces se abre la boca negra de una <b>cueva</b>.</p>`:`<p>Entre los pinos retorcidos brilla un farol. Lo sostiene una figura encorvada, de espaldas, frente a la boca negra de una <b>cueva</b>.</p>`,
+  o:()=>has('anciana')?[['Entrar en la cueva','cueva'],['Ir al faro','faro'],['Ir a la cabaña','cabana'],['Volver a la playa','playa2']]:[['Acercarte a la figura','anciana'],['Entrar en la cueva','cueva'],['Esconderte y observar','observar'],['Volver a la playa','playa2']]},
+ observar:{img:'bosque',t:`<p>La figura no se mueve. Murmura algo, como una oración, mirando hacia el mar. Es una mujer mayor, empapada. No parece peligrosa.</p>`,o:[['Acercarte a ella','anciana'],['Entrar en la cueva','cueva'],['Ir a la cabaña','cabana'],['Ir al faro','faro']]},
+ anciana:{img:'marta',t:`<p>La mujer se vuelve, sobresaltada. <q>¿Eres del bote? Dios mío…</q> Se llama Marta. <q>Mi marido era el farero. Murió hace un mes y nadie ha vuelto a encenderlo. Ese barco… lo patronea mi hijo.</q></p>`,
+  o:[['Pedirle la llave del faro','anciana_llave'],['Preguntar por la cueva','anciana_cueva'],['Pedirle que te acompañe','anciana_ven'],['Prometerle ayuda y marcharte','faro']]},
+ anciana_llave:{img:'marta',t:()=>has('llave')?`<p><q>¿La llave? Ya la llevas tú, la del clavo de mi cabaña.</q> Sonríe con tristeza.</p>`:`<p><q>Está colgada en mi cabaña, junto a la puerta. Ve, coge lo que necesites.</q></p>`,o:[['Preguntar por la cueva','anciana_cueva'],['Pedirle que te acompañe','anciana_ven'],['Ir a la cabaña','cabana'],['Ir al faro','faro']]},
+ anciana_cueva:{img:'marta',t:`<p><q>Ahí guardaba Tomás sus cosas del faro. Pero cuidado: con la marea alta se inunda entera. Yo ya no tengo piernas para entrar.</q></p>`,o:[['Entrar en la cueva','cueva'],['Pedirle que te acompañe','anciana_ven'],['Ir al faro','faro'],['Ir a la cabaña','cabana']]},
+ anciana_ven:{img:'marta',on:()=>set('anciana'),t:`<p>Marta asiente y se ajusta el chal. <q>Conozco ese faro mejor que nadie. Vamos.</q> Su farol os abre camino.</p>`,o:[['Ir al faro juntos','faro'],['Entrar antes en la cueva','cueva'],['Pasar por la cabaña','cabana'],['Bajar a la playa','playa2']]},
+ cueva:{img:'cueva',t:()=>`<p>El agua te llega por los tobillos y está helada. ${has('lente')?'Ya no queda nada que buscar aquí.':'Al fondo, algo refleja una luz pálida: un objeto de cristal envuelto en lona.'} Oyes el mar entrar por alguna grieta.</p>`,
+  o:()=>[['Avanzar hasta el fondo',()=>has('lente')?'cueva':(has('luzcueva')||has('anciana')?'lente':'oscuro')],['Encender una cerilla',()=>has('cerillas')?'luzcueva':'sinluz'],['Esperar a que baje el agua','marea'],['Salir de la cueva','bosque']]},
+ luzcueva:{img:'cueva',on:()=>set('luzcueva'),t:`<p>La cerilla chisporrotea y alumbra un pasillo de roca con un saliente seco al fondo. Ahora ves el camino.</p>`,o:()=>N.cueva.o()},
+ sinluz:{img:'cueva',t:`<p>No tienes con qué alumbrarte. La oscuridad es casi total.</p>`,o:()=>N.cueva.o()},
+ oscuro:{img:'cueva',on:()=>set('herido'),t:`<p>Avanzas a ciegas. Tropiezas con una roca sumergida y te golpeas la rodilla. No ves nada; mejor no seguir así.</p>`,o:()=>N.cueva.o()},
+ lente:{img:'cueva',on:()=>set('lente','marea'),t:`<p>Alcanzas el saliente y desenvuelves la lona: una <b>lente de faro</b> intacta, pesada como una piedra. En ese momento el agua te sube de golpe hasta las rodillas. ¡La marea!</p>`,o:[['Salir corriendo','bosque'],['Sujetar la lente y nadar','bosque'],['Buscar algo más','ahogado'],['Esperar a que pase la ola','ahogado']]},
+ marea:{img:'cueva',on:()=>set('marea'),t:`<p>Esperas. El agua no baja: sube. Ya te llega a la cintura y la corriente tira de ti hacia el interior.</p>`,o:[['Salir ahora mismo','bosque'],['Aferrarte a la roca','ahogado'],['Seguir esperando','ahogado'],['Nadar hacia el fondo','ahogado']]},
+ faroint:{img:'faroint',t:()=>`<p>La planta baja es de piedra fría. Una escalera de caracol se pierde hacia arriba. Hay barriles vacíos${has('aceite')?'':', una lata de <b>aceite</b> en el suelo'} y, en la pared, una <b>palanca</b> de hierro unida a una cadena que sube por el hueco.</p>${has('anciana')?'<p><q>Arriba está la lámpara</q>, dice Marta. <q>Yo te espero aquí con la palanca.</q></p>':''}`,
+  o:()=>[['Subir la escalera','escalera'],[has('aceite')?'Registrar los barriles':'Coger la lata de aceite',has('aceite')?'barriles':'cogeaceite'],['Tirar de la palanca','palanca'],['Salir','faro']]},
+ cogeaceite:{img:'faroint',on:()=>set('aceite'),t:`<p>La lata pesa: está casi llena de <b>aceite</b> de lámpara.</p>`,o:()=>N.faroint.o()},
+ barriles:{img:'faroint',t:`<p>Vacíos, salvo por telarañas y un olor rancio a queroseno.</p>`,o:()=>N.faroint.o()},
+ palanca:{img:'faroint',on:()=>{S.f.palanca=!S.f.palanca},t:`<p>La palanca cede con un chirrido. Arriba, en lo alto de la torre, algo metálico golpea. Luego, silencio.</p>`,o:()=>N.faroint.o()},
+ escalera:{img:'escalera',t:()=>`<p>Ciento veinte escalones en espiral. ${has('herido')?'Cada paso te arranca una punzada de dolor. ':''}A mitad de camino, un peldaño está <b>roto</b> y deja ver el vacío.</p>`,
+  o:[['Saltar el peldaño roto',()=>has('herido')?'caida':'lampara'],['Pasar pegado a la pared','lampara'],['Mirar por la tronera','tronera'],['Bajar','faroint']]},
+ caida:{img:'escalera',t:`<p>Saltas, pero el tobillo dolorido te falla. Te agarras al pasamanos en el último momento, con las piernas colgando. Con un esfuerzo enorme logras subir.</p>`,o:[['Seguir subiendo','lampara'],['Bajar','faroint'],['Mirar por la tronera','tronera'],['Recuperar el aliento','lampara']]},
+ tronera:{img:'playa',t:`<p>Por la estrecha tronera ves el barco. Ya distingues su nombre en la proa: <i>Tomás II</i>. Está peligrosamente cerca del arrecife.</p>`,o:[['Subir corriendo','lampara'],['Bajar','faroint'],['Pasar pegado a la pared','lampara'],['Saltar el peldaño','lampara']]},
+ lampara:{img:'lampara',t:()=>`<p>La sala de la lámpara. Cristales cubiertos de salitre y, en el centro, el gran quemador rodeado por la lente${has('lente')?'':', <b>rajada</b> de arriba abajo'}. ${has('llena')?'El depósito está lleno.':'El depósito está seco.'}</p><p>Abajo, el barco sigue acercándose.</p>`,
+  o:()=>[has('llena')?['Revisar el depósito','revisar']:['Llenar el depósito de aceite',()=>has('aceite')?'llenar':'sinaceite'],has('cambiada')?['Limpiar la lente nueva','limpiar']:has('lente')?['Cambiar la lente rajada','cambiar']:['Examinar la lente','examinar'],['Encender la lámpara',()=>!has('llena')?'seco':has('cerillas')?'encender':'sincerillas'],['Bajar','escalera']]},
+ revisar:{img:'lampara',t:`<p>El aceite brilla ámbar tras el cristal del depósito, hasta arriba. Suficiente para toda la noche.</p>`,o:()=>N.lampara.o()},
+ limpiar:{img:'lampara',t:`<p>Pasas la manga por los prismas. La lente nueva devuelve tu reflejo multiplicado.</p>`,o:()=>N.lampara.o()},
+ llenar:{img:'lampara',on:()=>set('llena'),t:`<p>Vacías la lata en el depósito. El olor a aceite llena la sala. Ya sólo falta la llama.</p>`,o:()=>N.lampara.o()},
+ sinaceite:{img:'lampara',t:`<p>No llevas aceite. Sin combustible, esta lámpara no prenderá.</p>`,o:()=>N.lampara.o()},
+ examinar:{img:'lampara',t:`<p>La grieta atraviesa los prismas. Encendida así, la luz saldría débil y dispersa. Tal vez haya un repuesto en algún sitio.</p>`,o:()=>N.lampara.o()},
+ cambiar:{img:'lampara',on:()=>set('cambiada'),t:`<p>Desmontas la lente rota y encajas la nueva. Los prismas brillan limpios incluso en la oscuridad.</p>`,o:()=>N.lampara.o()},
+ seco:{img:'lampara',t:`<p>Frotas la mecha, pero el depósito está seco. Primero necesita aceite.</p>`,o:()=>N.lampara.o()},
+ sincerillas:{img:'lampara',t:`<p>Buscas en tus bolsillos algo con lo que encender la mecha. Nada. Necesitas fuego.</p>`,o:()=>N.lampara.o()},
+ encender:{img:'lampara',on:()=>set('encendido'),t:()=>`<p>La cerilla prende la mecha y una llama blanca crece tras la lente. ¡Luz! Pero el haz se queda <b>fijo</b>, sin girar: un faro quieto no avisa de nada.</p>${has('leido')?'<p>Recuerdas el diario: <q>dos golpes secos a la palanca de abajo</q>.</p>':''}`,
+  o:[['Empujar la lente a mano','empujar'],['Bajar y golpear la palanca dos veces',()=>has('anciana')?'fin':'bajarpalanca'],['Gritar a quien esté abajo',()=>has('anciana')?'marta':'eco'],['Esperar a que gire sola','naufragio']]},
+ empujar:{img:'lampara',on:()=>set('quemado'),t:`<p>Apoyas las manos en el armazón ardiente y empujas. La lente se mueve unos grados… y se vuelve a detener. Te has quemado las palmas.</p>`,o:[['Bajar a la palanca',()=>has('anciana')?'fin':'bajarpalanca'],['Seguir empujando','naufragio'],['Gritar a quien esté abajo',()=>has('anciana')?'marta':'eco'],['Esperar','naufragio']]},
+ eco:{img:'lampara',t:`<p>Tu grito rebota por la torre vacía. Nadie responde. Estás solo.</p>`,o:[['Bajar corriendo a la palanca','bajarpalanca'],['Empujar la lente','empujar'],['Esperar','naufragio'],['Rezar','naufragio']]},
+ marta:{img:'lampara',t:`<p><q>¡Ya voy!</q> grita Marta desde abajo. Oyes dos golpes secos de hierro.</p>`,o:[['Mirar la lente','gira'],['Asomarte al mar','gira'],['Dar las gracias a Marta','gira'],['Contener el aliento','gira']]},
+ bajarpalanca:{img:'faroint',t:()=>`<p>Bajas los ciento veinte escalones ${has('herido')?'cojeando ':''}a toda prisa y agarras la palanca.</p>`,o:[['Dos golpes secos','gira'],['Un tirón largo','naufragio'],['Tres golpes','naufragio'],['Arrancarla con fuerza','naufragio']]},
+ gira:{img:'lampara',on:()=>set('girando'),t:()=>`<p>${has('anciana')?'La cadena tiembla dentro del hueco de la torre':'Subes de nuevo, sin aliento'}. Con un chasquido metálico la lente empieza a <b>girar</b>, cada vez más deprisa, y el haz barre el mar como una espada de luz.</p>${has('cambiada')?'<p>El rayo sale limpio y potente a través de los prismas nuevos.</p>':'<p>Pero a través de la grieta la luz se quiebra y llega débil.</p>'}`,o:[['Mirar hacia el barco','fin'],['Salir al balcón','fin'],['Seguir el haz con la vista','fin'],['Esperar','fin']]},
+ fin:{go:()=>(has('cambiada')?'final_bueno':'final_medio')},
+ final_bueno:{img:'amanecer',end:'Final: El faro vive',t:()=>`<p>Con un chasquido el mecanismo arranca y el haz empieza a girar, limpio y poderoso, barriendo el mar. A lo lejos, el barco vira bruscamente y bordea el arrecife.</p><p>Al amanecer, el <i>Tomás II</i> atraca en la cala. ${has('anciana')?'Marta corre por la arena hacia su hijo. Luego se vuelve hacia ti y no necesita decir nada.':'Los pescadores suben al faro buscando a quien lo encendió, y te encuentran dormido junto a la lámpara.'}</p>`},
+ final_medio:{img:'naufragio',end:'Final: Luz rota',t:`<p>El haz gira, pero sale débil y quebrado por la grieta de la lente. El barco lo ve demasiado tarde: vira y roza el arrecife con un crujido terrible.</p><p>No se hunde. Al amanecer la tripulación llega a nado y en botes a la orilla, magullada pero viva. Te preguntas qué habría pasado con una lente intacta.</p>`},
+ naufragio:{img:'naufragio',end:'Final: El arrecife',t:`<p>Las luces del barco se inclinan de pronto. Un estruendo de madera y metal llega a través de la tormenta. El faro no ha avisado a tiempo.</p><p>Te quedas mirando el mar negro hasta que la lluvia lo borra todo.</p>`},
+ ahogado:{img:'ahogado',end:'Final: La marea',t:`<p>La corriente te arranca de la roca. El agua helada te cubre la cabeza y la cueva se convierte en un pozo negro.</p><p>El farero lo dejó escrito: nunca con la marea subiendo.</p>`},
+};
+
+/* ---------- audio (todo sintetizado con Web Audio) ---------- */
+const A={ctx:null,on:true};
+try{A.on=localStorage.getItem('faro-sonido')!=='0'}catch(e){}
+// [lluvia, viento, mar, filtro de interior]
+const AMB_FARO={playa:[1,1,1,14000],faro:[1,1.1,.6,14000],cabana:[.9,.8,.35,14000],cabint:[.45,.5,.15,650],bosque:[.7,1.2,.2,7000],cueva:[0,.25,.9,450],faroint:[.35,.9,.3,600],escalera:[.3,1,.2,520],lampara:[.8,1.2,.5,2200],amanecer:[0,.15,.8,5000],naufragio:[1.2,1.3,1.2,14000],ahogado:[0,0,1,240]};
+const OUT_FARO=['playa','faro','cabana','bosque','naufragio'];
+function noiseBuf(brown){const c=A.ctx,len=c.sampleRate*4,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}return b}
+function layer(buf,ftype,f,q,base,lfoF,lfoAmt,modFreq){const c=A.ctx,s=c.createBufferSource();s.buffer=buf;s.loop=true;s.start();
+  const fl=c.createBiquadFilter();fl.type=ftype;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=base;const k=c.createGain();k.gain.value=0;
+  if(lfoF){const o=c.createOscillator();o.frequency.value=lfoF;const og=c.createGain();og.gain.value=lfoAmt;o.connect(og).connect(g.gain);o.start()}
+  if(modFreq){const o=c.createOscillator();o.frequency.value=modFreq[0];const og=c.createGain();og.gain.value=modFreq[1];o.connect(og).connect(fl.frequency);o.start()}
+  s.connect(fl).connect(g).connect(k).connect(A.muff);return k}
+function initAudio(){
+  if(A.ctx){if(A.ctx.state==='suspended')A.ctx.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{A.ctx=new C()}catch(e){return}
+  const c=A.ctx;A.white=noiseBuf(false);A.brown=noiseBuf(true);
+  A.master=c.createGain();A.master.gain.value=A.on?.9:0;A.master.connect(c.destination);
+  A.muff=c.createBiquadFilter();A.muff.type='lowpass';A.muff.frequency.value=14000;A.muff.connect(A.master);
+  A.fx=c.createGain();A.fx.gain.value=.9;A.fx.connect(A.master);
+  A.rain=layer(A.white,'highpass',900,.7,.11,0,0);
+  A.wind=layer(A.white,'bandpass',480,1.3,.26,.07,.13,[.13,240]);
+  A.sea=layer(A.brown,'lowpass',480,.7,.5,.11,.36);
+  setAmb(S.scene,true);thunderLoop();dripLoop();
+}
+function setAmb(sc,now){if(!A.ctx||!sc)return;const p=sc==='home'?[0,.45,.15,3000]:(AMB&&AMB[sc])||[.5,.5,.5,8000],t=A.ctx.currentTime,k=now?.05:1.2;
+  A.rain.gain.setTargetAtTime(p[0],t,k);A.wind.gain.setTargetAtTime(p[1],t,k);A.sea.gain.setTargetAtTime(p[2],t,k);A.muff.frequency.setTargetAtTime(p[3],t,k*.6)}
+function thunderLoop(){setTimeout(()=>{const p=(AMB&&AMB[S.scene])||[0];if(A.on&&p[0]>0&&!(S.node&&N[S.node].end&&S.scene==='amanecer')){
+  const far=Math.random()<.5;if(OUT.includes(S.scene)||S.scene==='lampara'){const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+  FX.thunder(A.ctx.currentTime+(far?1.4:.35),far?.35:.7)}thunderLoop()},9000+Math.random()*22000)}
+function dripLoop(){setTimeout(()=>{if(A.on&&S.scene==='cueva')FX.drip(A.ctx.currentTime);dripLoop()},900+Math.random()*1800)}
+
+function env(g,t,a,peak,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function nz(t,dur,{type='bandpass',f=1000,q=1,f2,peak=.4,a=.005,buf='white',dest}={}){const c=A.ctx,s=c.createBufferSource();s.buffer=A[buf];const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+a+dur);fl.Q.value=q;const g=c.createGain();env(g,t,a,peak,dur);s.connect(fl).connect(g).connect(dest||A.fx);s.start(t,Math.random()*3);s.stop(t+a+dur+.1)}
+function tone(t,f,dur,{type='sine',peak=.2,a=.005,f2,vib}={}){const c=A.ctx,o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+dur);
+  if(vib){const l=c.createOscillator();l.frequency.value=vib[0];const lg=c.createGain();lg.gain.value=vib[1];l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+a+dur+.1)}
+  const g=c.createGain();env(g,t,a,peak,dur);let out=g;if(type!=='sine'){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=2200;g.connect(fl);out=fl}
+  o.connect(g);out.connect(A.fx);o.start(t);o.stop(t+a+dur+.1)}
+const thud=(t,p=.5)=>{tone(t,95,.22,{f2:45,peak:p});nz(t,.12,{type:'lowpass',f:500,peak:p*.6})};
+// cada efecto devuelve su duración para poder encadenarlos
+const FX={
+  thunder(t,v=.7){nz(t,.15,{type:'lowpass',f:3000,f2:400,peak:v*.7});nz(t+.05,4,{type:'lowpass',f:500,f2:60,peak:v,a:.25,buf:'brown',dest:A.muff});tone(t,48,3,{peak:v*.4,a:.2,f2:32});return 0},
+  drip(t){const f=900+Math.random()*900;tone(t,f,.09,{f2:f*2.2,peak:.07});return .1},
+  creak(t){const c=A.ctx,o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(115,t+.5);o.frequency.linearRampToValueAtTime(85,t+1);
+    const l=c.createOscillator();l.frequency.value=11;const lg=c.createGain();lg.gain.value=22;l.connect(lg).connect(o.frequency);
+    const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=950;bp.Q.value=5;const g=c.createGain();env(g,t,.08,.5,1);o.connect(bp).connect(g).connect(A.fx);o.start(t);l.start(t);o.stop(t+1.2);l.stop(t+1.2);return 1.05},
+  door(t){const d=FX.creak(t);thud(t+d-.1,.45);return d+.25},
+  lock(t){tone(t,2400,.08,{type:'triangle',peak:.15});tone(t+.07,1700,.12,{type:'triangle',peak:.13});nz(t,.05,{type:'highpass',f:3000,peak:.25});nz(t+.25,.08,{type:'highpass',f:2500,peak:.2});tone(t+.25,900,.15,{type:'triangle',peak:.1});return .45},
+  rattle(t){for(let i=0;i<4;i++){nz(t+i*.13,.06,{type:'bandpass',f:3200,q:3,peak:.3});tone(t+i*.13,1900+i*90,.07,{type:'triangle',peak:.06})}return .6},
+  snap(t){nz(t,.3,{type:'bandpass',f:1200,q:2,peak:.15,a:.2});nz(t+.32,.05,{type:'highpass',f:2000,peak:.7});tone(t+.32,1400,.3,{type:'square',peak:.05,f2:900});return .55},
+  clank(t){[220,347,563,811,1130].forEach((f,i)=>tone(t,f,1.1-i*.12,{type:'triangle',peak:.09}));nz(t,.08,{type:'bandpass',f:1600,q:1,peak:.4});return .5},
+  clank2(t){FX.clank(t);FX.clank(t+.45);return 1},
+  match(t){nz(t,.13,{type:'bandpass',f:3200,q:2,peak:.35,f2:1800});nz(t+.12,.9,{type:'lowpass',f:2500,f2:600,peak:.14,a:.05});return .7},
+  fire(t){nz(t,1.4,{type:'lowpass',f:300,f2:1600,peak:.35,a:.3,buf:'brown'});for(let i=0;i<7;i++)nz(t+.3+Math.random()*1.2,.02,{type:'highpass',f:2500,peak:.15});return 1.2},
+  ignite(t){FX.match(t);nz(t+.6,1.6,{type:'lowpass',f:200,f2:2600,peak:.45,a:.4,buf:'brown'});tone(t+.8,110,1.6,{peak:.08,a:.4});return 2},
+  pickup(t){tone(t,520,.12,{type:'triangle',peak:.1});tone(t+.09,780,.2,{type:'triangle',peak:.1});nz(t,.1,{type:'bandpass',f:1500,peak:.1});return .3},
+  key(t){[3100,3800,4300,3500].forEach((f,i)=>tone(t+i*.05+Math.random()*.02,f,.25,{peak:.05}));return .35},
+  page(t){nz(t,.16,{type:'bandpass',f:2600,q:.7,peak:.22,a:.04});nz(t+.22,.2,{type:'bandpass',f:3200,q:.7,peak:.18,a:.05});return .45},
+  drawer(t){nz(t,.45,{type:'lowpass',f:700,peak:.3,a:.05});thud(t+.45,.25);return .7},
+  knock(t){[0,.28,.56].forEach(d=>thud(t+d,.6));return .9},
+  splash(t){nz(t,.7,{type:'lowpass',f:2500,f2:300,peak:.45});return .5},
+  wade(t){[0,.45,.9].forEach(d=>nz(t+d,.35,{type:'lowpass',f:1600,f2:400,peak:.25}));return 1.1},
+  fall(t){nz(t,.25,{type:'bandpass',f:1500,peak:.2,a:.1});thud(t+.3,.9);nz(t+.3,.4,{type:'lowpass',f:300,peak:.7});return .8},
+  steps(t){for(let i=0;i<6;i++){thud(t+i*.3,.22);tone(t+i*.3+.02,850,.05,{type:'triangle',peak:.03})}return 1.8},
+  pour(t){nz(t,1.4,{type:'lowpass',f:900,peak:.12,a:.1});for(let i=0;i<10;i++){const f=180+Math.random()*260;tone(t+i*.13,f,.07,{f2:f*1.6,peak:.1})}return 1.4},
+  glass(t){[2600,3900,5250,6900].forEach((f,i)=>tone(t,f,1.4-i*.2,{peak:.05}));return .6},
+  gust(t){nz(t,1.8,{type:'bandpass',f:400,f2:900,q:.8,peak:.45,a:.5});return 1.5},
+  wave(t){nz(t,2.2,{type:'lowpass',f:250,f2:1400,peak:.7,a:.7,buf:'brown'});nz(t+.6,1.4,{type:'highpass',f:1500,peak:.15,a:.4});return 1.6},
+  horn(t){[110,138.6].forEach(f=>tone(t,f,2.2,{type:'sawtooth',peak:.12,a:.25}));return 2.3},
+  crash(t){nz(t,.2,{type:'highpass',f:1200,peak:.6});nz(t,3.2,{type:'lowpass',f:900,f2:80,peak:.9,a:.05,buf:'brown'});tone(t,60,2.5,{peak:.4,f2:30});[0.4,.9,1.5].forEach(d=>nz(t+d,.15,{type:'bandpass',f:900+Math.random()*900,q:2,peak:.4}));return 2},
+  drown(t){FX.splash(t);nz(t+.3,3,{type:'lowpass',f:400,f2:120,peak:.5,a:.4,buf:'brown'});for(let i=0;i<12;i++){const f=250+Math.random()*450;tone(t+.4+i*.2+Math.random()*.1,f,.08,{f2:f*1.8,peak:.09})}return 3},
+  whir(t){for(let i=0;i<14;i++)tone(t+i*.09,700+i*30,.04,{type:'triangle',peak:.06});tone(t,70,1.6,{type:'sawtooth',peak:.06,a:.4,f2:140});return 1.4},
+  chime(t){[523,659,784,1047].forEach((f,i)=>tone(t+i*.22,f,1.2,{type:'triangle',peak:.09}));return 1.2},
+  dark(t){tone(t,55,3.5,{peak:.2,a:.6});tone(t,82,3.5,{peak:.08,a:.8});return 3},
+};
+function sfx(list){if(!A.ctx||!A.on||!list)return;let t=A.ctx.currentTime+.05;list.split(' ').forEach(n=>{if(FX[n])t+=FX[n](t)})}
+
+/* ---------- motor ---------- */
+const $=id=>document.getElementById(id), view=$('view');
+let typing=null;
+const val=v=>typeof v==='function'?v():v;
+const PL_FARO={marta:'Con Marta',playa:'La playa',faro:'Puerta del faro',cabana:'La cabaña',cabint:'Dentro de la cabaña',bosque:'El bosque',cueva:'La cueva',faroint:'Planta baja del faro',escalera:'La escalera',lampara:'Sala de la lámpara'};
+function draw(name){
+  const same=S.scene===name; S.scene=name; setAmb(name);
+  const nw=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  nw.setAttribute('viewBox','0 0 400 260');nw.setAttribute('preserveAspectRatio','xMidYMid slice');nw.innerHTML=SC[name]();
+  const old=[...view.querySelectorAll('svg')];
+  if(same){old.forEach(o=>o.remove());view.prepend(nw);return}
+  nw.classList.add('out');view.prepend(nw);requestAnimationFrame(()=>requestAnimationFrame(()=>nw.classList.remove('out')));
+  old.forEach(o=>{o.style.zIndex=1;o.classList.add('out');setTimeout(()=>o.remove(),500)});
+}
+function inv(){const k=Object.keys(ITEMS).filter(has);$('inv').innerHTML=k.length?k.map(x=>`<span>${ITEMS[x]}</span>`).join(''):'<em>No llevas nada encima.</em>';
+  const r=Math.max(0,1-S.t/MAXT);$('mt').style.width=(r*100)+'%';$('ship').style.visibility=S.node&&N[S.node].end?'hidden':'visible';$('mlab').textContent=STORY.meter}
+// escritura lenta, con pausas en la puntuación; tocar el texto la completa
+function type(html,done){
+  const box=$('txt');clearTimeout(typing);box.innerHTML=html;box.scrollTop=0;
+  const nodes=[];const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){nodes.push([n,n.textContent]);n.textContent=''}
+  let i=0,c=0,over=false;const fin=()=>{if(over)return;over=true;clearTimeout(typing);nodes.forEach(([n,t])=>n.textContent=t);box.onclick=null;done()};
+  box.onclick=fin;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();
+  const step=()=>{if(i>=nodes.length)return fin();const [nd,t]=nodes[i];const ch=t[c];nd.textContent=t.slice(0,++c);if(c>=t.length){i++;c=0}
+    if(box.scrollHeight>box.clientHeight)box.scrollTop=box.scrollHeight;
+    typing=setTimeout(step,'.!?…'.includes(ch)?320:',;:'.includes(ch)?160:36)};
+  step();
+}
+// qué suena al llegar a cada escena (algunos dependen de dónde vienes)
+const SND_FARO={bote:'pickup',gritar:'gust',sinnada:'rattle',sinllave:'rattle',abrir:'lock door',forzar:'snap door',trepar:'fall',
+  cabint:p=>['cabana','ventana','llamar'].includes(p)?'door':'',llamar:'knock',cerillas:'pickup',llave:'key',cajones:'drawer',fuego:'match fire',diario:'page',
+  cueva:p=>['bosque','anciana_cueva','anciana_ven','observar'].includes(p)?'wade':'',luzcueva:'match',oscuro:'splash fall',lente:'glass wave',marea:'wave',
+  faroint:p=>['faro','abrir','forzar','mirarmar'].includes(p)?'door':p==='escalera'?'steps':'',cogeaceite:'pickup',barriles:'drawer',palanca:'clank',
+  escalera:p=>['faroint','descanso','trepar','cogeaceite','barriles','palanca'].includes(p)?'steps':'',caida:'fall',tronera:'horn',
+  lampara:p=>['escalera','caida','tronera'].includes(p)?'steps':'',llenar:'pour',cambiar:'glass',examinar:'glass',seco:'match',sincerillas:'',
+  encender:'ignite',empujar:'fire',marta:'clank2',revisar:'pour',limpiar:'glass',bajarpalanca:'steps',
+  gira:p=>(p==='bajarpalanca'?'clank2 ':'')+'whir',final_bueno:'horn chime',final_medio:'crash',naufragio:'crash dark',ahogado:'drown dark'};
+function go(id,count=true,load=false){
+  const prev=S.node;let nd=N[id];
+  if(nd.go){id=nd.go();nd=N[id]}
+  if(count&&!nd.end){S.t++;if(S.t>=MAXT&&!has('encendido')){id='naufragio';nd=N[id]}}
+  S.node=id; if(nd.on&&!load)nd.on();
+  draw(nd.img);inv();
+  if(!load)sfx(val(typeof SND[id]==='function'?SND[id](prev):SND[id]));
+  const o=$('opts');o.classList.add('hide');
+  if(nd.end){
+    let seen=[];try{seen=JSON.parse(localStorage.getItem(STORY.key+'-finales')||'[]');if(!seen.includes(id)){seen.push(id);localStorage.setItem(STORY.key+'-finales',JSON.stringify(seen))}}catch(e){seen=[id]}
+    o.innerHTML=`<button class="full" id="again">Volver a empezar · finales descubiertos: ${seen.length} de ${endCount()}</button>`;
+    type(`<h2 class="endt">${nd.end}</h2>`+val(nd.t),()=>o.classList.remove('hide'));
+    $('again').onclick=()=>{S.f={};S.t=0;S.node=null;go(STORY.start,false)};return;
+  }
+  if(count)save('auto');
+  const ops=val(nd.o);
+  o.innerHTML=ops.map((p,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}</b>${p[0]}</button>`).join('');
+  o.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(o.classList.contains('hide'))return;initAudio();go(val(ops[b.dataset.i][1]))});
+  type(val(nd.t),()=>o.classList.remove('hide'));
+}
+
+/* ---------- partidas guardadas ---------- */
+const SLOTS=['auto','1','2','3'];
+function readSaves(){try{return JSON.parse(localStorage.getItem(STORY.key+'-partidas')||'{}')}catch(e){return {}}}
+function save(slot){if(!S.node||N[S.node].end)return false;const all=readSaves();all[slot]={f:{...S.f},t:S.t,node:S.node,at:Date.now()};
+  try{localStorage.setItem(STORY.key+'-partidas',JSON.stringify(all));return true}catch(e){return false}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+function slotsUI(){const all=readSaves(),canSave=S.node&&!N[S.node].end;
+  $('slots').innerHTML=SLOTS.map(s=>{const d=all[s];const when=d?new Date(d.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    const name=s==='auto'?'Automática':'Ranura '+s;
+    return `<div class="slot"><div>${name}<small>${d?`${PL[N[d.node].img]||'—'} · decisión ${d.t} · ${when}`:'Vacía'}</small></div>${s==='auto'?'':`<button data-s="${s}" data-a="g" ${canSave?'':'disabled'}>Guardar</button>`}<button data-s="${s}" data-a="c" ${d?'':'disabled'}>Cargar</button></div>`}).join('');
+  $('slots').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=b.dataset.s;
+    if(b.dataset.a==='g'){toast(save(s)?'Partida guardada en la ranura '+s:'No se pudo guardar en este navegador');slotsUI()}
+    else{const d=readSaves()[s];if(!d||!N[d.node])return;S.f={...d.f};S.t=d.t;S.node=null;S.scene=null;closeDlg();initAudio();go(d.node,false,true);toast('Partida cargada')}})}
+function closeDlg(){$('dlg').hidden=true;$('sv').focus()}
+$('sv').onclick=()=>{slotsUI();$('dlg').hidden=false;$('close').focus()};
+$('close').onclick=closeDlg;
+$('dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};
+
+/* ---------- sonido on/off ---------- */
+function sndUI(){$('snd').textContent='Sonido: '+(A.on?'sí':'no');$('snd').setAttribute('aria-pressed',A.on)}
+$('snd').onclick=()=>{A.on=!A.on;try{localStorage.setItem('faro-sonido',A.on?'1':'0')}catch(e){}sndUI();initAudio();if(A.ctx)A.master.gain.setTargetAtTime(A.on?.9:0,A.ctx.currentTime,.2)};
+sndUI();
+// el navegador sólo permite sonar tras un gesto del usuario
+addEventListener('pointerdown',initAudio,{once:true});
+addEventListener('keydown',e=>{if(!$('home').hidden)return;if(!$('dlg').hidden){if(e.key==='Escape')closeDlg();return}initAudio();const k='1234abcd'.indexOf(e.key.toLowerCase());if(k<0)return;const b=$('opts').querySelectorAll('button')[k%4];if(b)b.click()});
+
+/* ---------- historias y portada ---------- */
+const STORIES=[
+ {id:'faro',key:'faro',title:'El Faro de Punta Gris',blurb:'Naufragas en plena tormenta. Un faro apagado y un barco rumbo al arrecife.',meter:'Barco',start:'inicio',
+  N:N_FARO,SC:SC_FARO,ITEMS:ITEMS_FARO,SND:SND_FARO,AMB:AMB_FARO,OUT:OUT_FARO,PL:PL_FARO,MAXT:MAXT_FARO},
+];
+const endCount=()=>Object.values(N).filter(n=>n.end).length;
+function useStory(s){STORY=s;({N,SC,ITEMS,SND,AMB,OUT,PL,MAXT}=s);$('ttl').textContent=s.title}
+function seenOf(s){try{return JSON.parse(localStorage.getItem(s.key+'-finales')||'[]').length}catch(e){return 0}}
+function autoOf(s){try{const a=JSON.parse(localStorage.getItem(s.key+'-partidas')||'{}').auto;return a&&s.N[a.node]?a:null}catch(e){return null}}
+function homeUI(){
+  $('list').innerHTML=STORIES.map((s,i)=>{const total=Object.values(s.N).filter(n=>n.end).length,a=autoOf(s);
+    return `<div class="card"><button class="story" data-i="${i}" data-a="new"><span class="st">${s.title}</span><span class="sd">${s.blurb}</span><span class="sm">Finales descubiertos: ${seenOf(s)} de ${total}</span></button>${a?`<button class="cont" data-i="${i}" data-a="cont">Continuar partida · decisión ${a.t}</button>`:''}</div>`}).join('')+
+    `<p class="soon">Más historias en camino.</p>`;
+  $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{initAudio();const s=STORIES[b.dataset.i];useStory(s);$('home').hidden=true;S.scene=null;S.node=null;
+    if(b.dataset.a==='cont'){const d=autoOf(s);S.f={...d.f};S.t=d.t;go(d.node,false,true)}else{S.f={};S.t=0;go(s.start,false)}});
+}
+function showHome(first){clearTimeout(typing);$('home').hidden=false;S.scene='home';setAmb('home');homeUI();if(first!==true)$('list').querySelector('button').focus()}
+$('hm').onclick=()=>showHome();
+showHome(true);
+}
+</script>
+</body>
+</html>
