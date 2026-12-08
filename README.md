@@ -32,3 +32,8 @@ Cada historia es un objeto dentro de `STORIES` en `index.html`, con:
 - el límite de decisiones (`MAXT`)
 
 En cuanto la añades a la lista, aparece como un botón nuevo en la portada.
+
+## Documentación para el desarrollo
+
+- [`docs/CONTEXTO.md`](docs/CONTEXTO.md): cómo está organizado el código, el formato de las historias y escenas, los efectos de sonido, el mapa de El Faro, el historial de cambios y lo pendiente.
+- [`docs/INSTRUCCIONES.md`](docs/INSTRUCCIONES.md): instrucciones de trabajo para Claude.
