@@ -39,6 +39,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Spectral,Geor
 .meter i{display:block;height:100%;background:var(--amb);transition:width .5s}
 .rain{animation:fall .7s linear infinite}
 @keyframes fall{from{transform:translateY(0)}to{transform:translateY(260px)}}
+.rain2{animation:fall 1.1s linear infinite}
+.drift{animation:drift 140s linear infinite}.drift2{animation:drift 90s linear infinite}@keyframes drift{to{transform:translateX(-480px)}}
+.wv1{animation:wv 3.2s linear infinite}.wv2{animation:wv 4.6s linear infinite reverse}@keyframes wv{to{transform:translateX(50px)}}
+.sway{animation:sway 5s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+.smoke{animation:smk 6s ease-in-out infinite alternate}@keyframes smk{to{transform:translate(-4px,-3px);opacity:.25}}
+.beam2{animation:sweep 5s ease-in-out infinite reverse}
+.fla2{animation:fla .3s ease-in-out infinite alternate}
+.mote{animation:mote 9s ease-in-out infinite alternate}@keyframes mote{to{transform:translate(12px,-18px);opacity:.1}}
+.drip{animation:drp 2.6s ease-in infinite}@keyframes drp{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(110px);opacity:0}}
+.bub{animation:bub 6s linear infinite}@keyframes bub{from{transform:translateY(0)}to{transform:translateY(-260px)}}
 .flick{animation:flk 2.4s ease-in-out infinite}
 @keyframes flk{50%{opacity:.6}}
 .beam{animation:sweep 5s ease-in-out infinite;transform-box:fill-box}
@@ -108,6 +118,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Spectral,Geor
 .inv{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}
 .inv span{font-size:13px;padding:1px 9px;border:1px solid var(--line);border-radius:20px;color:var(--amb)}
 .inv em{font-size:13px;color:var(--mute)}
+.inv span{white-space:nowrap}
+@media(max-width:600px){.bar{flex-wrap:wrap;gap:6px}.tools{order:-1;margin-left:auto}.inv{flex-basis:100%;gap:4px}.inv span{font-size:12px;padding:0 8px}}
 .txt{flex:1;overflow-y:auto;cursor:pointer;padding-right:4px}
 .txt p{margin:0 0 .6em;max-width:70ch}
 .txt q{font-style:italic;color:#f3e6c8}
@@ -139,47 +151,55 @@ const set=(...k)=>k.forEach(x=>S.f[x]=true);
 const ITEMS_FARO={cuchillo:'Cuchillo oxidado',aceite:'Lata de aceite',cerillas:'Cerillas',llave:'Llave de hierro',lente:'Lente de repuesto',leido:'Diario del farero',anciana:'Marta te acompaña',herido:'Tobillo dolorido'};
 
 /* ---------- ilustraciones ---------- */
+/* Zona segura: en móvil vertical se ve x≈75–325 y en escritorio ancho y≈45–215.
+   Lo importante de cada escena va dentro de esa zona. */
 const R=(a,b,i)=>a+((i*9301+49297)%233280)/233280*(b-a);
-function rain(o=.35){let l='';for(let i=0;i<70;i++){const x=R(-10,420,i*3),y=R(0,260,i*7);l+=`<line x1="${x}" y1="${y}" x2="${x-5}" y2="${y+13}"/>`}
- return `<g stroke="rgba(190,215,255,${o})" stroke-width="1"><g class="rain"><g>${l}</g><g transform="translate(0,-260)">${l}</g></g></g>`}
-const sky=(a,b,id='s')=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs><rect width="400" height="260" fill="url(#${id})"/>`;
-function ship(x,y,s,tilt=0){return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${s})"><path d="M-34 0H34L25 11H-25Z" fill="#04070c"/><rect x="-2" y="-40" width="3" height="40" fill="#04070c"/><path d="M1 -38L22 -6H1Z" fill="#17222f"/><path d="M-1 -30L-18 -6H-1Z" fill="#141d29"/><circle cx="-18" cy="5" r="1.6" fill="#ffd27a" class="flick"/><circle cx="12" cy="5" r="1.6" fill="#ffd27a"/></g>`}
-function tower(x,b,h,lit){const w=h*.18,t=h*.11;let st='';for(let i=1;i<5;i+=2){const y1=b-h*i/5,y2=b-h*(i+1)/5;const k1=w-(w-t)*i/5,k2=w-(w-t)*(i+1)/5;st+=`<path d="M${x-k1} ${y1}L${x+k1} ${y1}L${x+k2} ${y2}L${x-k2} ${y2}Z" fill="#7a2f2f" opacity=".75"/>`}
- return `${lit?`<path class="beam" d="M${x} ${b-h-t*.7}L${x-260} ${b-h-60}L${x-260} ${b-h+40}Z" fill="#ffe7a8" opacity=".55"/><circle cx="${x}" cy="${b-h-t*.7}" r="${t*3}" fill="url(#glow)"/>`:''}
- <path d="M${x-w} ${b}L${x+w} ${b}L${x+t} ${b-h}L${x-t} ${b-h}Z" fill="#cfcabd"/><path d="M${x} ${b}L${x+w} ${b}L${x+t} ${b-h}L${x} ${b-h}Z" fill="#000" opacity=".25"/>${st}
- <rect x="${x-t*1.3}" y="${b-h-2}" width="${t*2.6}" height="3" fill="#2a2f38"/><rect x="${x-t*.9}" y="${b-h-t*1.4}" width="${t*1.8}" height="${t*1.4}" fill="${lit?'#ffe9a8':'#1d2836'}" stroke="#2a2f38" stroke-width="1.5"/><path d="M${x-t*1.1} ${b-h-t*1.4}L${x} ${b-h-t*2.2}L${x+t*1.1} ${b-h-t*1.4}Z" fill="#2a2f38"/>`}
-const waves=(y,c,o=1)=>`<path d="M0 ${y}Q25 ${y-6} 50 ${y}T100 ${y}T150 ${y}T200 ${y}T250 ${y}T300 ${y}T350 ${y}T400 ${y}V260H0Z" fill="${c}" opacity="${o}"/>`;
-const pine=(x,b,h,c='#0a1410')=>`<path d="M${x} ${b-h}L${x+h*.22} ${b-h*.55}H${x+h*.12}L${x+h*.3} ${b-h*.2}H${x+h*.15}L${x+h*.34} ${b}H${x-h*.34}L${x-h*.15} ${b-h*.2}H${x-h*.3}L${x-h*.12} ${b-h*.55}H${x-h*.22}Z" fill="${c}"/>`;
+let GRAIN='';
+function makeGrain(){try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),d=x.createImageData(128,128);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=60}x.putImageData(d,0,0);GRAIN=c.toDataURL()}catch(e){}}
+makeGrain();
+/* acabado común: grano de papel y viñeta */
+const finish=(v=.55,g=.45)=>`<defs><radialGradient id="vg${v*100|0}" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${v}"/></radialGradient>${GRAIN?`<pattern id="gr" width="64" height="64" patternUnits="userSpaceOnUse"><image href="${GRAIN}" width="64" height="64"/></pattern>`:''}</defs><rect width="400" height="260" fill="url(#vg${v*100|0})" pointer-events="none"/>${GRAIN?`<rect width="400" height="260" fill="url(#gr)" opacity="${g}" style="mix-blend-mode:overlay" pointer-events="none"/>`:''}`;
+function rain(o=.35){let l='',f='';for(let i=0;i<70;i++){const x=R(-10,420,i*3),y=R(0,260,i*7);l+=`<line x1="${x}" y1="${y}" x2="${x-5}" y2="${y+13}"/>`}
+ for(let i=0;i<60;i++){const x=R(-10,420,i*5+2),y=R(0,260,i*11+3);f+=`<line x1="${x}" y1="${y}" x2="${x-3}" y2="${y+8}"/>`}
+ return `<g stroke="rgba(190,215,255,${o*.6})" stroke-width=".6"><g class="rain2"><g>${f}</g><g transform="translate(0,-260)">${f}</g></g></g><g stroke="rgba(190,215,255,${o})" stroke-width="1"><g class="rain"><g>${l}</g><g transform="translate(0,-260)">${l}</g></g></g>`}
+const glow=`<radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>`;
+const sky=(a,b,id='s')=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>${glow}</defs><rect width="400" height="260" fill="url(#${id})"/>`;
+/* nubes y niebla: elipses de borde difuso (degradado radial, sin filtros) que se desplazan */
+function clouds(c,y,o=.7,n=6,seed=1,cls='drift',h=.42){const id='cl'+c.slice(1)+seed;let s='';
+ for(let i=0;i<n;i++){const x=R(0,480,i*13+seed),yy=y+R(-12,12,i*7+seed),r=R(36,80,i*5+seed);s+=`<ellipse cx="${x}" cy="${yy}" rx="${r*1.7}" ry="${r*h}"/>`}
+ return `<defs><radialGradient id="${id}"><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><g fill="url(#${id})" opacity="${o}"><g class="${cls}">${s}<g transform="translate(480 0)">${s}</g></g></g>`}
+const fog=(y,o=.35,c='#8fa3b8',seed=3)=>clouds(c,y,o,5,seed,'drift2',.22);
+/* olas animadas (periodo de 50 para que el bucle no se note) y espuma */
+const waves=(y,c,o=1,cls='wv1',a=6)=>{let d=`M-100 ${y}`;for(let x=-100;x<500;x+=50)d+=`Q${x+25} ${y-a} ${x+50} ${y}`;return `<path class="${cls}" d="${d}V270H-100Z" fill="${c}" opacity="${o}"/>`};
+const foam=(y,o=.5,cls='wv1')=>{let d='';for(let x=-100;x<500;x+=50)d+=`M${x+12} ${y-3}Q${x+25} ${y-7} ${x+38} ${y-3}`;return `<path class="${cls}" d="${d}" stroke="#d9e6f2" stroke-width="1.4" fill="none" opacity="${o}" stroke-linecap="round"/>`};
+/* el Tomás II: un pesquero de vapor */
+function ship(x,y,s,tilt=0){return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${s})">
+ <path d="M-22 -26q-10-8-26-8q-12-1-22-8" stroke="#3a4556" stroke-width="6" fill="none" opacity=".45" stroke-linecap="round" class="smoke"/>
+ <path d="M-42 -5H40L31 10H-33Z" fill="#05080e"/><path d="M-42 -5H40" stroke="#26313f" stroke-width="1.2"/><path d="M-36 3H34" stroke="#121a25" stroke-width=".8"/>
+ <rect x="-24" y="-24" width="7" height="19" fill="#070b12"/><rect x="-24" y="-20" width="7" height="2.5" fill="#5a2020"/>
+ <path d="M-6 -17H14V-5H-6Z" fill="#080c14"/><rect x="-3" y="-14" width="4" height="3" fill="#ffd27a" class="flick"/><rect x="5" y="-14" width="4" height="3" fill="#ffd27a"/>
+ <rect x="24" y="-42" width="2" height="37" fill="#05080e"/><path d="M25 -42L39 -5M25 -42L-40 -5M25 -30H33" stroke="#0b111a" stroke-width=".7"/>
+ <circle cx="25" cy="-40" r="1.8" fill="#ffe2a0" class="flick"/>${[-30,-18,18].map(px=>`<circle cx="${px}" cy="1.5" r="1.3" fill="#ffd27a" opacity=".9"/>`).join('')}<circle cx="36" cy="-2" r="1.6" fill="#e05050"/>
+</g>`}
+/* el faro: sillares, bandas rojas, balcón con barandilla, linterna acristalada y cúpula */
+function tower(x,b,h,lit){const w=h*.17,t=h*.1,k=yy=>t+(w-t)*(yy-(b-h))/h;let st='',ln='',win='';
+ for(let i=1;i<5;i+=2){const y1=b-h*i/5,y2=b-h*(i+1)/5;st+=`<path d="M${x-k(y1)} ${y1}L${x+k(y1)} ${y1}L${x+k(y2)} ${y2}L${x-k(y2)} ${y2}Z" fill="#8a3030" opacity=".85"/>`}
+ if(h>80)for(let yy=b-6;yy>b-h;yy-=h/22)ln+=`<path d="M${x-k(yy)} ${yy}H${x+k(yy)}" stroke="#000" stroke-opacity=".12" stroke-width=".8"/>`;
+ [.3,.55,.78].forEach(f=>{const yy=b-h*f;win+=`<rect x="${x-t*.22}" y="${yy}" width="${t*.44}" height="${t*.7}" rx="${t*.2}" fill="${lit?'#ffcf7a':'#141b26'}" opacity="${lit?.8:1}"/>`});
+ const top=b-h,lr=t*1.5;
+ return `${lit?`<path class="beam" d="M${x} ${top-lr*.55}L${x-270} ${top-70}L${x-270} ${top+50}Z" fill="#ffe7a8" opacity=".5"/><path class="beam2" d="M${x} ${top-lr*.55}L${x+200} ${top-50}L${x+200} ${top+30}Z" fill="#ffe7a8" opacity=".25"/><circle cx="${x}" cy="${top-lr*.55}" r="${t*3.4}" fill="url(#glow)"/>`:''}
+ <path d="M${x-w} ${b}L${x+w} ${b}L${x+t} ${top}L${x-t} ${top}Z" fill="#d6d0c2"/>${st}${ln}<path d="M${x+t*.1} ${b}L${x+w} ${b}L${x+t} ${top}L${x+t*.1} ${top}Z" fill="#0b1018" opacity=".33"/><path d="M${x-w} ${b}L${x-t} ${top}" stroke="#fff" stroke-opacity=".25" stroke-width="${Math.max(.6,h/120)}"/>${win}
+ <rect x="${x-t*1.45}" y="${top-1.5}" width="${t*2.9}" height="${Math.max(2,t*.18)}" fill="#252a33"/>
+ <path d="M${x-t*1.35} ${top-1.5}V${top-lr*.32}H${x+t*1.35}V${top-1.5}" stroke="#252a33" stroke-width="${Math.max(.6,t*.07)}" fill="none"/>${[-.9,-.45,0,.45,.9].map(f=>`<path d="M${x+t*1.35*f} ${top-1.5}V${top-lr*.32}" stroke="#252a33" stroke-width="${Math.max(.4,t*.04)}"/>`).join('')}
+ <rect x="${x-t*.85}" y="${top-lr}" width="${t*1.7}" height="${lr}" fill="${lit?'#fff0bf':'#17202c'}" stroke="#252a33" stroke-width="${Math.max(.8,t*.1)}"/>${[-.28,.28].map(f=>`<path d="M${x+t*1.7*f} ${top-lr}V${top}" stroke="#252a33" stroke-width="${Math.max(.5,t*.06)}"/>`).join('')}
+ <path d="M${x-t*1.05} ${top-lr}Q${x} ${top-lr*1.75} ${x+t*1.05} ${top-lr}Z" fill="#2a3038"/><circle cx="${x}" cy="${top-lr*1.45}" r="${Math.max(1,t*.16)}" fill="#2a3038"/>`}
+/* pinos con tronco, ramas en capas, borde iluminado y balanceo */
+const pine=(x,b,h,c='#0a1410',sw=true)=>`<g class="${sw?'sway':''}" style="transform-origin:${x}px ${b}px;animation-delay:-${(x%7)*.6}s"><rect x="${x-h*.025}" y="${b-h*.25}" width="${h*.05}" height="${h*.25}" fill="#120d09"/>${[0,1,2,3].map(i=>{const top=b-h+i*h*.2,bot=top+h*.34,wd=h*(.12+i*.07);return `<path d="M${x} ${top}L${x+wd} ${bot}Q${x} ${bot-h*.05} ${x-wd} ${bot}Z" fill="${c}"/><path d="M${x} ${top}L${x-wd} ${bot}" stroke="#2c4a3c" stroke-opacity=".35" stroke-width="1"/>`}).join('')}</g>`;
 const shipPos=()=>Math.min(S.t/MAXT,1);
 
-const SC_FARO={
- playa(){const p=shipPos();return sky('#1a2840','#3b4a5e')+`<path d="M0 70Q120 40 220 60T400 50V0H0Z" fill="#0d1726" opacity=".7"/>`+
-  waves(140,'#1b2b3e')+ship(110+p*70,132+p*14,.45+p*.7,-3)+waves(150,'#22374d')+
-  `<path d="M280 150L300 70L340 60L400 64V170Z" fill="#141c26"/><path d="M300 70L340 60L345 80L305 95Z" fill="#232e3b"/>`+tower(352,64,46,has('encendido'))+
-  waves(172,'#2c4760',.9)+`<path d="M0 190Q120 178 230 186T400 182V260H0Z" fill="#6b6352"/><path d="M0 214Q150 204 400 212V260H0Z" fill="#544d40"/>
-  <g transform="translate(70 214) rotate(-12)"><path d="M0 0H90L78 14H8Z" fill="#3b2a1d"/><path d="M8 0H78" stroke="#5a412d" stroke-width="3"/><rect x="20" y="-18" width="4" height="20" fill="#3b2a1d" transform="rotate(30 22 0)"/></g>
-  <rect x="190" y="224" width="44" height="5" fill="#4a3626" transform="rotate(8 210 226)"/>`+rain()},
- faro(){return sky('#14223a','#2f3e52')+`<circle cx="60" cy="50" r="40" fill="#22314a" opacity=".5"/>`+tower(200,230,190,has('encendido'))+
-  `<rect x="186" y="198" width="28" height="32" rx="13" fill="#2b2118"/><rect x="186" y="198" width="28" height="32" rx="13" fill="none" stroke="#151110" stroke-width="2"/>
-  ${has('abierto')?`<rect x="190" y="202" width="20" height="28" fill="#0a0807"/>`:`<circle cx="208" cy="216" r="4" fill="none" stroke="#9aa0a6" stroke-width="2"/><rect x="204" y="217" width="8" height="7" fill="#7d8389"/>`}
-  <path d="M0 230Q70 214 130 226T270 222T400 228V260H0Z" fill="#1a2028"/><path d="M0 244Q200 232 400 246V260H0Z" fill="#11151b"/>
-  <circle cx="90" cy="236" r="16" fill="#232a33"/><circle cx="318" cy="238" r="22" fill="#20262e"/><path d="M243 120Q252 170 240 226" stroke="#1e3a24" stroke-width="5" fill="none"/><path d="M246 150l8-6M242 180l9 2M246 205l-8-4" stroke="#24452b" stroke-width="3"/>`+rain()},
- cabana(){return sky('#121d30','#24313f')+pine(40,210,150)+pine(360,215,170)+pine(320,200,120,'#0d1a14')+
-  `<path d="M110 210V140L200 90L290 140V210Z" fill="#3a2b20"/><path d="M200 90L290 140V210H200Z" fill="#000" opacity=".2"/><path d="M98 146L200 82L302 146" stroke="#1d150f" stroke-width="10" fill="none"/>
-  <rect x="140" y="150" width="34" height="28" fill="#ffc46b" class="flick"/><path d="M157 150V178M140 164H174" stroke="#3a2b20" stroke-width="3"/><circle cx="157" cy="164" r="38" fill="url(#glow)" opacity=".5"/>
-  <rect x="216" y="152" width="34" height="58" fill="#20170f"/>${has('abierto_c')?'':`<rect x="236" y="152" width="14" height="58" fill="#120c08"/>`}
-  <rect x="250" y="70" width="14" height="40" fill="#2a2018"/><path d="M0 210Q200 200 400 212V260H0Z" fill="#141a16"/>`+rain(.3)},
- cabint(){return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs><rect width="400" height="260" fill="#2a1d14"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="0" y="${i*30}" width="400" height="2" fill="#1d140d"/>`).join('')}
-  <rect x="270" y="80" width="100" height="110" fill="#3d2f26"/><rect x="290" y="120" width="60" height="70" fill="#120c09"/>${has('fuego')?`<path d="M300 190Q320 140 340 190Z" fill="#ff9a3c" class="flick"/><circle cx="320" cy="170" r="60" fill="url(#glow)" opacity=".6"/>`:''}
-  <rect x="262" y="72" width="116" height="10" fill="#4a3a2f"/>${has('cerillas')?'':`<rect x="300" y="62" width="16" height="10" fill="#b8402e"/>`}
-  ${has('llave')?'':`<circle cx="70" cy="80" r="3" fill="#888"/><path d="M70 82v20m0 0h6m-6-6h5" stroke="#b9a77a" stroke-width="2.5"/><circle cx="70" cy="80" r="6" fill="none" stroke="#b9a77a" stroke-width="2.5"/>`}
-  <rect x="40" y="250" width="0" height="0"/><path d="M60 175H230V185H60Z" fill="#5a4230"/><rect x="70" y="185" width="8" height="55" fill="#3e2c1f"/><rect x="212" y="185" width="8" height="55" fill="#3e2c1f"/>
-  <rect x="120" y="166" width="40" height="10" fill="#d8cfb6" transform="rotate(-6 140 170)"/><path d="M190 175v-16h10v16" fill="#6b5a3a"/><circle cx="195" cy="155" r="10" fill="url(#glow)"/>
-  <rect y="240" width="400" height="20" fill="#1a110b"/>`},
- bosque(){return sky('#0b1424','#17241f')+[20,80,150,260,330,390].map((x,i)=>pine(x,240,170+(i%3)*30,i%2?'#07100c':'#0b1712')).join('')+
-  `<path d="M150 240Q170 150 230 150Q290 150 300 240Z" fill="#060a08"/><path d="M168 240Q180 175 228 172Q272 175 284 240Z" fill="#020403"/>
-  ${has('anciana')?'':`<circle cx="120" cy="196" r="34" fill="url(#glow)" class="flick"/><rect x="116" y="190" width="8" height="12" fill="#ffd27a"/><path d="M104 240L112 200H134L140 240Z" fill="#050806"/><circle cx="123" cy="192" r="7" fill="#050806"/>`}
-  <path d="M0 236Q200 226 400 238V260H0Z" fill="#0c1410"/>`+rain(.22)},
+/* versiones previas que se reutilizan y se completan con más detalle en SC_FARO */
+const SC_OLD={
  cueva(){const lit=has('luzcueva'),hi=has('marea')?190:208,rock=lit?'#3b2c20':'#141a20';
   return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient><radialGradient id="mt" cx=".25" cy=".75" r=".85"><stop offset="0" stop-color="#ffb35c" stop-opacity=".5"/><stop offset=".55" stop-color="#a0581e" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
   <rect width="400" height="260" fill="#05070a"/>
@@ -196,14 +216,6 @@ const SC_FARO={
    <rect width="400" height="260" fill="url(#mt)" class="flick"/><circle cx="108" cy="182" r="120" fill="url(#glow)" opacity=".35" class="flick"/>
    <path d="M40 260Q60 230 96 200L110 212Q80 240 76 260Z" fill="#26303c"/><ellipse cx="102" cy="204" rx="13" ry="9" fill="#c08a68"/><path d="M96 198q6-6 12 0" stroke="#9a6a50" stroke-width="2" fill="none"/>
    <path d="M104 200L114 180" stroke="#d9c49a" stroke-width="2.5"/><path d="M115 167Q121 176 115 182Q109 176 115 167Z" fill="#fff0b8" class="flick"/><circle cx="115" cy="178" r="5" fill="#ff8a2a" opacity=".7"/>`:''}`},
- faroint(){return `<rect width="400" height="260" fill="#1c1f24"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M0 ${i*30}H400" stroke="#262a30" stroke-width="2"/>`).join('')}
-  <rect x="160" y="0" width="80" height="260" fill="#14171b"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${170+(i%2)*30} ${230-i*34}h60l-${(i%2)*30} 10h-60z" fill="#5b5f66"/>`).join('')}<rect x="198" y="0" width="5" height="240" fill="#3a3e44"/>
-  ${has('aceite')?'':`<rect x="290" y="200" width="20" height="22" fill="#6b6f3a"/>`}<ellipse cx="70" cy="200" rx="28" ry="8" fill="#4a3424"/><rect x="42" y="200" width="56" height="40" fill="#4a3424"/><rect x="42" y="212" width="56" height="3" fill="#2a1d14"/><rect x="96" y="210" width="50" height="34" fill="#3e2c1f" rx="4"/>
-  <rect x="330" y="120" width="12" height="80" fill="#444"/><rect x="333" y="${has('palanca')?150:100}" width="6" height="40" fill="#8a8f96" transform="rotate(${has('palanca')?25:-25} 336 ${has('palanca')?150:140})"/>
-  <rect y="240" width="400" height="20" fill="#111316"/><circle cx="200" cy="10" r="80" fill="#9ab" opacity=".05"/>`},
- escalera(){let s='';for(let i=0;i<14;i++){const a=i*0.75,r=40+i*12,y=250-i*16;s+=`<path d="M200 ${y}L${200+Math.cos(a)*r} ${y-6+Math.sin(a)*8}L${200+Math.cos(a+.5)*r} ${y+Math.sin(a+.5)*8}Z" fill="${i==6?'#2a2e34':'#6b7078'}" opacity="${1-i*.05}"/>`}
-  return `<defs><radialGradient id="up"><stop offset="0" stop-color="#3b4a60"/><stop offset="1" stop-color="#0a0c10"/></radialGradient></defs><rect width="400" height="260" fill="url(#up)"/><circle cx="200" cy="40" r="30" fill="#7f93ad" opacity=".25"/>${s}<rect x="196" y="0" width="8" height="260" fill="#30343a"/>
-  <rect x="60" y="80" width="10" height="34" fill="#7f9ec2" opacity=".6"/>`},
  lampara(){const p=shipPos(),lit=has('encendido'),spin=has('girando'),full=has('llena'),nl=has('cambiada');
   const lc=nl?'#e8f7ff':'#aab8c2';
   const panel=x=>`<g transform="translate(${x} 0)"><rect x="-20" y="66" width="40" height="110" fill="${nl?'#9fd0f5':'#7d8f9c'}" opacity="${nl?.32:.28}"/>${[7,14,21].map(r=>`<circle cx="0" cy="124" r="${r}" fill="none" stroke="${lc}" stroke-width="1.4" opacity=".75"/>`).join('')}${[84,96,152,164].map(y=>`<path d="M-20 ${y}Q0 ${y-5} 20 ${y}" stroke="${lc}" fill="none" opacity=".6"/>`).join('')}<path d="M-20 66V176" stroke="#56636e" stroke-width="1.6"/></g>`;
@@ -244,90 +256,208 @@ const SC_FARO={
   <circle cx="95" cy="200" r="78" fill="url(#glow)" class="flick"/>
   <path d="M83 172h24l-3-8H86z" fill="#2a2420"/><rect x="82" y="174" width="26" height="36" rx="3" fill="#ffd58a" stroke="#2a2420" stroke-width="3" class="flick"/><path d="M95 174v36M82 192h26" stroke="#2a2420" stroke-width="2"/><path d="M89 164q6-12 12 0" stroke="#2a2420" stroke-width="2.5" fill="none"/>
   <ellipse cx="95" cy="160" rx="11" ry="7" fill="#b88566"/><path d="M60 260Q70 200 88 166" stroke="#2e2a3b" stroke-width="18" fill="none"/>`+rain(.25)},
- amanecer(){return sky('#f4a96a','#ffd9a0','sa')+`<circle cx="120" cy="130" r="34" fill="#fff0c8"/>`+waves(130,'#3f6c88')+ship(180,128,.8)+waves(150,'#2f5670')+
-  `<path d="M280 150L300 70L340 60L400 64V170Z" fill="#2b2a30"/>`+tower(352,64,46,true)+waves(175,'#244a62')+`<path d="M0 200Q150 190 400 204V260H0Z" fill="#c9b48e"/>`},
- naufragio(){return sky('#0a1120','#1d2838')+waves(140,'#132233')+`<path d="M120 150L180 120L260 150Z" fill="#0d151f"/>`+ship(200,130,1.2,24)+waves(150,'#1a2c40')+
-  `<path d="M150 150l-14-30M260 150l18-26" stroke="#c9d6e3" stroke-width="2" opacity=".6"/>`+waves(178,'#21384e')+rain(.45)},
- ahogado(){let b='';for(let i=0;i<18;i++)b+=`<circle cx="${R(40,360,i)}" cy="${R(20,240,i*5)}" r="${R(2,7,i*11)}" fill="none" stroke="#9cc6e0" opacity=".5"/>`;
-  return sky('#0a3047','#02080d','sw')+`<path d="M0 0H400V30Q200 50 0 30Z" fill="#3d6f8c" opacity=".5"/>`+b},
+};
+const SC_FARO={
+ playa(){const p=shipPos(),lit=has('encendido');
+  return sky('#121c2e','#3b4a5e')+clouds('#070d18',34,.95,7,1)+clouds('#2a3a50',66,.55,6,2,'drift2')+
+  `<path d="M0 128Q40 116 90 122T170 126L180 132H0Z" fill="#141f2c"/>`+
+  waves(132,'#1b2b3e',.95,'wv2',3)+ship(118+p*72,128+p*12,.42+p*.62,-3)+
+  `<g fill="#05080c"><path d="M196 142l6-9 7 3 5 6z"/><path d="M222 144l5-7 8 2 3 5z"/><path d="M172 146l4-6 6 2 2 4z"/></g>`+foam(143,.55,'wv2')+
+  `<path d="M232 152L246 118Q262 104 292 106L332 98L400 102V170H232Z" fill="#121a24"/><path d="M246 118Q262 104 292 106L332 98" stroke="#3a4757" stroke-width="2" fill="none"/><path d="M240 140l14-12 10 8 12-4" stroke="#1d2734" stroke-width="3" fill="none"/>`+
+  tower(292,106,56,lit)+waves(150,'#22374d',1,'wv1',5)+foam(150,.4)+waves(164,'#2c4760',.95,'wv2',6)+foam(164,.55,'wv2')+fog(150,.16)+
+  `<path d="M0 180Q120 168 230 176T400 172V270H0Z" fill="#6e6553"/><path d="M0 180Q120 168 230 176T400 172" stroke="#8c836c" stroke-width="2" fill="none" opacity=".6"/>
+  <path d="M0 192Q130 184 400 190V270H0Z" fill="#5d5546"/><path d="M0 214Q150 204 400 212V270H0Z" fill="#4f483b"/>
+  ${[[60,196],[250,200],[300,214],[150,222],[340,198],[95,226]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${3+i%3}" ry="${1.6+i%2}" fill="#3e3830"/>`).join('')}
+  <path d="M84 205q10-4 18 1q8 4 20-1M270 194q8-5 16 0" stroke="#2f3a24" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <g transform="translate(112 200) rotate(-14)"><path d="M0 0Q4 14 20 16H86Q98 10 102 -2Z" fill="#3b2a1d"/><path d="M0 0H102" stroke="#6a4e36" stroke-width="3"/>
+   ${[16,32,48,64,80].map(x=>`<path d="M${x} 0Q${x+2} 10 ${x+1} 15" stroke="#24180f" stroke-width="2.5" fill="none"/>`).join('')}<path d="M60 0L74 -6L70 4Z" fill="#05080c"/>
+   <path d="M86 16Q98 10 102 -2L110 -10" stroke="#2a1d13" stroke-width="5" fill="none"/><rect x="28" y="-24" width="4" height="26" fill="#3b2a1d" transform="rotate(32 30 0)"/></g>
+  <rect x="205" y="212" width="52" height="5" fill="#4a3626" transform="rotate(8 230 214)"/><rect x="214" y="211" width="2" height="7" fill="#2a1d13" transform="rotate(8 230 214)"/>`+
+  rain(.38)+finish()},
+ faro(){const lit=has('encendido'),op=has('abierto');
+  return sky('#101b2e','#2f3e52')+clouds('#060b15',40,.9,6,4)+clouds('#3a4a60',80,.35,5,5,'drift2')+
+  `<path d="M0 150Q30 146 60 150V260H0Z" fill="#1b2b3e"/>`+
+  `<path d="M0 166Q60 150 120 160L150 175V260H0Z" fill="#161d26"/><path d="M290 172Q340 150 400 158V260H280Z" fill="#161d26"/>`+
+  tower(200,222,196,lit)+
+  `<path d="M213 105l9-2 1 12-10 1z" fill="#0a0f16"/><path d="M213 105l4 5-2 3 4 2M222 103l-3 6 2 3" stroke="#9fb4c8" stroke-width=".9" fill="none" opacity=".8"/>
+  <path d="M228 222Q232 190 226 160Q224 132 221 112" stroke="#1e3a24" stroke-width="3.5" fill="none"/><path d="M226 200Q236 186 230 168" stroke="#1e3a24" stroke-width="2" fill="none"/>
+  ${[[229,212],[226,196],[231,184],[225,170],[227,152],[223,138],[224,124],[221,116],[233,200],[230,160]].map(([x,y],i)=>`<path d="M${x} ${y}q${i%2?6:-6} -3 ${i%2?8:-8} 2q${i%2?-4:4} 4 ${i%2?-8:8} -2z" fill="${i%3?'#24452b':'#2f5a37'}"/>`).join('')}
+  <path d="M184 222V196Q184 184 200 184Q216 184 216 196V222Z" fill="#14100c"/>
+  ${op?`<path d="M186 222V197Q186 187 200 186Q214 187 214 197V222Z" fill="#050403"/><path d="M200 222L214 197V222Z" fill="#ffd58a" opacity=".05"/><path d="M214 222L232 214V190L214 197Z" fill="#3a2c20"/><path d="M214 197L232 190M232 214V190" stroke="#1d150f" stroke-width="1.5"/>`
+   :`<path d="M186 222V197Q186 187 200 186Q214 187 214 197V222Z" fill="#3a2c20"/><path d="M200 186V222M186 200H214M186 212H214" stroke="#22190f" stroke-width="1.4"/>${[190,206,218].map(y=>`<circle cx="190" cy="${y}" r="1" fill="#7d6a50"/><circle cx="210" cy="${y}" r="1" fill="#7d6a50"/>`).join('')}
+   <path d="M196 204q4 4 8 0q4 4 8 0" stroke="#7d8389" stroke-width="1.6" fill="none"/><path d="M205 206q0 -6 4 -6q4 0 4 6" stroke="#9aa0a6" stroke-width="2" fill="none"/><rect x="203" y="206" width="12" height="9" rx="1.5" fill="#6d5e3e"/><rect x="203" y="206" width="12" height="3" fill="#8a7a52"/><circle cx="209" cy="211" r="1.2" fill="#1a1510"/>`}
+  <path d="M0 220Q70 208 130 216T270 214T400 218V270H0Z" fill="#1a2028"/><path d="M0 238Q200 226 400 240V270H0Z" fill="#11151b"/>
+  <path d="M92 214Q96 196 116 196Q136 200 134 216Z" fill="#232a33"/><path d="M96 206Q104 198 116 198" stroke="#3b4552" stroke-width="1.5" fill="none"/>
+  <path d="M276 216Q282 190 308 192Q330 196 330 218Z" fill="#20262e"/><path d="M282 204Q292 194 308 194" stroke="#3b4552" stroke-width="1.5" fill="none"/>
+  ${[80,150,250,340,120,300].map((x,i)=>`<path class="sway" style="transform-origin:${x}px 218px" d="M${x} 218q-3-8-8-12M${x+2} 218q2-9 7-13M${x+4} 218q-1-7-4-10" stroke="#2a3b2c" stroke-width="1.6" fill="none"/>`).join('')}`+
+  rain(.42)+finish()},
+ cabana(){const op=has('abierto_c');
+  return sky('#0f192a','#24313f')+clouds('#060b15',40,.85,6,6)+
+  [[110,190,80],[150,186,70],[260,184,74],[300,188,84]].map(([x,b,h])=>pine(x,b,h,'#15241f',false)).join('')+fog(170,.22,'#5f7286',7)+
+  pine(55,215,150)+pine(350,218,170)+pine(318,206,118,'#0d1a14')+
+  `<path d="M232 72h18v34h-18z" fill="#4a4038"/><path d="M232 78h18M232 88h18M232 98h18M241 72v6M237 78v10M245 88v10" stroke="#2e2822" stroke-width="1"/><rect x="229" y="68" width="24" height="5" fill="#2e2822"/>
+  <path class="smoke" d="M241 66q-6-10 2-18q8-8 0-18" stroke="#9aa6b4" stroke-width="3" fill="none" opacity=".18" stroke-linecap="round"/>
+  <path d="M112 206V138L200 92L288 138V206Z" fill="#3c2c20"/>${[144,152,160,168,176,184,192,200].map(y=>`<path d="M112 ${y}H288" stroke="#271c14" stroke-width="1"/>`).join('')}
+  <path d="M200 92L288 138V206H200Z" fill="#000" opacity=".22"/><path d="M98 144L200 84L302 144" stroke="#1d150f" stroke-width="10" fill="none" stroke-linejoin="round"/>
+  ${[0,1,2,3,4].map(i=>`<path d="M${104+i*20} ${140-i*11.7}l20 -11.7" stroke="#2c2018" stroke-width="2"/>`).join('')}
+  <rect x="134" y="150" width="38" height="30" fill="#ffc46b" class="flick"/><path d="M153 150V180M134 165H172" stroke="#3c2c20" stroke-width="3"/><rect x="131" y="147" width="44" height="36" fill="none" stroke="#2a1f16" stroke-width="3"/><rect x="129" y="182" width="48" height="4" fill="#2a1f16"/>
+  <circle cx="153" cy="165" r="42" fill="url(#glow)" opacity=".45"/>
+  <rect x="212" y="148" width="38" height="58" fill="#120c08"/>${op?`<rect x="214" y="150" width="34" height="56" fill="#ffb35c" opacity=".22" class="flick"/><path d="M212 148L200 152V208L212 206Z" fill="#2f2218"/>`:`<rect x="214" y="150" width="30" height="56" fill="#2f2218"/><path d="M229 150V206" stroke="#1d150f"/><circle cx="240" cy="178" r="1.6" fill="#8a7a52"/><rect x="244" y="150" width="4" height="56" fill="#ffb35c" opacity=".35" class="flick"/>`}
+  <rect x="208" y="144" width="46" height="5" fill="#2a1f16"/>
+  <path d="M84 206V150M84 152Q96 170 108 152" stroke="#2a2018" stroke-width="2" fill="none"/><path d="M86 156l20 0M88 162l16 0M92 168l8 0" stroke="#4d4636" stroke-width=".8" opacity=".7"/>
+  <path d="M262 206h18l-2-12h-14z" fill="#2b2118"/><path d="M264 200h14M265 196h12" stroke="#4a3a2c" stroke-width="1"/>
+  <path d="M0 206Q200 198 400 208V270H0Z" fill="#141a16"/><path d="M222 208Q214 226 196 240Q180 252 176 270" stroke="#2a2a24" stroke-width="16" fill="none" opacity=".8"/>
+  <ellipse cx="160" cy="218" rx="26" ry="4" fill="#1d2833"/><ellipse cx="160" cy="218" rx="12" ry="2" fill="#ffc46b" opacity=".25" class="flick"/>`+
+  rain(.3)+finish()},
+ cabint(){const fire=has('fuego');
+  return `<defs>${glow}<linearGradient id="ciw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a281b"/><stop offset="1" stop-color="#22170f"/></linearGradient></defs><rect width="400" height="260" fill="url(#ciw)"/>
+  ${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>`<path d="M${i*30} 0V206" stroke="#1d140d" stroke-width="2"/><circle cx="${i*30+15}" cy="${40+(i*37)%120}" r="1.5" fill="#1d140d"/>`).join('')}
+  <rect x="150" y="54" width="56" height="58" fill="#0c1626"/>${[0,1,2,3,4,5].map(i=>`<path d="M${156+i*9} ${58+(i*13)%20}v${10+(i*7)%14}" stroke="#7f9ec2" stroke-width=".8" opacity=".5" class="rain"/>`).join('')}<path d="M178 54V112M150 83H206" stroke="#3a281b" stroke-width="4"/><rect x="148" y="52" width="60" height="62" fill="none" stroke="#2a1d14" stroke-width="4"/><rect x="144" y="112" width="68" height="5" fill="#4a3424"/>
+  <g transform="translate(222 60)"><rect width="26" height="20" fill="#5a4630"/><rect x="3" y="3" width="20" height="14" fill="#a89a78"/><path d="M5 15l5-7 4 4 3-3 4 6z" fill="#5a5444"/><rect x="15" y="5" width="2" height="7" fill="#6a3030"/><path d="M13 3L0 -8L-13 3" stroke="#2a1d14" fill="none"/></g>
+  <path d="M262 84H340V206H262Z" fill="#4a4038"/>${[96,110,124,138,152,166,180,194].map((y,i)=>`<path d="M262 ${y}H340" stroke="#2e2822"/><path d="M${270+(i%2)*14} ${y-14}v14M${300+(i%2)*14} ${y-14}v14M${326-(i%2)*6} ${y-14}v14" stroke="#2e2822"/>`).join('')}
+  <path d="M276 206V150Q301 128 326 150V206Z" fill="#120c09"/>${fire?`<g class="fla2" style="transform-origin:301px 204px"><path d="M284 204Q292 168 301 150Q310 170 318 204Z" fill="#ff8a2a"/><path d="M290 204Q298 178 301 166Q306 182 312 204Z" fill="#ffd27a"/></g><path d="M282 204h40" stroke="#3a1c0c" stroke-width="5"/><circle cx="301" cy="180" r="80" fill="url(#glow)" opacity=".55" class="flick"/>`:`<path d="M284 204l14-6 18 4 6 2z" fill="#2a1d14"/><path d="M286 202l34-3" stroke="#3a2a1d" stroke-width="3"/>`}
+  <rect x="254" y="78" width="94" height="8" fill="#5a4230"/>${has('cerillas')?'':`<g transform="translate(284 70)"><rect width="16" height="9" fill="#b8402e"/><rect y="3" width="16" height="3" fill="#e8d9b0"/><path d="M3 0v-2M6 0v-3" stroke="#d9c49a"/></g>`}<rect x="318" y="66" width="8" height="12" fill="#6a5a3a"/>
+  <rect x="76" y="70" width="44" height="136" fill="#2a1d14"/><rect x="80" y="74" width="36" height="132" fill="#3a2a1d"/><path d="M80 110H116M80 160H116" stroke="#2a1d14" stroke-width="3"/><circle cx="110" cy="140" r="2.4" fill="#9a8a5a"/>
+  <circle cx="132" cy="88" r="1.6" fill="#888"/>${has('llave')?'':`<g stroke="#c9b17a" stroke-width="2.4" fill="none"><circle cx="132" cy="95" r="5"/><path d="M132 100v20m0 0h6m-6-6h5"/></g><path d="M132 88v2" stroke="#888"/>`}
+  <path d="M120 170H262V178H120Z" fill="#5e4532"/><path d="M120 170H262" stroke="#7a5a40" stroke-width="1.5"/><rect x="130" y="178" width="7" height="34" fill="#3e2c1f"/><rect x="245" y="178" width="7" height="34" fill="#3e2c1f"/>
+  <g transform="translate(160 160)"><path d="M0 10L22 4L44 10L22 14Z" fill="#e3d8bc"/><path d="M22 4V14" stroke="#9a8a6a"/><path d="M5 9l14-3M5 11l14-3M27 6l13 3M27 8l13 3" stroke="#7a6a50" stroke-width=".6"/></g>
+  <g transform="translate(228 140)"><rect x="-6" y="28" width="12" height="3" fill="#6b5a3a"/><rect x="-3" y="10" width="6" height="18" fill="#efe4c8"/><path d="M0 10v-3" stroke="#222"/><g class="fla" style="transform-origin:228px 147px"><path d="M0 0q4 5 0 8q-4 -3 0 -8z" fill="#ffe7a0"/></g><circle cy="4" r="22" fill="url(#glow)" class="flick"/></g>
+  <path d="M96 212V160Q96 150 106 150H116V212" stroke="#3a2a1d" stroke-width="4" fill="none"/>
+  <rect y="206" width="400" height="54" fill="#1a110b"/>${[214,226,240].map(y=>`<path d="M0 ${y}H400" stroke="#120b07"/>`).join('')}<ellipse cx="200" cy="214" rx="150" ry="8" fill="#000" opacity=".25"/>`+
+  finish(.6,.4)},
+ bosque(){const m=!has('anciana');
+  return sky('#09121f','#17241f')+clouds('#050a12',30,.8,5,8)+
+  [40,90,140,190,250,300,350].map((x,i)=>pine(x,200,110+(i%3)*18,'#132420',false)).join('')+fog(190,.28,'#4f6470',9)+
+  [20,80,330,390].map((x,i)=>pine(x,240,170+(i%3)*30,i%2?'#07100c':'#0b1712')).join('')+
+  `<path d="M168 222Q170 150 236 146Q300 150 306 222Z" fill="#2a2e2c"/><path d="M168 222Q170 150 236 146Q300 150 306 222" stroke="#454a46" stroke-width="3" fill="none"/>
+  <path d="M182 222Q190 168 236 164Q282 168 292 222Z" fill="#020403"/><path d="M196 150q-10 18-6 40M270 152q12 16 8 40M236 146q4 20-4 34" stroke="#1d150f" stroke-width="3" fill="none"/>
+  <path d="M176 168l-10 6M300 170l12 4" stroke="#1d150f" stroke-width="2"/><circle cx="236" cy="196" r="30" fill="#0a1420" opacity=".5"/>
+  ${m?`<circle cx="128" cy="184" r="42" fill="url(#glow)" class="flick"/><path d="M110 222L118 180Q126 172 134 180L144 222Z" fill="#050806"/><path d="M118 180Q126 170 134 180L130 186H122Z" fill="#0b0d10"/><circle cx="127" cy="172" r="8" fill="#050806"/><path d="M119 170q8-10 16 0" stroke="#0b0d10" stroke-width="4" fill="none"/>
+   <path d="M136 186l10 2" stroke="#050806" stroke-width="3"/><rect x="144" y="186" width="8" height="12" rx="1" fill="#ffd27a" stroke="#2a2420" stroke-width="1.5" class="flick"/><path d="M146 186q2-4 4 0" stroke="#2a2420" fill="none"/>`:''}
+  <path d="M0 218Q200 208 400 220V270H0Z" fill="#0c1410"/>${[60,110,150,300,340,280].map((x,i)=>`<path class="sway" style="transform-origin:${x}px 222px" d="M${x} 222q-10-10-18-8M${x} 222q8-12 18-10M${x} 222q-2-14 4-20" stroke="#1d3626" stroke-width="2" fill="none"/>`).join('')}
+  <path d="M236 222Q220 238 200 246Q182 256 176 270" stroke="#151d18" stroke-width="14" fill="none"/>`+
+  rain(.22)+finish(.65)},
+ faroint(){const up=has('palanca');
+  return `<defs>${glow}<radialGradient id="fil" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#3a4250"/><stop offset="1" stop-color="#101216"/></radialGradient></defs><rect width="400" height="260" fill="url(#fil)"/>
+  ${[0,1,2,3,4,5,6,7,8].map(r=>[0,1,2,3,4,5,6,7,8].map(c=>`<rect x="${c*48-(r%2)*24}" y="${r*26}" width="46" height="24" rx="3" fill="#2a2e35" opacity="${.5+((r*7+c*3)%5)*.08}"/>`).join('')).join('')}
+  <path d="M62 60h10v40h-10z" fill="#0c1626"/><path d="M64 64l2 10M68 70l1 8" stroke="#7f9ec2" stroke-width=".8" opacity=".6" class="rain"/><rect x="58" y="56" width="18" height="48" fill="none" stroke="#1a1d22" stroke-width="3"/>
+  <rect x="160" y="0" width="80" height="260" fill="#14171b" opacity=".85"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${170+(i%2)*30} ${214-i*32}h60l-${(i%2)*30} 10h-60z" fill="#5b5f66"/><path d="M${170+(i%2)*30} ${214-i*32}h60" stroke="#80858c" stroke-width="1"/>`).join('')}<rect x="198" y="0" width="5" height="226" fill="#3a3e44"/>
+  <path d="M310 0V112" stroke="#6a6e74" stroke-width="2" stroke-dasharray="3 2"/><rect x="302" y="112" width="16" height="78" rx="2" fill="#3c3f44"/><circle cx="310" cy="150" r="4" fill="#24272b"/>
+  <g transform="rotate(${up?32:-32} 310 150)"><rect x="307" y="${up?150:112}" width="6" height="38" rx="2" fill="#8a8f96"/><circle cx="310" cy="${up?188:112}" r="5" fill="#9aa0a6"/></g>
+  <g transform="translate(84 168)"><ellipse cx="22" cy="0" rx="22" ry="6" fill="#5a4030"/><path d="M0 0V42Q22 48 44 42V0" fill="#4a3424"/><path d="M0 12Q22 18 44 12M0 30Q22 36 44 30" stroke="#2a1d14" stroke-width="2.5" fill="none"/></g>
+  <g transform="translate(130 182)"><ellipse cx="18" cy="0" rx="18" ry="5" fill="#5a4030"/><path d="M0 0V30Q18 35 36 30V0" fill="#3e2c1f"/><path d="M0 10Q18 15 36 10" stroke="#2a1d14" stroke-width="2.5" fill="none"/></g>
+  ${has('aceite')?'':`<g transform="translate(250 190)"><rect width="20" height="24" rx="2" fill="#6b6f3a"/><rect y="5" width="20" height="8" fill="#8a7a3a"/><path d="M14 0v-5h4" stroke="#4a4d2a" stroke-width="2.5" fill="none"/><path d="M3 -2h8" stroke="#4a4d2a" stroke-width="3"/></g>`}
+  ${has('anciana')?`<circle cx="276" cy="170" r="46" fill="url(#glow)" opacity=".6" class="flick"/><path d="M262 214L268 172Q276 164 284 172L292 214Z" fill="#2e2a3b"/><circle cx="276" cy="162" r="8" fill="#cf9f7e"/><path d="M267 162q9-14 18 0v14h-18z" fill="#363250" opacity=".95"/><rect x="290" y="178" width="7" height="10" fill="#ffd27a" stroke="#2a2420" class="flick"/>`:''}
+  <rect y="214" width="400" height="46" fill="#111316"/><path d="M0 214H400" stroke="#2a2e35" stroke-width="2"/><ellipse cx="200" cy="222" rx="180" ry="6" fill="#000" opacity=".3"/>`+
+  finish(.6,.4)},
+ escalera(){let s='';for(let i=0;i<14;i++){const a=i*0.75,r=40+i*12,y=250-i*16;
+   s+=`<path d="M200 ${y}L${200+Math.cos(a)*r} ${y-6+Math.sin(a)*8}L${200+Math.cos(a+.5)*r} ${y+Math.sin(a+.5)*8}Z" fill="${i==6?'#1a1d22':'#6b7078'}" opacity="${1-i*.05}"/>`+
+   (i==6?`<path d="M${200+Math.cos(a)*r*.55} ${y-3}l6 5 -4 3 7 4" stroke="#0a0c10" stroke-width="2" fill="none"/>`:`<path d="M${200+Math.cos(a)*r} ${y-6+Math.sin(a)*8}L${200+Math.cos(a+.5)*r} ${y+Math.sin(a+.5)*8}" stroke="#9aa0a8" stroke-width="1" opacity="${.8-i*.05}"/><path d="M${200+Math.cos(a+.25)*r} ${y-3+Math.sin(a+.25)*8}v-22" stroke="#3a3e44" stroke-width="1.4" opacity="${1-i*.06}"/>`)}
+  let m='';for(let i=0;i<14;i++)m+=`<circle class="mote" style="animation-delay:-${i*.9}s" cx="${R(150,250,i*17)}" cy="${R(40,200,i*23)}" r="${R(.6,1.4,i*5)}" fill="#c9d6e6" opacity=".5"/>`;
+  return `<defs><radialGradient id="up" cy=".1"><stop offset="0" stop-color="#4a5a72"/><stop offset=".6" stop-color="#1a2028"/><stop offset="1" stop-color="#07090c"/></radialGradient></defs><rect width="400" height="260" fill="url(#up)"/>
+  ${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<ellipse cx="200" cy="${270-i*24}" rx="${210-i*14}" ry="${14-i*.8}" fill="none" stroke="#000" stroke-opacity=".18"/>`).join('')}
+  <circle cx="200" cy="30" r="44" fill="#8fa6c4" opacity=".2"/><circle cx="200" cy="30" r="14" fill="#c9d6e6" opacity=".25"/>${s}<rect x="196" y="0" width="8" height="260" fill="#30343a"/><rect x="196" y="0" width="3" height="260" fill="#4a4f56"/>
+  <rect x="92" y="78" width="9" height="36" rx="4" fill="#7f9ec2" opacity=".55"/><rect x="92" y="78" width="9" height="36" rx="4" fill="none" stroke="#1a1d22" stroke-width="3"/><path d="M101 96L150 120L150 130L101 104Z" fill="#7f9ec2" opacity=".08"/>${m}`+
+  finish(.7,.4)},
+ lampara(){return SC_OLD.lampara()+finish(.5,.3)},
+ marta(){return SC_OLD.marta()+fog(230,.18,'#6f8296',11)+finish(.55,.35)},
+ cueva(){const hi=has('marea')?190:208;
+  return SC_OLD.cueva()+`<g class="wv1" opacity=".5">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<path d="M${-100+i*60} ${hi+8+(i%3)*10}q15-3 30 0" stroke="${has('luzcueva')?'#ffcf8a':'#5a8aa8'}" stroke-width="1" fill="none"/>`).join('')}</g>`+
+  [0,1,2].map(i=>`<circle class="drip" style="animation-delay:-${i*1.3}s" cx="${[160,215,262][i]}" cy="${[100,70,98][i]}" r="1.3" fill="#9cc6e0" opacity=".7"/>`).join('')+finish(.6,.4)},
+ amanecer(){return sky('#f2a066','#ffdca6','sa')+clouds('#ffc9a0',50,.7,6,12)+clouds('#c98a7a',80,.45,5,13,'drift2')+
+  `<circle cx="130" cy="128" r="60" fill="#fff0c8" opacity=".35"/><circle cx="130" cy="128" r="30" fill="#fff4d6"/>`+waves(128,'#5a7f94',1,'wv2',3)+
+  `<path d="M100 132h60" stroke="#fff4d6" stroke-width="2" opacity=".7" stroke-dasharray="8 6" class="wv1"/>`+ship(190,128,.8)+waves(140,'#3f6c88',1,'wv1',4)+foam(140,.35)+
+  `<path d="M232 152L246 118Q262 104 292 106L332 98L400 102V170H232Z" fill="#3a3436"/><path d="M246 118Q262 104 292 106L332 98" stroke="#a08070" stroke-width="2" fill="none"/>`+tower(292,106,56,true)+
+  waves(160,'#2f5670',1,'wv2',5)+foam(160,.5,'wv2')+`<path d="M0 182Q150 172 400 186V270H0Z" fill="#cbb58e"/><path d="M0 182Q150 172 400 186" stroke="#e8d6b0" stroke-width="2" fill="none"/><path d="M0 200Q200 192 400 204V270H0Z" fill="#b39c76"/>
+  <g fill="#3a2e2a"><path d="M196 200l3-14h6l3 14z"/><circle cx="202" cy="183" r="3.5"/><path d="M214 200l2-12h5l2 12z"/><circle cx="218.5" cy="185" r="3"/></g>
+  ${[[150,90],[170,84],[260,70]].map(([x,y])=>`<path d="M${x} ${y}q5-4 10 0q5-4 10 0" stroke="#5a4a4a" stroke-width="1.4" fill="none"/>`).join('')}`+finish(.3,.3)},
+ naufragio(){return sky('#08101e','#1d2838')+clouds('#04080f',36,.95,7,14)+clouds('#2a3648',70,.4,5,15,'drift2')+
+  waves(136,'#132233',1,'wv2',4)+`<path d="M110 152L150 132L180 140L220 128L280 150Z" fill="#05080c"/>`+ship(200,128,1.2,24)+
+  `<path d="M150 148q10-30 20-10M240 144q14-34 26-6" stroke="#d9e6f2" stroke-width="3" fill="none" opacity=".55" class="flick"/>`+waves(150,'#1a2c40',1,'wv1',6)+foam(150,.6)+
+  `<g fill="#3b2a1d"><rect x="120" y="166" width="30" height="4" transform="rotate(-12 135 168)"/><rect x="250" y="172" width="22" height="3" transform="rotate(18 260 173)"/><circle cx="200" cy="176" r="4" fill="#5a4a3a"/></g>`+
+  waves(176,'#21384e',1,'wv2',7)+foam(176,.5,'wv2')+fog(160,.15)+rain(.45)+finish(.7)},
+ ahogado(){let b='';for(let i=0;i<22;i++)b+=`<circle class="bub" style="animation-delay:-${R(0,6,i*3).toFixed(2)}s" cx="${R(80,320,i)}" cy="${R(60,250,i*5)}" r="${R(1.5,6,i*11)}" fill="none" stroke="#9cc6e0" opacity=".55"/>`;
+  return sky('#0a3047','#02080d','sw')+`<path d="M0 0H400V26Q200 44 0 26Z" fill="#3d6f8c" opacity=".5"/>`+
+  [0,1,2,3].map(i=>`<path class="flick" style="animation-delay:-${i*.7}s" d="M${110+i*50} 0L${80+i*60} 260H${110+i*60}L${130+i*50} 0Z" fill="#8fc4e0" opacity=".07"/>`).join('')+
+  [60,96,300,340].map((x,i)=>`<path class="sway" style="transform-origin:${x}px 260px" d="M${x} 260q-10-40 4-80q10-30-2-60" stroke="#0f2a24" stroke-width="5" fill="none"/>`).join('')+b+finish(.8,.3)},
 };
 
 /* ---------- historia ---------- */
 const N_FARO={
- inicio:{img:'playa',t:`<p>Despiertas boca abajo sobre la arena helada. La lluvia te golpea la nuca y el mar ruge a pocos metros. No recuerdas cómo has llegado aquí; sólo el crujido de un bote partiéndose contra las rocas.</p><p>Al norte, sobre el acantilado, se alza un faro <b>apagado</b>. Y entre la niebla distingues las luces de un barco que avanza, sin saberlo, directo hacia los arrecifes.</p>`,
+ inicio:{img:'playa',t:`<p>Despiertas boca abajo sobre la arena helada, con sal en la boca y un zumbido en los oídos. La lluvia te golpea la nuca. Lo último que recuerdas es un crujido de tablas, un grito que quizá fue tuyo y el agua cerrándose sobre tu cabeza.</p><p>Al norte, sobre el acantilado, se alza un faro <b>apagado</b>, negro contra las nubes. Y entre la cortina de agua distingues las luces de un barco que avanza, sin saberlo, directo hacia los arrecifes.</p>`,
   o:[['Subir por el sendero hacia el faro','faro'],['Registrar los restos del bote','bote'],['Ir hacia la luz de una cabaña','cabana'],['Gritar hacia el barco','gritar']]},
- bote:{img:'playa',on:()=>set('cuchillo','aceite'),t:`<p>Apartas tablas astilladas. Bajo un banco encuentras una <b>lata de aceite</b> medio llena y un <b>cuchillo oxidado</b>. Te guardas ambos.</p><p>El barco parece un poco más cerca cada vez que levantas la vista.</p>`,
+ bote:{img:'playa',on:()=>set('cuchillo','aceite'),t:`<p>Los restos del bote están medio enterrados en la arena, con las cuadernas al aire como las costillas de un animal. Apartas tablas astilladas y, bajo un banco, encuentras una <b>lata de aceite</b> medio llena y un <b>cuchillo oxidado</b>, de hoja corta y mango de hueso. Te guardas ambos.</p><p>Cada vez que levantas la vista, las luces del barco parecen un poco más grandes.</p>`,
   o:[['Subir hacia el faro','faro'],['Ir hacia la cabaña','cabana'],['Caminar hacia el bosque','bosque'],['Gritar hacia el barco','gritar']]},
- gritar:{img:'playa',t:`<p>Gritas hasta quedarte ronco. El viento se traga tu voz antes de que llegue al agua.</p><p>Pero algo se mueve en las dunas: una figura encorvada, con un <b>farol</b>, se aleja hacia los pinos.</p>`,
+ gritar:{img:'playa',t:`<p>Gritas hasta que te arde la garganta. El viento se traga tu voz antes de que llegue a la primera ola; ni tú mismo la oyes bien.</p><p>Pero algo se mueve en las dunas. Una figura encorvada, con un <b>farol</b> en la mano, se aleja despacio hacia los pinos sin volverse.</p>`,
   o:[['Seguir a la figura del farol','bosque'],['Subir hacia el faro','faro'],['Registrar los restos del bote','bote'],['Ir hacia la cabaña','cabana']]},
- faro:{img:'faro',t:()=>has('abierto')?`<p>La puerta del faro está abierta, tal y como la dejaste. El viento silba dentro de la torre.</p>`:`<p>El faro es enorme visto desde abajo, de pintura roja desconchada. La puerta de hierro está cerrada con un <b>candado</b> oxidado. En la parte trasera, una enredadera trepa hasta una ventana rota.</p>`,
+ faro:{img:'faro',t:()=>has('abierto')?`<p>La puerta del faro sigue abierta, tal y como la dejaste. El viento entra silbando y sube por el hueco de la torre como si alguien soplara dentro de una caracola.</p>`:`<p>Visto desde abajo, el faro es enorme: piedra blanca y bandas de pintura roja desconchada, de la que caen lágrimas de óxido. La puerta de hierro está cerrada con un <b>candado</b>. Es extraño: el candado parece mucho más nuevo que la puerta.</p><p>En la parte trasera, una enredadera trepa por la piedra hasta una <b>ventana rota</b>.</p>`,
   o:()=>has('abierto')?[['Entrar en el faro','faroint'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque'],['Bajar a la playa','playa2']]:
    [['Abrir el candado con una llave',()=>has('llave')?'abrir':'sinllave'],['Forzarlo con el cuchillo',()=>has('cuchillo')?'forzar':'sinnada'],['Trepar por la enredadera','trepar'],['Volver a la playa','playa2']]},
- sinllave:{img:'faro',t:`<p>Palpas tus bolsillos. No tienes ninguna llave. Quizá alguien en la isla tenga una.</p>`,o:()=>N.faro.o()},
- sinnada:{img:'faro',t:`<p>Tiras del candado con las manos desnudas. Sólo consigues cortarte con el óxido. Necesitas algo con lo que hacer palanca.</p>`,o:()=>N.faro.o()},
- abrir:{img:'faro',on:()=>set('abierto'),t:`<p>La llave gira con un chasquido seco. El candado cae al barro y la puerta se abre con un gemido de bisagras.</p>`,o:[['Entrar','faroint'],['Mirar el mar antes de entrar','mirarmar'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque']]},
- forzar:{img:'faro',on:()=>set('abierto'),t:`<p>Metes la hoja en el arco del candado y empujas con todo tu peso. El cuchillo se parte… pero el candado también. La puerta cede.</p>`,o:[['Entrar','faroint'],['Mirar el mar antes de entrar','mirarmar'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque']]},
- trepar:{img:'faro',on:()=>set('abierto','herido'),t:`<p>La enredadera resbala. A mitad de camino una rama se suelta y caes de lado sobre el tobillo. Apretando los dientes, vuelves a subir y te cuelas por la ventana. Desde dentro descorres el cerrojo de la puerta.</p>`,o:[['Mirar alrededor','faroint'],['Subir la escalera de inmediato','escalera'],['Salir a por ayuda','cabana'],['Descansar un momento','descanso']]},
- descanso:{img:'faroint',t:`<p>Te sientas en un barril. El dolor afloja un poco, pero cada minuto cuenta: por la tronera ves las luces del barco cada vez más grandes.</p>`,o:[['Subir la escalera','escalera'],['Registrar la planta baja','faroint'],['Salir','faro'],['Tirar de la palanca','palanca']]},
- mirarmar:{img:'playa',t:`<p>Desde el acantilado el barco se ve con claridad: un pesquero grande, con la proa apuntando al arrecife. Calculas que no le queda mucho.</p>`,o:[['Entrar al faro','faroint'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque'],['Volver a la playa','playa2']]},
- playa2:{img:'playa',t:`<p>Vuelves a la orilla. La marea ha subido y las olas ya lamen los restos del bote.</p>`,o:[['Registrar los restos del bote','bote'],['Subir hacia el faro','faro'],['Ir a la cabaña','cabana'],['Caminar hacia el bosque','bosque']]},
- cabana:{img:'cabana',t:`<p>Una cabaña de pescador, con humo frío en la chimenea y una ventana iluminada por una vela. La puerta está entornada.</p>`,
+ sinllave:{img:'faro',t:`<p>Palpas tus bolsillos empapados. No tienes ninguna llave. Alguien en la isla tiene que tenerla; un farero no deja su faro sin alguien que pueda abrirlo.</p>`,o:()=>N.faro.o()},
+ sinnada:{img:'faro',t:`<p>Tiras del candado con las manos desnudas hasta que el óxido te abre un corte en la palma. No cede ni un milímetro. Necesitas algo con lo que hacer palanca, o la llave.</p>`,o:()=>N.faro.o()},
+ abrir:{img:'faro',on:()=>set('abierto'),t:`<p>La llave entra con dificultad, como si la cerradura no la conociera, pero al final gira con un chasquido seco. El candado cae al barro y la puerta se abre con un largo gemido de bisagras.</p><p>Del interior sale un olor a piedra mojada y a queroseno viejo.</p>`,o:[['Entrar','faroint'],['Mirar el mar antes de entrar','mirarmar'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque']]},
+ forzar:{img:'faro',on:()=>set('abierto'),t:`<p>Metes la hoja en el arco del candado y empujas con todo tu peso. El metal chirría, la hoja se dobla… y el cuchillo se parte con un chasquido. Pero el candado también. La puerta cede hacia dentro.</p>`,o:[['Entrar','faroint'],['Mirar el mar antes de entrar','mirarmar'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque']]},
+ trepar:{img:'faro',on:()=>set('abierto','herido'),t:`<p>Te agarras a la enredadera y subes palmo a palmo, con la lluvia en los ojos. A mitad de camino una rama se suelta y caes de lado sobre el tobillo. El dolor te deja sin aire.</p><p>Apretando los dientes, vuelves a subir y te cuelas por la ventana entre cristales rotos. Bajas a tientas y descorres el cerrojo de la puerta desde dentro.</p>`,o:[['Mirar alrededor','faroint'],['Subir la escalera de inmediato','escalera'],['Salir a por ayuda','cabana'],['Descansar un momento','descanso']]},
+ descanso:{img:'faroint',t:`<p>Te sientas en un barril y te masajeas el tobillo. El dolor afloja un poco, pero por la tronera ves las luces del barco cada vez más grandes. Cada minuto que pasas aquí sentado es un minuto menos para ellos.</p>`,o:[['Subir la escalera','escalera'],['Registrar la planta baja','faroint'],['Salir','faro'],['Tirar de la palanca','palanca']]},
+ mirarmar:{img:'playa',t:`<p>Desde el borde del acantilado el barco se ve con claridad: un pesquero de vapor, grande, con la chimenea escupiendo humo negro. Su proa apunta directamente a la línea blanca de espuma donde rompe el arrecife.</p><p>No te queda mucho. A ellos, menos.</p>`,o:[['Entrar al faro','faroint'],['Ir a la cabaña','cabana'],['Ir al bosque','bosque'],['Volver a la playa','playa2']]},
+ playa2:{img:'playa',t:`<p>Vuelves a la orilla. La marea ha subido y las olas ya lamen los restos del bote, arrastrando astillas hacia el mar. Tus huellas de antes han desaparecido.</p>`,o:[['Registrar los restos del bote','bote'],['Subir hacia el faro','faro'],['Ir a la cabaña','cabana'],['Caminar hacia el bosque','bosque']]},
+ cabana:{img:'cabana',t:`<p>Una cabaña de pescador, de tablones ennegrecidos por la sal, encogida entre los pinos. La chimenea está fría, pero en la ventana arde una vela. Hay redes colgadas a secar que nadie ha recogido y una nasa volcada junto a la puerta.</p><p>La puerta está <b>entornada</b>.</p>`,
   o:[['Entrar','cabint'],['Mirar por la ventana','ventana'],['Llamar a la puerta','llamar'],['Ir al faro','faro']]},
- ventana:{img:'cabana',t:`<p>Por el cristal empañado ves una mesa con un cuaderno abierto, una vela casi consumida y, colgada de un clavo, una <b>llave grande de hierro</b>. No hay nadie.</p>`,o:[['Entrar','cabint'],['Llamar a la puerta','llamar'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
- llamar:{img:'cabana',t:`<p>Golpeas la puerta. Nadie responde, pero la puerta se abre un palmo más con el viento, como invitándote.</p>`,o:[['Entrar','cabint'],['Mirar por la ventana','ventana'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
- cabint:{img:'cabint',on:()=>set('abierto_c'),t:()=>`<p>Huele a sal y a tabaco viejo. Sobre la mesa, un <b>diario</b> abierto. ${has('cerillas')?'':'En la repisa de la chimenea, una caja de <b>cerillas</b>. '}${has('llave')?'':'Junto a la puerta, una <b>llave</b> cuelga de un clavo.'}</p>`,
+ ventana:{img:'cabana',t:`<p>Limpias el cristal empañado con la manga. Dentro ves una mesa con un cuaderno abierto, una vela casi consumida y, colgada de un clavo junto a la puerta, una <b>llave grande de hierro</b>.</p><p>No hay nadie, pero la vela no lleva mucho tiempo encendida.</p>`,o:[['Entrar','cabint'],['Llamar a la puerta','llamar'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
+ llamar:{img:'cabana',t:`<p>Golpeas la puerta tres veces. Nadie responde. Solo la lluvia en el tejado y el crujido de la madera. Entonces una racha de viento empuja la puerta y la abre un palmo más, como si la cabaña te invitara a pasar.</p>`,o:[['Entrar','cabint'],['Mirar por la ventana','ventana'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
+ cabint:{img:'cabint',on:()=>set('abierto_c'),t:()=>`<p>Huele a sal, a cera y a tabaco viejo. Sobre la mesa hay un <b>diario</b> abierto junto a la vela, y en la pared, la foto de una pareja delante del faro.</p><p>${has('cerillas')?'':'En la repisa de la chimenea, una caja de <b>cerillas</b>. '}${has('llave')?'Del clavo junto a la puerta ya no cuelga nada.':'Junto a la puerta, una <b>llave</b> cuelga de un clavo.'}</p>`,
   o:()=>[[has('cerillas')?'Encender la chimenea':'Coger las cerillas',has('cerillas')?'fuego':'cerillas'],['Leer el diario','diario'],[has('llave')?'Registrar los cajones':'Coger la llave',has('llave')?'cajones':'llave'],['Salir','cabana']]},
- cerillas:{img:'cabint',on:()=>set('cerillas'),t:`<p>La caja está seca. Dentro quedan <b>siete cerillas</b>. Las guardas en el bolsillo interior, lejos de la lluvia.</p>`,o:()=>N.cabint.o()},
- llave:{img:'cabint',on:()=>set('llave'),t:`<p>Descuelgas la <b>llave</b>. Es pesada, con una etiqueta de cuero gastada: «FARO».</p>`,o:()=>N.cabint.o()},
- cajones:{img:'cabint',t:`<p>Sólo encuentras anzuelos, una foto de una pareja frente al faro y una carta sin enviar firmada por «Marta».</p>`,o:()=>N.cabint.o()},
- fuego:{img:'cabint',on:()=>set('fuego'),t:`<p>Gastas tiempo en prender la leña húmeda. El calor te devuelve el pulso a los dedos… pero fuera el barco no se detiene por tu comodidad.</p>`,o:()=>N.cabint.o()},
- diario:{img:'cabint',on:()=>set('leido'),t:`<p>Última entrada, con letra temblorosa:</p><p><q>La lámpara quema aceite, que no se olvide. La lente se rajó con la última helada; guardé la de repuesto en la cueva, a salvo de ladrones. Si el mecanismo se atasca: dos golpes secos a la palanca de abajo. Y nunca entréis en la cueva con la marea subiendo.</q></p>`,o:()=>N.cabint.o()},
- bosque:{img:'bosque',on:()=>{delete S.f.luzcueva},t:()=>has('anciana')?`<p>Los pinos crujen con el viento. Entre las raíces se abre la boca negra de una <b>cueva</b>.</p>`:`<p>Entre los pinos retorcidos brilla un farol. Lo sostiene una figura encorvada, de espaldas, frente a la boca negra de una <b>cueva</b>.</p>`,
+ cerillas:{img:'cabint',on:()=>set('cerillas'),t:`<p>La caja está seca, milagrosamente. Dentro quedan <b>siete cerillas</b>. Las guardas en el bolsillo interior, lo más lejos posible de la lluvia.</p>`,o:()=>N.cabint.o()},
+ llave:{img:'cabint',on:()=>set('llave'),t:`<p>Descuelgas la <b>llave</b>. Es pesada y fría, con una etiqueta de cuero gastada en la que alguien escribió a cuchillo: «FARO».</p>`,o:()=>N.cabint.o()},
+ cajones:{img:'cabint',t:`<p>Anzuelos, sedal enredado, un reloj parado. En el fondo, una carta sin enviar. Empieza <q>Querido hijo</q> y está firmada por «Marta». No la lees entera; no es tuya.</p>`,o:()=>N.cabint.o()},
+ fuego:{img:'cabint',on:()=>set('fuego'),t:`<p>Gastas un buen rato en prender la leña húmeda. Por fin el fuego crece y el calor te devuelve el pulso a los dedos.</p><p>Te sientes mejor. Pero fuera, el barco no se detiene por tu comodidad.</p>`,o:()=>N.cabint.o()},
+ diario:{img:'cabint',on:()=>set('leido'),t:`<p>Es el diario del farero. La última entrada está escrita con letra temblorosa:</p><p><q>La lámpara quema aceite, que no se olvide. La lente se rajó con la última helada; guardé la de repuesto en la cueva, a salvo de ladrones. Si el mecanismo se atasca: dos golpes secos a la palanca de abajo. Y nunca entréis en la cueva con la marea subiendo.</q></p>`,o:()=>N.cabint.o()},
+ bosque:{img:'bosque',on:()=>{delete S.f.luzcueva},t:()=>has('anciana')?`<p>Los pinos crujen y se doblan con el viento. Entre las raíces se abre la boca negra de una <b>cueva</b>, de la que sale un aire frío que huele a algas.</p>`:`<p>Los pinos crujen y se doblan con el viento. Entre los troncos brilla un farol. Lo sostiene una figura encorvada, de espaldas, frente a la boca negra de una <b>cueva</b>.</p>`,
   o:()=>has('anciana')?[['Entrar en la cueva','cueva'],['Ir al faro','faro'],['Ir a la cabaña','cabana'],['Volver a la playa','playa2']]:[['Acercarte a la figura','anciana'],['Entrar en la cueva','cueva'],['Esconderte y observar','observar'],['Volver a la playa','playa2']]},
- observar:{img:'bosque',t:`<p>La figura no se mueve. Murmura algo, como una oración, mirando hacia el mar. Es una mujer mayor, empapada. No parece peligrosa.</p>`,o:[['Acercarte a ella','anciana'],['Entrar en la cueva','cueva'],['Ir a la cabaña','cabana'],['Ir al faro','faro']]},
- anciana:{img:'marta',t:`<p>La mujer se vuelve, sobresaltada. <q>¿Eres del bote? Dios mío…</q> Se llama Marta. <q>Mi marido era el farero. Murió hace un mes y nadie ha vuelto a encenderlo. Ese barco… lo patronea mi hijo.</q></p>`,
+ observar:{img:'bosque',t:`<p>Te agachas tras un tronco. La figura no se mueve. Murmura algo que el viento te trae a trozos, como una oración, con la vista fija en el mar. Es una mujer mayor, empapada, con un chal oscuro sobre la cabeza.</p><p>No parece peligrosa. Parece sola.</p>`,o:[['Acercarte a ella','anciana'],['Entrar en la cueva','cueva'],['Ir a la cabaña','cabana'],['Ir al faro','faro']]},
+ anciana:{img:'marta',t:`<p>La mujer se vuelve, sobresaltada, y levanta el farol hacia tu cara. <q>¿Eres del bote? Dios mío, estás vivo…</q></p><p>Se llama Marta. <q>Mi marido, Tomás, era el farero. Murió hace un mes y nadie ha vuelto a encender el faro.</q> Mira hacia el mar y le tiembla la voz. <q>Ese barco… lo patronea mi hijo.</q></p>`,
   o:[['Pedirle la llave del faro','anciana_llave'],['Preguntar por la cueva','anciana_cueva'],['Pedirle que te acompañe','anciana_ven'],['Prometerle ayuda y marcharte','faro']]},
- anciana_llave:{img:'marta',t:()=>has('llave')?`<p><q>¿La llave? Ya la llevas tú, la del clavo de mi cabaña.</q> Sonríe con tristeza.</p>`:`<p><q>Está colgada en mi cabaña, junto a la puerta. Ve, coge lo que necesites.</q></p>`,o:[['Preguntar por la cueva','anciana_cueva'],['Pedirle que te acompañe','anciana_ven'],['Ir a la cabaña','cabana'],['Ir al faro','faro']]},
- anciana_cueva:{img:'marta',t:`<p><q>Ahí guardaba Tomás sus cosas del faro. Pero cuidado: con la marea alta se inunda entera. Yo ya no tengo piernas para entrar.</q></p>`,o:[['Entrar en la cueva','cueva'],['Pedirle que te acompañe','anciana_ven'],['Ir al faro','faro'],['Ir a la cabaña','cabana']]},
- anciana_ven:{img:'marta',on:()=>set('anciana'),t:`<p>Marta asiente y se ajusta el chal. <q>Conozco ese faro mejor que nadie. Vamos.</q> Su farol os abre camino.</p>`,o:[['Ir al faro juntos','faro'],['Entrar antes en la cueva','cueva'],['Pasar por la cabaña','cabana'],['Bajar a la playa','playa2']]},
- cueva:{img:'cueva',t:()=>`<p>El agua te llega por los tobillos y está helada. ${has('lente')?'Ya no queda nada que buscar aquí.':'Al fondo, algo refleja una luz pálida: un objeto de cristal envuelto en lona.'} Oyes el mar entrar por alguna grieta.</p>`,
+ anciana_llave:{img:'marta',t:()=>has('llave')?`<p>Marta mira la llave que asoma de tu bolsillo. <q>Ya la llevas tú. Es la del clavo de mi cabaña.</q> Sonríe con tristeza. <q>Tomás nunca la sacaba de ahí.</q></p>`:`<p><q>Está colgada en mi cabaña, junto a la puerta. Ve y coge lo que necesites, no hay tiempo para cumplidos.</q></p>`,o:[['Preguntar por la cueva','anciana_cueva'],['Pedirle que te acompañe','anciana_ven'],['Ir a la cabaña','cabana'],['Ir al faro','faro']]},
+ anciana_cueva:{img:'marta',t:`<p><q>Ahí guardaba Tomás sus cosas del faro, lo que no quería que nadie encontrara.</q> Baja la voz. <q>Pero cuidado: con la marea alta se inunda entera, en un momento. Yo ya no tengo piernas para entrar.</q></p>`,o:[['Entrar en la cueva','cueva'],['Pedirle que te acompañe','anciana_ven'],['Ir al faro','faro'],['Ir a la cabaña','cabana']]},
+ anciana_ven:{img:'marta',on:()=>set('anciana'),t:`<p>Marta asiente y se ajusta el chal. <q>Conozco ese faro mejor que nadie. Treinta años subiéndole la cena a Tomás.</q> Su farol os abre camino entre los pinos.</p>`,o:[['Ir al faro juntos','faro'],['Entrar antes en la cueva','cueva'],['Pasar por la cabaña','cabana'],['Bajar a la playa','playa2']]},
+ cueva:{img:'cueva',t:()=>`<p>El agua te llega por los tobillos y está tan fría que duele. ${has('lente')?'Ya no queda nada que buscar aquí.':'Al fondo, algo refleja una luz pálida: un objeto de cristal envuelto en lona.'}</p><p>Oyes el mar entrar por alguna grieta, rítmico, como una respiración.</p>`,
   o:()=>[['Avanzar hasta el fondo',()=>has('lente')?'cueva':(has('luzcueva')||has('anciana')?'lente':'oscuro')],['Encender una cerilla',()=>has('cerillas')?'luzcueva':'sinluz'],['Esperar a que baje el agua','marea'],['Salir de la cueva','bosque']]},
- luzcueva:{img:'cueva',on:()=>set('luzcueva'),t:`<p>La cerilla chisporrotea y alumbra un pasillo de roca con un saliente seco al fondo. Ahora ves el camino.</p>`,o:()=>N.cueva.o()},
- sinluz:{img:'cueva',t:`<p>No tienes con qué alumbrarte. La oscuridad es casi total.</p>`,o:()=>N.cueva.o()},
- oscuro:{img:'cueva',on:()=>set('herido'),t:`<p>Avanzas a ciegas. Tropiezas con una roca sumergida y te golpeas la rodilla. No ves nada; mejor no seguir así.</p>`,o:()=>N.cueva.o()},
- lente:{img:'cueva',on:()=>set('lente','marea'),t:`<p>Alcanzas el saliente y desenvuelves la lona: una <b>lente de faro</b> intacta, pesada como una piedra. En ese momento el agua te sube de golpe hasta las rodillas. ¡La marea!</p>`,o:[['Salir corriendo','bosque'],['Sujetar la lente y nadar','bosque'],['Buscar algo más','ahogado'],['Esperar a que pase la ola','ahogado']]},
- marea:{img:'cueva',on:()=>set('marea'),t:`<p>Esperas. El agua no baja: sube. Ya te llega a la cintura y la corriente tira de ti hacia el interior.</p>`,o:[['Salir ahora mismo','bosque'],['Aferrarte a la roca','ahogado'],['Seguir esperando','ahogado'],['Nadar hacia el fondo','ahogado']]},
- faroint:{img:'faroint',t:()=>`<p>La planta baja es de piedra fría. Una escalera de caracol se pierde hacia arriba. Hay barriles vacíos${has('aceite')?'':', una lata de <b>aceite</b> en el suelo'} y, en la pared, una <b>palanca</b> de hierro unida a una cadena que sube por el hueco.</p>${has('anciana')?'<p><q>Arriba está la lámpara</q>, dice Marta. <q>Yo te espero aquí con la palanca.</q></p>':''}`,
+ luzcueva:{img:'cueva',on:()=>set('luzcueva'),t:`<p>La cerilla chisporrotea y prende. A su luz ves un pasillo de roca brillante de humedad y, al fondo, un saliente seco por encima del agua. Ahora ves el camino.</p>`,o:()=>N.cueva.o()},
+ sinluz:{img:'cueva',t:`<p>No tienes con qué alumbrarte. La oscuridad es casi total, y el agua a tus pies suena más cerca de lo que te gustaría.</p>`,o:()=>N.cueva.o()},
+ oscuro:{img:'cueva',on:()=>set('herido'),t:`<p>Avanzas a ciegas con las manos por delante. Tropiezas con una roca sumergida y te golpeas la rodilla contra el borde. No ves nada; seguir así es una locura.</p>`,o:()=>N.cueva.o()},
+ lente:{img:'cueva',on:()=>set('lente','marea'),t:`<p>Alcanzas el saliente y desenvuelves la lona con dedos torpes: una <b>lente de faro</b> intacta, pesada como una piedra, con sus anillos de cristal perfectos.</p><p>En ese momento el agua te sube de golpe hasta las rodillas. Un rugido llena la cueva. ¡La marea!</p>`,o:[['Salir corriendo','bosque'],['Sujetar la lente y nadar','bosque'],['Buscar algo más','ahogado'],['Esperar a que pase la ola','ahogado']]},
+ marea:{img:'cueva',on:()=>set('marea'),t:`<p>Esperas, conteniendo el aliento. El agua no baja: sube. Ya te llega a la cintura, y una corriente fría empieza a tirar de ti hacia el interior de la cueva.</p>`,o:[['Salir ahora mismo','bosque'],['Aferrarte a la roca','ahogado'],['Seguir esperando','ahogado'],['Nadar hacia el fondo','ahogado']]},
+ faroint:{img:'faroint',t:()=>`<p>La planta baja es de piedra fría y huele a humedad. Una escalera de caracol se pierde hacia arriba, en la oscuridad. Hay barriles vacíos${has('aceite')?'':', una lata de <b>aceite</b> en el suelo'} y, en la pared, una <b>palanca</b> de hierro unida a una cadena que sube por el hueco.</p>${has('anciana')?'<p><q>Arriba está la lámpara</q>, dice Marta, y deja el farol junto a la palanca. <q>Yo te espero aquí.</q></p>':''}`,
   o:()=>[['Subir la escalera','escalera'],[has('aceite')?'Registrar los barriles':'Coger la lata de aceite',has('aceite')?'barriles':'cogeaceite'],['Tirar de la palanca','palanca'],['Salir','faro']]},
- cogeaceite:{img:'faroint',on:()=>set('aceite'),t:`<p>La lata pesa: está casi llena de <b>aceite</b> de lámpara.</p>`,o:()=>N.faroint.o()},
- barriles:{img:'faroint',t:`<p>Vacíos, salvo por telarañas y un olor rancio a queroseno.</p>`,o:()=>N.faroint.o()},
- palanca:{img:'faroint',on:()=>{S.f.palanca=!S.f.palanca},t:`<p>La palanca cede con un chirrido. Arriba, en lo alto de la torre, algo metálico golpea. Luego, silencio.</p>`,o:()=>N.faroint.o()},
- escalera:{img:'escalera',t:()=>`<p>Ciento veinte escalones en espiral. ${has('herido')?'Cada paso te arranca una punzada de dolor. ':''}A mitad de camino, un peldaño está <b>roto</b> y deja ver el vacío.</p>`,
+ cogeaceite:{img:'faroint',on:()=>set('aceite'),t:`<p>La lata pesa: está casi llena de <b>aceite</b> de lámpara, espeso y ámbar. Alguien la dejó aquí preparada y nunca llegó a subirla.</p>`,o:()=>N.faroint.o()},
+ barriles:{img:'faroint',t:`<p>Vacíos, salvo por telarañas y un olor rancio a queroseno. En uno, alguien ha rascado unas marcas en la madera, como si contara días.</p>`,o:()=>N.faroint.o()},
+ palanca:{img:'faroint',on:()=>{S.f.palanca=!S.f.palanca},t:`<p>La palanca cede con un chirrido. Arriba, en lo alto de la torre, algo metálico golpea y resuena por todo el hueco. Luego, silencio.</p>`,o:()=>N.faroint.o()},
+ escalera:{img:'escalera',t:()=>`<p>Ciento veinte escalones de piedra en espiral, gastados en el centro por treinta años de pasos. ${has('herido')?'Cada peldaño te arranca una punzada del tobillo. ':''}A mitad de camino, un peldaño está <b>roto</b> y deja ver el vacío del hueco.</p>`,
   o:[['Saltar el peldaño roto',()=>has('herido')?'caida':'lampara'],['Pasar pegado a la pared','lampara'],['Mirar por la tronera','tronera'],['Bajar','faroint']]},
- caida:{img:'escalera',t:`<p>Saltas, pero el tobillo dolorido te falla. Te agarras al pasamanos en el último momento, con las piernas colgando. Con un esfuerzo enorme logras subir.</p>`,o:[['Seguir subiendo','lampara'],['Bajar','faroint'],['Mirar por la tronera','tronera'],['Recuperar el aliento','lampara']]},
- tronera:{img:'playa',t:`<p>Por la estrecha tronera ves el barco. Ya distingues su nombre en la proa: <i>Tomás II</i>. Está peligrosamente cerca del arrecife.</p>`,o:[['Subir corriendo','lampara'],['Bajar','faroint'],['Pasar pegado a la pared','lampara'],['Saltar el peldaño','lampara']]},
- lampara:{img:'lampara',t:()=>`<p>La sala de la lámpara. Cristales cubiertos de salitre y, en el centro, el gran quemador rodeado por la lente${has('lente')?'':', <b>rajada</b> de arriba abajo'}. ${has('llena')?'El depósito está lleno.':'El depósito está seco.'}</p><p>Abajo, el barco sigue acercándose.</p>`,
+ caida:{img:'escalera',t:`<p>Saltas, pero el tobillo dolorido te falla al apoyar. Resbalas y te agarras al pasamanos en el último momento, con las piernas colgando sobre el vacío. Con un esfuerzo enorme, logras subir.</p>`,o:[['Seguir subiendo','lampara'],['Bajar','faroint'],['Mirar por la tronera','tronera'],['Recuperar el aliento','lampara']]},
+ tronera:{img:'playa',t:`<p>Por la estrecha tronera ves el barco. Ya distingues las letras blancas de la proa: <i>Tomás II</i>. Está peligrosamente cerca del arrecife, y la espuma blanca que lo rodea parece una boca abierta.</p>`,o:[['Subir corriendo','lampara'],['Bajar','faroint'],['Pasar pegado a la pared','lampara'],['Saltar el peldaño','lampara']]},
+ lampara:{img:'lampara',t:()=>`<p>La sala de la lámpara. Los cristales están cubiertos de salitre y la lluvia los golpea como puñados de arena. En el centro, el gran quemador, rodeado por la lente${has('lente')?'':', <b>rajada</b> de arriba abajo'}. ${has('llena')?'El depósito está lleno.':'El depósito está seco.'}</p><p>Abajo, en el mar negro, el barco sigue acercándose.</p>`,
   o:()=>[has('llena')?['Revisar el depósito','revisar']:['Llenar el depósito de aceite',()=>has('aceite')?'llenar':'sinaceite'],has('cambiada')?['Limpiar la lente nueva','limpiar']:has('lente')?['Cambiar la lente rajada','cambiar']:['Examinar la lente','examinar'],['Encender la lámpara',()=>!has('llena')?'seco':has('cerillas')?'encender':'sincerillas'],['Bajar','escalera']]},
- revisar:{img:'lampara',t:`<p>El aceite brilla ámbar tras el cristal del depósito, hasta arriba. Suficiente para toda la noche.</p>`,o:()=>N.lampara.o()},
- limpiar:{img:'lampara',t:`<p>Pasas la manga por los prismas. La lente nueva devuelve tu reflejo multiplicado.</p>`,o:()=>N.lampara.o()},
- llenar:{img:'lampara',on:()=>set('llena'),t:`<p>Vacías la lata en el depósito. El olor a aceite llena la sala. Ya sólo falta la llama.</p>`,o:()=>N.lampara.o()},
- sinaceite:{img:'lampara',t:`<p>No llevas aceite. Sin combustible, esta lámpara no prenderá.</p>`,o:()=>N.lampara.o()},
- examinar:{img:'lampara',t:`<p>La grieta atraviesa los prismas. Encendida así, la luz saldría débil y dispersa. Tal vez haya un repuesto en algún sitio.</p>`,o:()=>N.lampara.o()},
- cambiar:{img:'lampara',on:()=>set('cambiada'),t:`<p>Desmontas la lente rota y encajas la nueva. Los prismas brillan limpios incluso en la oscuridad.</p>`,o:()=>N.lampara.o()},
- seco:{img:'lampara',t:`<p>Frotas la mecha, pero el depósito está seco. Primero necesita aceite.</p>`,o:()=>N.lampara.o()},
+ revisar:{img:'lampara',t:`<p>El aceite brilla ámbar tras el cristal del depósito, hasta arriba. Hay suficiente para toda la noche.</p>`,o:()=>N.lampara.o()},
+ limpiar:{img:'lampara',t:`<p>Pasas la manga por los prismas hasta quitarles el polvo de la lona. La lente nueva devuelve tu reflejo multiplicado, decenas de caras cansadas mirándote.</p>`,o:()=>N.lampara.o()},
+ llenar:{img:'lampara',on:()=>set('llena'),t:`<p>Vacías la lata en el depósito. El aceite cae en un chorro espeso y el olor llena la sala. Ya solo falta la llama.</p>`,o:()=>N.lampara.o()},
+ sinaceite:{img:'lampara',t:`<p>No llevas aceite. Sin combustible, esta lámpara no prenderá por mucho que lo intentes.</p>`,o:()=>N.lampara.o()},
+ examinar:{img:'lampara',t:`<p>La grieta atraviesa los prismas de arriba abajo. Encendida así, la luz saldría débil y dispersa. Quizá haya un repuesto en algún sitio de la isla.</p>`,o:()=>N.lampara.o()},
+ cambiar:{img:'lampara',on:()=>set('cambiada'),t:`<p>Desmontas la lente rota, que se deshace en tus manos, y encajas la nueva en el armazón. Los prismas brillan limpios incluso en la oscuridad.</p>`,o:()=>N.lampara.o()},
+ seco:{img:'lampara',t:`<p>Frotas la mecha con los dedos: está seca y fría. Primero el depósito necesita aceite.</p>`,o:()=>N.lampara.o()},
  sincerillas:{img:'lampara',t:`<p>Buscas en tus bolsillos algo con lo que encender la mecha. Nada. Necesitas fuego.</p>`,o:()=>N.lampara.o()},
- encender:{img:'lampara',on:()=>set('encendido'),t:()=>`<p>La cerilla prende la mecha y una llama blanca crece tras la lente. ¡Luz! Pero el haz se queda <b>fijo</b>, sin girar: un faro quieto no avisa de nada.</p>${has('leido')?'<p>Recuerdas el diario: <q>dos golpes secos a la palanca de abajo</q>.</p>':''}`,
+ encender:{img:'lampara',on:()=>set('encendido'),t:()=>`<p>La cerilla prende la mecha y una llama blanca crece tras la lente, cada vez más alta. ¡Luz! La sala entera se vuelve dorada.</p><p>Pero el haz se queda <b>fijo</b>, apuntando a la nada. Un faro quieto no avisa de nada.</p>${has('leido')?'<p>Recuerdas el diario: <q>dos golpes secos a la palanca de abajo</q>.</p>':''}`,
   o:[['Empujar la lente a mano','empujar'],['Bajar y golpear la palanca dos veces',()=>has('anciana')?'fin':'bajarpalanca'],['Gritar a quien esté abajo',()=>has('anciana')?'marta':'eco'],['Esperar a que gire sola','naufragio']]},
- empujar:{img:'lampara',on:()=>set('quemado'),t:`<p>Apoyas las manos en el armazón ardiente y empujas. La lente se mueve unos grados… y se vuelve a detener. Te has quemado las palmas.</p>`,o:[['Bajar a la palanca',()=>has('anciana')?'fin':'bajarpalanca'],['Seguir empujando','naufragio'],['Gritar a quien esté abajo',()=>has('anciana')?'marta':'eco'],['Esperar','naufragio']]},
- eco:{img:'lampara',t:`<p>Tu grito rebota por la torre vacía. Nadie responde. Estás solo.</p>`,o:[['Bajar corriendo a la palanca','bajarpalanca'],['Empujar la lente','empujar'],['Esperar','naufragio'],['Rezar','naufragio']]},
- marta:{img:'lampara',t:`<p><q>¡Ya voy!</q> grita Marta desde abajo. Oyes dos golpes secos de hierro.</p>`,o:[['Mirar la lente','gira'],['Asomarte al mar','gira'],['Dar las gracias a Marta','gira'],['Contener el aliento','gira']]},
- bajarpalanca:{img:'faroint',t:()=>`<p>Bajas los ciento veinte escalones ${has('herido')?'cojeando ':''}a toda prisa y agarras la palanca.</p>`,o:[['Dos golpes secos','gira'],['Un tirón largo','naufragio'],['Tres golpes','naufragio'],['Arrancarla con fuerza','naufragio']]},
+ empujar:{img:'lampara',on:()=>set('quemado'),t:`<p>Apoyas las manos en el armazón ardiente y empujas con todas tus fuerzas. La lente se mueve unos grados… y vuelve a detenerse. Retiras las palmas quemadas, en carne viva.</p>`,o:[['Bajar a la palanca',()=>has('anciana')?'fin':'bajarpalanca'],['Seguir empujando','naufragio'],['Gritar a quien esté abajo',()=>has('anciana')?'marta':'eco'],['Esperar','naufragio']]},
+ eco:{img:'lampara',t:`<p>Tu grito rebota por el hueco de la torre y se pierde abajo. Nadie responde. Solo el viento. Estás solo.</p>`,o:[['Bajar corriendo a la palanca','bajarpalanca'],['Empujar la lente','empujar'],['Esperar','naufragio'],['Rezar','naufragio']]},
+ marta:{img:'lampara',t:`<p><q>¡Ya voy!</q>, grita Marta desde abajo. Pasan unos segundos eternos. Luego oyes dos golpes secos de hierro que suben por la cadena.</p>`,o:[['Mirar la lente','gira'],['Asomarte al mar','gira'],['Dar las gracias a Marta','gira'],['Contener el aliento','gira']]},
+ bajarpalanca:{img:'faroint',t:()=>`<p>Bajas los ciento veinte escalones ${has('herido')?'cojeando, apoyándote en la pared, ':''}a toda prisa, saltando de dos en dos donde puedes. Llegas sin aliento y agarras la palanca con las dos manos.</p>`,o:[['Dos golpes secos','gira'],['Un tirón largo','naufragio'],['Tres golpes','naufragio'],['Arrancarla con fuerza','naufragio']]},
  gira:{img:'lampara',on:()=>set('girando'),t:()=>`<p>${has('anciana')?'La cadena tiembla dentro del hueco de la torre':'Subes de nuevo, sin aliento'}. Con un chasquido metálico la lente empieza a <b>girar</b>, cada vez más deprisa, y el haz barre el mar como una espada de luz.</p>${has('cambiada')?'<p>El rayo sale limpio y potente a través de los prismas nuevos.</p>':'<p>Pero a través de la grieta la luz se quiebra y llega débil.</p>'}`,o:[['Mirar hacia el barco','fin'],['Salir al balcón','fin'],['Seguir el haz con la vista','fin'],['Esperar','fin']]},
  fin:{go:()=>(has('cambiada')?'final_bueno':'final_medio')},
- final_bueno:{img:'amanecer',end:'Final: El faro vive',t:()=>`<p>Con un chasquido el mecanismo arranca y el haz empieza a girar, limpio y poderoso, barriendo el mar. A lo lejos, el barco vira bruscamente y bordea el arrecife.</p><p>Al amanecer, el <i>Tomás II</i> atraca en la cala. ${has('anciana')?'Marta corre por la arena hacia su hijo. Luego se vuelve hacia ti y no necesita decir nada.':'Los pescadores suben al faro buscando a quien lo encendió, y te encuentran dormido junto a la lámpara.'}</p>`},
- final_medio:{img:'naufragio',end:'Final: Luz rota',t:`<p>El haz gira, pero sale débil y quebrado por la grieta de la lente. El barco lo ve demasiado tarde: vira y roza el arrecife con un crujido terrible.</p><p>No se hunde. Al amanecer la tripulación llega a nado y en botes a la orilla, magullada pero viva. Te preguntas qué habría pasado con una lente intacta.</p>`},
- naufragio:{img:'naufragio',end:'Final: El arrecife',t:`<p>Las luces del barco se inclinan de pronto. Un estruendo de madera y metal llega a través de la tormenta. El faro no ha avisado a tiempo.</p><p>Te quedas mirando el mar negro hasta que la lluvia lo borra todo.</p>`},
- ahogado:{img:'ahogado',end:'Final: La marea',t:`<p>La corriente te arranca de la roca. El agua helada te cubre la cabeza y la cueva se convierte en un pozo negro.</p><p>El farero lo dejó escrito: nunca con la marea subiendo.</p>`},
+ final_bueno:{img:'amanecer',end:'Final: El faro vive',t:()=>`<p>El haz gira limpio y poderoso, una vez, y otra, y otra. A lo lejos, las luces del barco se detienen… y viran bruscamente. El <i>Tomás II</i> bordea el arrecife con la espuma rozándole el casco.</p><p>Al amanecer, el pesquero atraca en la cala. ${has('anciana')?'Marta baja corriendo a la arena y se abraza a su hijo. Luego se vuelve hacia ti y no necesita decir nada.':'Los pescadores suben al faro buscando a quien lo encendió, y te encuentran dormido junto a la lámpara.'}</p>`},
+ final_medio:{img:'naufragio',end:'Final: Luz rota',t:`<p>El haz gira, pero sale débil y quebrado por la grieta de la lente. El barco lo ve demasiado tarde: vira con desesperación y roza el arrecife con un crujido terrible.</p><p>No se hunde. Al amanecer la tripulación llega a la orilla a nado y en botes, magullada pero viva. Te preguntas qué habría pasado con una lente intacta.</p>`},
+ naufragio:{img:'naufragio',end:'Final: El arrecife',t:`<p>Las luces del barco se inclinan de pronto. Un estruendo de madera y metal llega a través de la tormenta, y después, gritos que el viento se lleva. El faro no ha avisado a tiempo.</p><p>Te quedas mirando el mar negro hasta que la lluvia lo borra todo.</p>`},
+ ahogado:{img:'ahogado',end:'Final: La marea',t:`<p>La corriente te arranca de la roca. El agua helada te cubre la cabeza y la cueva se convierte en un pozo negro sin arriba ni abajo.</p><p>El farero lo dejó escrito: nunca con la marea subiendo.</p>`},
 };
 
 /* ---------- audio (todo sintetizado con Web Audio) ---------- */
