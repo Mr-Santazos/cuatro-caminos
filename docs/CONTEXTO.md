@@ -44,7 +44,7 @@ Es un único archivo de unas 500 líneas. Todo el script está dentro de un bloq
    - **Estado:** `S={f:{}, t:0, scene, node}`, donde `f` son los flags y objetos y `t` las decisiones. Variables de la historia activa: `let N,SC,ITEMS,SND,AMB,OUT,PL,MAXT,STORY`. Ayudas `has(k)` y `set(...k)`.
    - **Ayudas de dibujo:** `sky(a,b,id)` crea el cielo con degradado y define `#glow`. `clouds(color,y,…)` y `fog(y,…)` dibujan nubes y niebla de borde difuso que se desplazan. `waves(y,color,opacidad,clase,amplitud)` y `foam(y,…)` hacen olas y espuma animadas (clases `wv1`/`wv2`). `rain(opacidad)` dibuja dos capas de lluvia. También están `ship(x,y,escala,inclinación)` (el *Tomás II*, un pesquero de vapor con humo), `tower(x,base,altura,encendido)` (el faro con sillares, balcón, linterna y cúpula) y `pine(x,base,altura,color,balanceo)`. `finish(viñeta,grano)` añade la viñeta y un grano de papel que se genera una vez en un canvas (`makeGrain`). `shipPos()` devuelve un valor de 0 a 1 según `S.t/MAXT`. `SC_OLD` guarda las versiones anteriores de `lampara`, `marta` y `cueva`, que `SC_FARO` reutiliza con capas añadidas.
    - **Zona segura de las ilustraciones:** el SVG se recorta con `slice`; en móvil vertical solo se ve x≈75–325 y en escritorio ancho y≈45–215. Lo importante de cada escena va ahí dentro.
-   - **Datos de El Faro:** `SC_FARO`, `N_FARO`, `ITEMS_FARO`, `MAXT_FARO=26`, `AMB_FARO`, `OUT_FARO`, `PL_FARO` y `SND_FARO`.
+   - **Datos de El Faro:** `SC_FARO`, `N_FARO`, `ITEMS_FARO`, `MAXT_FARO=40`, `AMB_FARO`, `OUT_FARO`, `PL_FARO` y `SND_FARO`.
    - **Audio:** objeto `A`. `initAudio()` crea las capas lluvia, viento y mar con `layer(...)`. Además están `setAmb(escena)`, `thunderLoop()` y `dripLoop()`, y las primitivas `nz()` (ruido filtrado con envolvente), `tone()` y `thud()`. El objeto `FX` guarda los efectos; cada uno devuelve su duración para poder encadenarlos. `sfx('efecto1 efecto2')` los reproduce en secuencia.
    - **Motor:** `draw(escena)`, `inv()`, `type(html, alTerminar)` y `go(id, contar=true, cargar=false)`.
    - **Partidas:** `readSaves()`, `save(ranura)`, `slotsUI()` y `toast()`.
@@ -85,7 +85,9 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 
 ## Historia 1: El Faro de Punta Gris
 
-**Premisa:** despiertas en una playa tras un naufragio, en plena tormenta. Un faro está apagado y un barco, el *Tomás II*, va directo al arrecife. Tienes 26 decisiones.
+**Premisa:** despiertas en una playa tras un naufragio, en plena tormenta. Un faro está apagado y un barco, el *Tomás II*, va directo al arrecife. Tienes 40 decisiones.
+
+**Trama (tres actos):** 1) despiertas en la playa sin memoria. 2) Vas recordando (flags `rec1`, `rec2`, `rec3`): te contrató Anselmo, el jefe de los raqueros de la aldea; esta tarde subiste por unas monedas un farol a la punta del acantilado sin saber que era una luz falsa para atraer al barco al arrecife; cuando entendiste el plan te tiraron al mar. Anselmo también rajó la lente del faro y mató a Tomás, que iba a denunciarle (lo cuenta el libro de registro; a Marta le escribió en el diario que fue la helada). 3) Al encender el faro y hacerlo girar, Anselmo sube a apagarlo, salvo que hayas atrancado la puerta.
 
 **Ilustraciones (`SC_FARO`):**
 
@@ -100,6 +102,7 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 - escalera
 - lampara: con sus estados (ver abajo)
 - amanecer, naufragio y ahogado
+- aldea (con luces si sonó la campana), embarcadero (raqueros en el muelle), anselmo (primer plano; con luz de la lámpara cuando sube al faro), capilla (campana que se balancea), tumba, punta (farol de la luz falsa, encendido o apagado), guardia (sala de guardia: libro y armario), galeria (galería exterior: pelea, Anselmo atado, bengala roja)
 
 **Estados de la lámpara:**
 
@@ -109,6 +112,10 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 - giro: quieta con un haz fijo, o girando (`girando`), con los paneles desplazándose y una franja de luz que barre la sala
 
 **Personaje:** Marta, la viuda del farero Tomás. Su hijo patronea el barco. Puede acompañarte (flag `anciana`); entonces golpea la palanca desde abajo y te permite ir del bosque al faro directamente.
+
+**Antagonista:** Anselmo, jefe de los raqueros, grande, con barba, cicatriz en la ceja y sombrero de hule amarillo. Está en el embarcadero con sus hombres. Te ofrece un trato (flag `trato`, «Moneda de Anselmo»); si le amenazas te pega y te tira al agua (`herido`, +2 decisiones). Si te ve o suena la campana queda avisado (`anselmo`).
+
+**Flags nuevos:** `rec1`–`rec3` (recuerdos), `plan` (oíste el plan), `visto`, `trato`, `anselmo`, `tumba`, `campana` (la aldea despierta), `falsa` (apagaste la luz falsa: resta 5 al contador), `atrancado` (barra en la puerta del faro), `registro` (libro de registro), `bengala` (pistola de bengalas), `peleado`, `atado`, `bengalazo`, `desenmascarado` (Anselmo descubierto: da el final «La verdad»).
 
 **Flags importantes:**
 
@@ -124,14 +131,20 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 
 **El diario dice:** la lámpara necesita aceite, la lente de repuesto está en la cueva, si el mecanismo se atasca hay que dar dos golpes a la palanca y no hay que entrar en la cueva con la marea subiendo.
 
-**Los 4 finales:**
+**Los 8 finales:**
 
 1. **El faro vive** (`final_bueno`): con la lente cambiada, la lámpara encendida y dos golpes a la palanca, por ti o por Marta. Pasa por la escena `gira`.
 2. **Luz rota** (`final_medio`): lo mismo, pero con la lente rajada.
 3. **El arrecife** (`naufragio`): se acaba el tiempo, esperas a que la lente gire sola o golpeas mal la palanca.
 4. **La marea** (`ahogado`): te quedas o insistes dentro de la cueva cuando sube el agua.
+5. **La verdad** (`final_justicia`): como El faro vive, pero con Anselmo desenmascarado (`desenmascarado`): le lees el registro cuando sube, se lo lees por la tronera si atrancaste la puerta, o le atas a la galería tras la pelea.
+6. **La galería** (`caida_galeria`): le plantas cara herido o con las manos quemadas y te tira desde la galería.
+7. **Como a Tomás** (`final_venganza`): ganas la pelea y le empujas al vacío.
+8. **Oro de raqueros** (`final_raquero`): aceptas el trato y esperas con ellos en el muelle.
 
-**Ruta óptima al final bueno**, de unas 20 decisiones: cabaña → entrar → cerillas → mirar por la ventana → bosque → acercarse a Marta → pedirle que te acompañe → cueva → encender una cerilla → coger la lente → faro, con la llave o forzando con el cuchillo → coger el aceite → subir pegado a la pared → llenar, cambiar la lente y encender → gritarle a Marta.
+`fin` redirige: lente rajada → `final_medio`; `desenmascarado` → `final_justicia`; si no, `final_bueno`. Tras `gira` se pasa por `anselmo_sube` (o `golpes` si la puerta está atrancada). En `anselmo_sube`: plantarle cara (`pelea` o `caida_galeria`), enseñarle el registro (`verdad`), disparar la bengala (`disparo`) o apartarte (`rendirse` → naufragio).
+
+**Ruta a La verdad**, de unas 30 decisiones: la del final bueno, más subir → sala de guardia → leer el registro → abrir el armario → volver a la escalera, y al subir Anselmo, enseñarle el registro. **Ruta óptima al final bueno**, de unas 25 decisiones: cabaña → entrar → cerillas → mirar por la ventana → bosque → acercarse a Marta → pedirle que te acompañe → cueva → encender una cerilla → coger la lente → faro, con la llave o forzando con el cuchillo → coger el aceite → subir pegado a la pared → llenar, cambiar la lente y encender → gritarle a Marta → al subir Anselmo, plantarle cara y tenderle la mano (o disparar la bengala).
 
 ## Historial de cambios
 
@@ -142,13 +155,13 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 5. **GitHub:** se subió todo al repositorio `Mr-Santazos/cuatro-caminos`.
 6. **Instalación:** icono de pestaña y de aplicación con el poste de los cuatro caminos, manifiesto y botón «Instalar el juego».
 7. **El Faro, primera entrega de la ampliación:** ilustraciones más detalladas (nubes y niebla en movimiento, olas con espuma, pinos que se balancean, faro y barco con más detalle, grano y viñeta, arrecife visible, Marta en la planta baja cuando te acompaña) y textos más narrativos en las 60 escenas, con las mismas opciones, flags e identificadores. En móvil, el inventario pasa a su propia fila.
+8. **El Faro, segunda entrega:** trama de los raqueros, Anselmo y la muerte de Tomás. 38 escenas nuevas (98 en total), 8 lugares ilustrados nuevos, 4 finales nuevos (8 en total), efectos `bell`, `flare` y `punch`, y límite de 40 decisiones. Algunas opciones de escenas antiguas cambian de destino para abrir la aldea, la punta, la sala de guardia y la puerta atrancada.
 
 ## Pendiente o ideas
 
-- Valorar subir el límite de El Faro de 26 a unas 32 decisiones. El usuario no conseguía el final bueno y se le explicó la ruta. Está ofrecido, pero aún no se ha decidido.
 - Escribir la segunda historia; el tema está sin elegir.
 - Generalizar el final por tiempo agotado para cada historia (`STORY.timeout`) y el sonido de ambiente de cada historia (ahora todas usan lluvia, viento y mar).
 - Activar GitHub Pages. Hace falta para poder instalar el juego, porque dentro del artifact no se puede.
-- Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Se hará en dos entregas: la primera (ilustraciones y texto de las escenas actuales) ya está hecha; falta la trama nueva y redibujar del todo `lampara`, `marta` y `cueva`. Ya hay pistas sembradas: el candado del faro es más nuevo que la puerta y en un barril alguien contaba días.
+- Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Las dos entregas están hechas (98 escenas, 8 finales, 40 decisiones). Falta: redibujar del todo `lampara`, `marta` y `cueva` (ahora llevan capas nuevas sobre el dibujo antiguo), más conversación con Marta y primeros planos de objetos.
 - Las historias futuras pueden variar en estilo visual y género, relacionadas o no; lo único común es la mecánica de las 4 opciones. El motor no debe asumir nada de una historia concreta.
 - Valorar un service worker (archivo aparte) para jugar sin conexión.

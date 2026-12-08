@@ -4,7 +4,7 @@ Colección de aventuras conversacionales en primera persona. En la portada elige
 
 ## Historias
 
-- **El Faro de Punta Gris**: naufragas en plena tormenta y tienes que encender un faro abandonado antes de que un barco encalle en el arrecife. Tiene 4 finales.
+- **El Faro de Punta Gris**: naufragas en plena tormenta y tienes que encender un faro abandonado antes de que un barco encalle en el arrecife, y descubrir quién lo apagó. Tiene 8 finales.
 
 ## Características
 
