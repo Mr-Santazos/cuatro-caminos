@@ -54,6 +54,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Spectral,Geor
 @keyframes flk{50%{opacity:.6}}
 .beam{animation:sweep 5s ease-in-out infinite;transform-box:fill-box}
 @keyframes sweep{50%{opacity:.35}}
+.spin2{animation:spin2 2.8s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}
 .spin{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:translateX(-40px)}}
 .sweep{animation:swp 2.8s linear infinite}@keyframes swp{from{transform:translateX(-320px)}to{transform:translateX(320px)}}
 .fla{animation:fla .22s ease-in-out infinite alternate;transform-origin:200px 144px}@keyframes fla{to{transform:scale(.94,1.1)}}
@@ -114,6 +115,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Spectral,Geor
 .slot div{flex:1;font-size:14px;line-height:1.3}.slot small{display:block;color:var(--mute);font-size:13px}
 .slot button:disabled{opacity:.35;cursor:default}
 .box .note{font-size:13px;color:var(--mute);margin:10px 0 12px}
+.map svg{display:block;width:100%;height:auto;border-radius:8px}
+.mlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mlist button:disabled{opacity:.4;cursor:default}
+.pin circle{fill:#9a8a66}.pin.v circle{fill:#5a2a1a}.pin.here circle{fill:#c0392b;stroke:#fff3c4;stroke-width:2}.pin text{font:600 12px Spectral,serif;fill:#2a1a10}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3a2a10;border:1px solid var(--amb);color:#f3e6c8;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:11}
 .toast.on{opacity:1}
 .inv{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}
@@ -135,11 +139,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Spectral,Geor
 @media(max-width:600px){body{font-size:16px}.opts button{font-size:14px;min-height:48px}.ttl{font-size:16px}}
 </style>
 <section class="panel">
-  <div class="bar"><div class="inv" id="inv"></div><div class="tools"><button id="snd" aria-pressed="true">Sonido: sí</button><button id="sv">Partidas</button><button id="hm">Inicio</button></div></div>
+  <div class="bar"><div class="inv" id="inv"></div><div class="tools"><button id="snd" aria-pressed="true">Sonido: sí</button><button id="mp" hidden>Mapa</button><button id="sv">Partidas</button><button id="hm">Inicio</button></div></div>
   <div class="txt" id="txt" aria-live="polite" title="Toca para mostrar todo el texto"></div>
   <div class="opts" id="opts"></div>
 </section>
 </main>
+<div class="dlg" id="mdlg" hidden role="dialog" aria-modal="true" aria-labelledby="mdlgt"><div class="box"><h3 id="mdlgt">Mapa</h3><div class="map" id="mapa"></div><p class="note" id="mnote"></p><button id="mclose">Cerrar</button></div></div>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="box"><h3 id="dlgt">Partidas guardadas</h3><div id="slots"></div><p class="note">Las partidas se guardan en este navegador. La ranura automática se actualiza con cada decisión.</p><button id="close">Cerrar</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -149,7 +154,7 @@ let N,SC,ITEMS,SND,AMB,OUT,PL,MAXT,STORY;
 const MAXT_FARO=40;
 const has=k=>!!S.f[k];
 const set=(...k)=>k.forEach(x=>S.f[x]=true);
-const ITEMS_FARO={cuchillo:'Cuchillo oxidado',aceite:'Lata de aceite',cerillas:'Cerillas',llave:'Llave de hierro',lente:'Lente de repuesto',leido:'Diario del farero',anciana:'Marta te acompaña',herido:'Tobillo dolorido',trato:'Moneda de Anselmo',registro:'Libro de registro',bengala:'Pistola de bengalas'};
+const ITEMS_FARO={cuchillo:'Cuchillo oxidado',aceite:'Lata de aceite',cerillas:'Cerillas',llave:'Llave de hierro',lente:'Lente de repuesto',leido:'Diario del farero',anciana:'Marta te acompaña',herido:'Tobillo dolorido',gorra:'Gorra de A. Ferreiro',carta:'Carta de Tomás',martillo:'Martillo con cristales',trato:'Moneda de Anselmo',registro:'Libro de registro',bengala:'Pistola de bengalas'};
 
 /* ---------- ilustraciones ---------- */
 /* Zona segura: en móvil vertical se ve x≈75–325 y en escritorio ancho y≈45–215.
@@ -199,65 +204,6 @@ function tower(x,b,h,lit){const w=h*.17,t=h*.1,k=yy=>t+(w-t)*(yy-(b-h))/h;let st
 const pine=(x,b,h,c='#0a1410',sw=true)=>`<g class="${sw?'sway':''}" style="transform-origin:${x}px ${b}px;animation-delay:-${(x%7)*.6}s"><rect x="${x-h*.025}" y="${b-h*.25}" width="${h*.05}" height="${h*.25}" fill="#120d09"/>${[0,1,2,3].map(i=>{const top=b-h+i*h*.2,bot=top+h*.34,wd=h*(.12+i*.07);return `<path d="M${x} ${top}L${x+wd} ${bot}Q${x} ${bot-h*.05} ${x-wd} ${bot}Z" fill="${c}"/><path d="M${x} ${top}L${x-wd} ${bot}" stroke="#2c4a3c" stroke-opacity=".35" stroke-width="1"/>`}).join('')}</g>`;
 const shipPos=()=>Math.min(S.t/MAXT,1);
 
-/* versiones previas que se reutilizan y se completan con más detalle en SC_FARO */
-const SC_OLD={
- cueva(){const lit=has('luzcueva'),hi=has('marea')?190:208,rock=lit?'#3b2c20':'#141a20';
-  return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient><radialGradient id="mt" cx=".25" cy=".75" r=".85"><stop offset="0" stop-color="#ffb35c" stop-opacity=".5"/><stop offset=".55" stop-color="#a0581e" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-  <rect width="400" height="260" fill="#05070a"/>
-  ${lit?`<path d="M110 ${hi}Q130 110 205 92Q280 110 300 ${hi}Z" fill="#2a1e15"/><path d="M150 ${hi}Q165 140 205 128Q250 140 262 ${hi}Z" fill="#1a120c"/>
-   <path d="M228 176H305L300 ${hi}H222Z" fill="#5a4530"/><path d="M228 176H305" stroke="#8a6a48" stroke-width="2"/>
-   ${[[130,150,18],[285,140,14],[175,120,10]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="#4a3826"/>`).join('')}`:''}
-  <path d="M0 0H400V260H330Q340 120 200 60Q60 120 70 260H0Z" fill="${rock}"/>
-  <path d="M40 260Q60 90 200 40Q340 90 360 260" fill="none" stroke="${lit?'#56412d':'#1d252e'}" stroke-width="16"/>
-  ${lit?[[120,96,30],[160,74,22],[215,62,26],[262,74,20],[300,100,28],[95,130,18]].map(([x,y,h])=>`<path d="M${x-7} ${y}L${x} ${y+h}L${x+7} ${y}Z" fill="#5c4630"/><path d="M${x} ${y}L${x} ${y+h}L${x+7} ${y}Z" fill="#000" opacity=".25"/>`).join('')+
-   `<path d="M40 200Q30 150 52 110M352 200Q368 150 345 112" stroke="#8a6a48" stroke-width="3" fill="none" opacity=".6"/>`:''}
-  ${has('lente')?'':`<circle cx="262" cy="168" r="${lit?22:16}" fill="url(#glow)" class="flick"/><ellipse cx="262" cy="170" rx="11" ry="7" fill="#cfe6ff"/>${lit?`<path d="M250 172h24l-3 6h-18z" fill="#8a7a5a"/>`:''}`}
-  <rect y="${hi}" width="400" height="80" fill="${lit?'#1d3a40':'#0f2a3a'}" opacity=".92"/><path d="M0 ${hi}h400" stroke="${lit?'#d7a060':'#4a7a92'}" stroke-width="1.5" stroke-dasharray="20 10"/>
-  ${lit?`${[0,1,2,3].map(i=>`<path d="M${70+i*30} ${hi+12+i*9}h${40-i*6}" stroke="#ffb35c" stroke-width="2" opacity="${.5-i*.1}" class="flick"/>`).join('')}
-   <rect width="400" height="260" fill="url(#mt)" class="flick"/><circle cx="108" cy="182" r="120" fill="url(#glow)" opacity=".35" class="flick"/>
-   <path d="M40 260Q60 230 96 200L110 212Q80 240 76 260Z" fill="#26303c"/><ellipse cx="102" cy="204" rx="13" ry="9" fill="#c08a68"/><path d="M96 198q6-6 12 0" stroke="#9a6a50" stroke-width="2" fill="none"/>
-   <path d="M104 200L114 180" stroke="#d9c49a" stroke-width="2.5"/><path d="M115 167Q121 176 115 182Q109 176 115 167Z" fill="#fff0b8" class="flick"/><circle cx="115" cy="178" r="5" fill="#ff8a2a" opacity=".7"/>`:''}`},
- lampara(){const p=shipPos(),lit=has('encendido'),spin=has('girando'),full=has('llena'),nl=has('cambiada');
-  const lc=nl?'#e8f7ff':'#aab8c2';
-  const panel=x=>`<g transform="translate(${x} 0)"><rect x="-20" y="66" width="40" height="110" fill="${nl?'#9fd0f5':'#7d8f9c'}" opacity="${nl?.32:.28}"/>${[7,14,21].map(r=>`<circle cx="0" cy="124" r="${r}" fill="none" stroke="${lc}" stroke-width="1.4" opacity=".75"/>`).join('')}${[84,96,152,164].map(y=>`<path d="M-20 ${y}Q0 ${y-5} 20 ${y}" stroke="${lc}" fill="none" opacity=".6"/>`).join('')}<path d="M-20 66V176" stroke="#56636e" stroke-width="1.6"/></g>`;
-  let panels='';for(let x=140;x<=300;x+=40)panels+=panel(x);
-  return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
-   <clipPath id="lens"><path d="M150 172Q150 78 200 68Q250 78 250 172Z"/></clipPath>
-   <linearGradient id="bm" x1="0" x2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity="0"/><stop offset=".5" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
-  <rect width="400" height="260" fill="#0c1422"/>${[0,1,2,3].map(i=>`<rect x="${i*100+8}" y="20" width="84" height="140" fill="#1b2b42"/>`).join('')}
-  ${waves(130,'#1b2b3e')}${ship(150+p*60,120+p*10,.35+p*.5,-2)}<rect x="0" y="160" width="400" height="100" fill="#22262c"/>${[0,1,2,3,4].map(i=>`<rect x="${i*100}" y="0" width="8" height="165" fill="#2c3036"/>`).join('')}
-  ${lit?`<rect width="400" height="260" fill="#ffcf7a" opacity=".1"/><circle cx="200" cy="125" r="150" fill="url(#glow)" opacity=".55"/>`+
-    (spin?`<rect class="sweep" x="150" y="0" width="100" height="260" fill="url(#bm)"/>`:`<path d="M200 118L400 60V190Z" fill="#fff3c4" opacity=".14"/>`):''}
-  <rect x="158" y="214" width="84" height="26" fill="#6e5a35"/><rect x="158" y="214" width="84" height="4" fill="#a08650"/><rect x="200" y="214" width="42" height="26" fill="#000" opacity=".2"/>
-  <rect x="172" y="176" width="56" height="38" fill="#0f141b" stroke="#a08650" stroke-width="2.5"/>
-  ${full?`<rect x="174" y="183" width="52" height="29" fill="#c88a1f" opacity=".88"/><path d="M174 183h52" stroke="#f3c15a" stroke-width="2"/><path d="M180 189v18" stroke="#f7d27a" stroke-width="2" opacity=".5"/>`:`<rect x="174" y="208" width="52" height="4" fill="#3a2a12"/><path d="M178 190l6 10M215 186l-5 12" stroke="#2a323d" stroke-width="1.2"/>`}
-  <g clip-path="url(#lens)"><rect x="150" y="66" width="100" height="110" fill="#141c28"/>
-   ${lit?`<circle cx="200" cy="128" r="48" fill="url(#glow)"/><g class="fla"><path d="M200 104Q213 126 200 144Q187 126 200 104Z" fill="#fff3c4"/><path d="M200 116Q206 128 200 140Q194 128 200 116Z" fill="#ffffff"/></g>`:`<rect x="197" y="132" width="6" height="12" fill="#2b2b2b"/><path d="M195 132h10" stroke="#555" stroke-width="2"/>`}
-   <g class="${spin?'spin':''}">${panels}</g>
-   ${nl?`<path d="M162 90Q170 80 182 76" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/>`:`<path d="M212 70L222 98L214 118L226 146L218 172" stroke="#0a0f16" stroke-width="2.5" fill="none"/><path d="M222 98L238 104M214 118L198 126" stroke="#0a0f16" stroke-width="1.6"/><path d="M226 146L236 150L230 160Z" fill="#0a0f16"/><rect x="150" y="66" width="100" height="110" fill="#6b6150" opacity=".18"/>`}
-  </g>
-  <path d="M150 172Q150 78 200 68Q250 78 250 172Z" fill="none" stroke="#a08650" stroke-width="3"/><path d="M146 172h108" stroke="#a08650" stroke-width="4"/><path d="M188 68Q200 56 212 68" fill="#a08650"/>`+rain(.2)},
- marta(){return sky('#0b1424','#16231f')+[25,95,320,385].map(x=>pine(x,262,210,'#08110d')).join('')+
-  `<defs><radialGradient id="lf" cx=".25" cy=".8" r=".9"><stop offset="0" stop-color="#ffc46b" stop-opacity=".5"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient></defs>
-  <rect width="400" height="260" fill="url(#lf)" class="flick"/>
-  <path d="M88 260Q110 178 200 170Q290 178 312 260Z" fill="#2e2a3b"/><path d="M200 172Q290 178 312 260H220Z" fill="#000" opacity=".2"/>
-  <path d="M134 150Q128 58 200 48Q272 58 266 150Q262 192 240 202H160Q137 192 134 150Z" fill="#363250"/>
-  <ellipse cx="200" cy="128" rx="44" ry="54" fill="#cf9f7e"/>
-  <path d="M200 74Q244 80 244 128Q244 178 200 182Q228 150 226 128Q228 100 200 74Z" fill="#6e4636" opacity=".4"/>
-  <path d="M157 104Q166 70 200 70Q234 70 244 104Q228 88 200 89Q172 88 157 104Z" fill="#bdb8ae"/><path d="M160 104q-3 18 2 30M240 104q3 18-2 30" stroke="#bdb8ae" stroke-width="4" fill="none"/>
-  <path d="M181 98q19-5 38 0M185 104q15-4 30 0" stroke="#a5735a" fill="none" stroke-width="1"/>
-  <path d="M171 113q10-6 21 0M208 113q10-6 21 0" stroke="#857a6c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <ellipse cx="182" cy="122" rx="5" ry="3.6" fill="#2a1d18"/><ellipse cx="218" cy="122" rx="5" ry="3.6" fill="#2a1d18"/><circle cx="180.5" cy="121" r="1.3" fill="#ffe9c2"/><circle cx="216.5" cy="121" r="1.3" fill="#ffe9c2"/>
-  <path d="M175 129q7 4 14 0M211 129q7 4 14 0" stroke="#9a6c55" fill="none" stroke-width="1.2"/>
-  <path d="M200 120q-4 18-8 24q8 4 14 0" stroke="#8a5a45" fill="none" stroke-width="2"/>
-  <path d="M178 150q-4 8 0 16M222 150q4 8 0 16" stroke="#a5735a" fill="none" stroke-width="1.2"/>
-  <path d="M186 160q14-4 28 0" stroke="#7a4636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <path d="M134 150Q140 204 168 214L160 200Q147 180 147 150Q147 102 170 80Q138 96 134 150Z" fill="#2a2640"/><path d="M266 150Q260 204 232 214L240 200Q253 180 253 150Q253 102 230 80Q262 96 266 150Z" fill="#2a2640"/>
-  ${[[150,70],[240,64],[262,120],[140,128]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#cfe2ff" opacity=".7"/>`).join('')}
-  <circle cx="95" cy="200" r="78" fill="url(#glow)" class="flick"/>
-  <path d="M83 172h24l-3-8H86z" fill="#2a2420"/><rect x="82" y="174" width="26" height="36" rx="3" fill="#ffd58a" stroke="#2a2420" stroke-width="3" class="flick"/><path d="M95 174v36M82 192h26" stroke="#2a2420" stroke-width="2"/><path d="M89 164q6-12 12 0" stroke="#2a2420" stroke-width="2.5" fill="none"/>
-  <ellipse cx="95" cy="160" rx="11" ry="7" fill="#b88566"/><path d="M60 260Q70 200 88 166" stroke="#2e2a3b" stroke-width="18" fill="none"/>`+rain(.25)},
-};
 const SC_FARO={
  playa(){const p=shipPos(),lit=has('encendido');
   return sky('#121c2e','#3b4a5e')+clouds('#070d18',34,.95,7,1)+clouds('#2a3a50',66,.55,6,2,'drift2')+
@@ -360,11 +306,6 @@ const SC_FARO={
   <circle cx="200" cy="30" r="44" fill="#8fa6c4" opacity=".2"/><circle cx="200" cy="30" r="14" fill="#c9d6e6" opacity=".25"/>${s}<rect x="196" y="0" width="8" height="260" fill="#30343a"/><rect x="196" y="0" width="3" height="260" fill="#4a4f56"/>
   <rect x="92" y="78" width="9" height="36" rx="4" fill="#7f9ec2" opacity=".55"/><rect x="92" y="78" width="9" height="36" rx="4" fill="none" stroke="#1a1d22" stroke-width="3"/><path d="M101 96L150 120L150 130L101 104Z" fill="#7f9ec2" opacity=".08"/>${m}`+
   finish(.7,.4)},
- lampara(){return SC_OLD.lampara()+finish(.5,.3)},
- marta(){return SC_OLD.marta()+fog(230,.18,'#6f8296',11)+finish(.55,.35)},
- cueva(){const hi=has('marea')?190:208;
-  return SC_OLD.cueva()+`<g class="wv1" opacity=".5">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<path d="M${-100+i*60} ${hi+8+(i%3)*10}q15-3 30 0" stroke="${has('luzcueva')?'#ffcf8a':'#5a8aa8'}" stroke-width="1" fill="none"/>`).join('')}</g>`+
-  [0,1,2].map(i=>`<circle class="drip" style="animation-delay:-${i*1.3}s" cx="${[160,215,262][i]}" cy="${[100,70,98][i]}" r="1.3" fill="#9cc6e0" opacity=".7"/>`).join('')+finish(.6,.4)},
  amanecer(){return sky('#f2a066','#ffdca6','sa')+clouds('#ffc9a0',50,.7,6,12)+clouds('#c98a7a',80,.45,5,13,'drift2')+
   `<circle cx="130" cy="128" r="60" fill="#fff0c8" opacity=".35"/><circle cx="130" cy="128" r="30" fill="#fff4d6"/>`+waves(128,'#5a7f94',1,'wv2',3)+
   `<path d="M100 132h60" stroke="#fff4d6" stroke-width="2" opacity=".7" stroke-dasharray="8 6" class="wv1"/>`+ship(190,128,.8)+waves(140,'#3f6c88',1,'wv1',4)+foam(140,.35)+
@@ -464,6 +405,100 @@ const SC_FARO={
   ${S.node==='pelea'?`<g transform="translate(150 100)"><path d="M-10 0q-6-14 4-22q10-4 14 6z" fill="#06080b"/><path d="M-12 -18h22l-4-5h-14z" fill="#c9a43a"/><path d="M-2 0q4 20 0 40" stroke="#06080b" stroke-width="10"/><path d="M-6 -6q-14 0-22 6" stroke="#06080b" stroke-width="5"/></g>`:''}
   ${has('atado')&&!end?`<g transform="translate(120 150)"><path d="M-12 0l3-34q8-7 16 0l3 34z" fill="#06080b"/><circle cy="-40" r="6.5" fill="#06080b"/><path d="M-16 -46h32l-5-6h-22z" fill="#c9a43a"/><path d="M8 -20q20-4 30 -24" stroke="#8a8f96" stroke-width="2" fill="none" stroke-dasharray="3 2"/></g>`:''}
   ${red?`<circle cx="80" cy="40" r="10" fill="#ff5a3a"/><circle cx="80" cy="40" r="90" fill="#ff5a3a" opacity=".2"/>`:''}`+rain(.4)+finish(.6)},
+ /* ---------- tercera entrega: lámpara, Marta y cueva redibujadas; objetos y almacén ---------- */
+ lampara(){const p=shipPos(),lit=has('encendido'),spin=has('girando'),full=has('llena'),nl=has('cambiada');
+  const lc=nl?'#eef8ff':'#9fb0bc',gl=nl?'#bfe4ff':'#7d8f9c';
+  let bands='';for(let i=0;i<9;i++){const y=74+i*11;bands+=`<path d="M138 ${y}Q200 ${y-6} 262 ${y}" stroke="${lc}" stroke-width="${i==4?0:1.6}" fill="none" opacity="${.55+((i%3)*.12)}"/>`}
+  const panel=x=>`<g transform="translate(${x} 0)"><rect x="-21" y="66" width="42" height="110" fill="${gl}" opacity="${nl?.3:.22}"/>${[8,15,22].map(r=>`<circle cx="0" cy="122" r="${r}" fill="none" stroke="${lc}" stroke-width="1.5" opacity=".8"/>`).join('')}<circle cx="0" cy="122" r="3" fill="${lc}" opacity=".7"/><path d="M-21 66V176" stroke="#a08650" stroke-width="1.2" opacity=".7"/></g>`;
+  let panels='';for(let x=140;x<=300;x+=42)panels+=panel(x);
+  let drops='';for(let i=0;i<16;i++)drops+=`<path d="M${R(10,390,i*7)} ${R(20,140,i*11)}v${R(6,14,i*3)}" stroke="#9fb4c8" stroke-width=".8" opacity=".5"/>`;
+  return `<defs>${glow}<clipPath id="lens"><path d="M140 176Q138 82 200 64Q262 82 260 176Z"/></clipPath>
+   <linearGradient id="bm" x1="0" x2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity="0"/><stop offset=".5" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>
+   <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#6e5a35"/><stop offset=".45" stop-color="#c8a868"/><stop offset="1" stop-color="#5a4628"/></linearGradient></defs>
+  <rect width="400" height="260" fill="#0b1322"/>${clouds('#050a12',40,.8,5,41)}${waves(128,'#1b2b3e',1,'wv2',3)}${ship(150+p*60,122+p*10,.32+p*.5,-2)}${waves(138,'#22374d',1,'wv1',4)}${foam(138,.4)}
+  ${drops}<rect x="0" y="0" width="400" height="16" fill="#1c2027"/>${[0,1,2,3,4].map(i=>`<rect x="${i*100-4}" y="0" width="12" height="166" fill="#262b33"/><rect x="${i*100-4}" y="0" width="3" height="166" fill="#3a4049"/>`).join('')}<rect x="0" y="80" width="400" height="4" fill="#262b33"/>
+  <rect x="0" y="160" width="400" height="100" fill="#22262c"/><path d="M0 160H400" stroke="#3a4049" stroke-width="3"/>${[180,200,220,240].map(y=>`<path d="M0 ${y}H400" stroke="#1a1d22"/>`).join('')}
+  ${lit?`<rect width="400" height="260" fill="#ffcf7a" opacity=".12"/><circle cx="200" cy="122" r="160" fill="url(#glow)" opacity=".55"/>`+(spin?`<rect class="sweep" x="150" y="0" width="100" height="260" fill="url(#bm)"/>`:`<path d="M200 118L400 50V200Z" fill="#fff3c4" opacity=".15"/>`):''}
+  <path d="M150 240H250L240 214H160Z" fill="url(#br)"/><path d="M160 214H240" stroke="#e0c488" stroke-width="2"/>
+  <g class="${spin?'spin2':''}" style="transform-origin:200px 228px">${[0,1,2,3,4,5].map(i=>`<rect x="${172+i*10}" y="222" width="4" height="12" fill="#3a2e1a"/>`).join('')}</g>
+  <rect x="170" y="178" width="60" height="36" rx="3" fill="#0f141b" stroke="url(#br)" stroke-width="3"/>
+  ${full?`<rect x="173" y="184" width="54" height="28" fill="#c88a1f" opacity=".9"/><path d="M173 184h54" stroke="#f3c15a" stroke-width="2"/><path d="M180 190v18" stroke="#f7d27a" stroke-width="2" opacity=".5"/>`:`<rect x="173" y="208" width="54" height="4" fill="#3a2a12"/><path d="M178 190l6 10M215 186l-5 12" stroke="#2a323d" stroke-width="1.2"/>`}
+  <path d="M232 186h10v24h-10" stroke="#a08650" stroke-width="2" fill="none"/><circle cx="242" cy="198" r="3" fill="#a08650"/>
+  <g clip-path="url(#lens)"><rect x="136" y="60" width="128" height="120" fill="#141c28"/>
+   ${lit?`<circle cx="200" cy="124" r="52" fill="url(#glow)"/><g class="fla"><path d="M200 100Q214 124 200 144Q186 124 200 100Z" fill="#fff3c4"/><path d="M200 112Q207 126 200 140Q193 126 200 112Z" fill="#fff"/></g>`:`<rect x="196" y="130" width="8" height="14" fill="#2b2b2b"/><path d="M193 130h14" stroke="#555" stroke-width="2"/>`}
+   <g class="${spin?'spin':''}">${panels}</g>${bands}
+   ${nl?`<path d="M152 92Q162 78 178 72" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/><path d="M238 140q4-10 2-22" stroke="#fff" stroke-width="2" opacity=".35" fill="none"/>`:`<path d="M214 66L224 96L214 118L228 146L218 176" stroke="#0a0f16" stroke-width="2.6" fill="none"/><path d="M224 96L242 102M214 118L196 126M228 146l12 6" stroke="#0a0f16" stroke-width="1.6"/><rect x="136" y="60" width="128" height="120" fill="#c8c0a8" opacity=".12"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${R(146,254,i*9)}" cy="${R(70,170,i*13)}" r="${R(3,8,i*5)}" fill="#d8d0b8" opacity=".12"/>`).join('')}`}
+  </g>
+  <path d="M140 176Q138 82 200 64Q262 82 260 176" fill="none" stroke="url(#br)" stroke-width="4"/><path d="M134 176h132" stroke="url(#br)" stroke-width="5"/><path d="M184 64Q200 46 216 64Z" fill="#a08650"/><circle cx="200" cy="48" r="4" fill="#c8a868"/>
+  <path d="M330 160V60" stroke="#3a3e44" stroke-width="2"/><path d="M330 60q-20 0-40 10" stroke="#3a3e44" stroke-width="1.5" fill="none"/><rect x="322" y="120" width="16" height="22" fill="#4a4f56"/>`+rain(.15)+finish(.5,.3)},
+ marta(){return sky('#09121f','#16231f')+[25,95,320,385].map(x=>pine(x,262,210,'#08110d')).join('')+fog(200,.25,'#5f7286',43)+
+  `<defs><radialGradient id="lf" cx=".22" cy=".78" r=".9"><stop offset="0" stop-color="#ffc46b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient>
+   <pattern id="chal" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#363250"/><path d="M0 8L8 0M-2 2L2 -2M6 10L10 6" stroke="#2a2640" stroke-width="1.2"/></pattern></defs>
+  <rect width="400" height="260" fill="url(#lf)" class="flick"/>
+  <path d="M84 270Q104 178 200 168Q296 178 316 270Z" fill="url(#chal)"/><path d="M200 170Q296 178 316 270H222Z" fill="#000" opacity=".22"/>
+  <path d="M130 150Q124 56 200 46Q276 56 270 150Q266 196 242 206H158Q134 196 130 150Z" fill="url(#chal)"/><path d="M200 46Q276 56 270 150Q266 196 242 206H200Z" fill="#000" opacity=".15"/>
+  <path d="M184 168h32v18h-32z" fill="#c09070"/>
+  <ellipse cx="200" cy="124" rx="43" ry="54" fill="#d2a283"/><path d="M200 70Q243 76 243 124Q243 176 200 180Q228 150 226 124Q228 96 200 70Z" fill="#6e4636" opacity=".38"/>
+  <path d="M156 102Q164 68 200 68Q236 68 244 102Q228 84 200 85Q172 84 156 102Z" fill="#c8c2b6"/><path d="M158 102q-4 18 2 32M242 102q4 18-2 32" stroke="#c8c2b6" stroke-width="5" fill="none"/><path d="M170 80q14 6 30 2M206 80q14-4 28 4" stroke="#a8a296" stroke-width="1" fill="none"/>
+  <path d="M178 94q22-6 44 0M182 100q18-4 36 0" stroke="#a5735a" fill="none" stroke-width="1"/>
+  <path d="M168 111q11-7 23 0M209 111q11-7 23 0" stroke="#857a6c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <path d="M172 120q10-6 20 0q-10 6-20 0z" fill="#f2e6d6"/><path d="M208 120q10-6 20 0q-10 6-20 0z" fill="#f2e6d6"/>
+  <circle cx="182" cy="120" r="4" fill="#4a3a2a"/><circle cx="218" cy="120" r="4" fill="#4a3a2a"/><circle cx="182" cy="120" r="2" fill="#120c08"/><circle cx="218" cy="120" r="2" fill="#120c08"/><circle cx="180.6" cy="118.6" r="1.1" fill="#fff"/><circle cx="216.6" cy="118.6" r="1.1" fill="#fff"/>
+  <path d="M170 116q12-6 24 0M206 116q12-6 24 0" stroke="#8a5a45" stroke-width="1.2" fill="none"/>
+  <path d="M172 128q8 5 16 0M212 128q8 5 16 0M166 124l-5 3M234 124l5 3M164 120l-5 0M236 120l5 0" stroke="#9a6c55" fill="none" stroke-width="1.1"/>
+  <path d="M200 118q-4 18-8 24q8 4 14 0" stroke="#8a5a45" fill="none" stroke-width="2"/>
+  <path d="M176 148q-4 8 0 16M224 148q4 8 0 16" stroke="#a5735a" fill="none" stroke-width="1.2"/>
+  <path d="M186 158q14-3 28 0" stroke="#7a4636" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M190 163q10 2 20 0" stroke="#b07a62" stroke-width="1" fill="none"/>
+  <circle cx="157" cy="134" r="2.4" fill="#d8b860"/><circle cx="243" cy="134" r="2.4" fill="#d8b860"/>
+  <path d="M130 150Q136 206 166 216L158 202Q144 182 144 150Q144 100 168 78Q134 94 130 150Z" fill="#2a2640"/><path d="M270 150Q264 206 234 216L242 202Q256 182 256 150Q256 100 232 78Q266 94 270 150Z" fill="#2a2640"/>
+  <path d="M200 206l-6 14h12z" fill="#2a2640"/><circle cx="200" cy="212" r="3" fill="#8a7a5a"/>
+  ${[[150,66],[240,60],[262,120],[138,128],[176,200],[248,188]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#cfe2ff" opacity=".7"/>`).join('')}
+  <circle cx="92" cy="198" r="84" fill="url(#glow)" class="flick"/>
+  <path d="M79 170h26l-3-8H82z" fill="#2a2420"/><rect x="78" y="172" width="28" height="38" rx="3" fill="#ffd58a" stroke="#2a2420" stroke-width="3" class="flick"/><path d="M92 172v38M78 191h28" stroke="#2a2420" stroke-width="2"/><path d="M86 162q6-12 12 0" stroke="#2a2420" stroke-width="2.5" fill="none"/>
+  <g class="fla" style="transform-origin:92px 196px"><path d="M92 184q5 7 0 12q-5-5 0-12z" fill="#fff3c4"/></g>
+  <path d="M80 160q12-8 24 0q2 6-4 8h-16q-6-2-4-8z" fill="#c09070"/><path d="M84 158v6M90 156v8M96 156v8" stroke="#9a6c55" stroke-width=".8"/><path d="M56 270Q66 200 86 164" stroke="#2e2a3b" stroke-width="20" fill="none"/>`+rain(.22)+finish(.55,.35)},
+ cueva(){const mt=has('luzcueva'),ml=has('anciana')&&!mt,lit=mt||ml,hi=has('marea')?186:206,rock=lit?'#3b2c20':'#121820',rock2=lit?'#4a3826':'#19212b';
+  let st='';[[96,80,34],[128,62,26],[168,48,22],[214,44,30],[258,56,24],[296,72,32],[322,96,22],[80,110,20]].forEach(([x,y,h])=>{st+=`<path d="M${x-8} ${y}L${x} ${y+h}L${x+8} ${y}Z" fill="${rock2}"/><path d="M${x} ${y}L${x} ${y+h}L${x+8} ${y}Z" fill="#000" opacity=".28"/>${lit?`<circle cx="${x}" cy="${y+h+2}" r="1.2" fill="#ffd8a0" opacity=".7"/>`:''}`});
+  return `<defs>${glow}<radialGradient id="cvl" cx="${mt?.27:.2}" cy=".72" r=".8"><stop offset="0" stop-color="#ffb35c" stop-opacity=".5"/><stop offset=".55" stop-color="#a0581e" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <rect width="400" height="260" fill="#04060a"/>
+  ${lit?`<path d="M96 ${hi}Q120 106 205 86Q290 106 312 ${hi}Z" fill="#2a1e15"/><path d="M146 ${hi}Q160 136 205 124Q252 136 266 ${hi}Z" fill="#1a120c"/>`:`<path d="M146 ${hi}Q160 136 205 124Q252 136 266 ${hi}Z" fill="#070a0e"/>`}
+  <path d="M226 172H306L302 ${hi}H220Z" fill="${lit?'#5a4530':'#10151c'}"/><path d="M226 172H306" stroke="${lit?'#8a6a48':'#1d252e'}" stroke-width="2"/>
+  ${has('lente')?'':`<g transform="translate(262 160)"><circle r="${lit?24:16}" fill="url(#glow)" class="flick"/><path d="M-16 10Q-18 -8 0 -12Q18 -8 16 10Z" fill="${lit?'#8a7a5a':'#2a2a26'}"/><ellipse cx="0" cy="-2" rx="11" ry="8" fill="#cfe6ff" opacity="${lit?1:.7}"/>${[4,7,10].map(r=>`<ellipse cx="0" cy="-2" rx="${r}" ry="${r*.7}" fill="none" stroke="#fff" stroke-width=".7" opacity=".7"/>`).join('')}</g>`}
+  ${lit&&!has('baul')?`<g transform="translate(150 166)"><rect x="-16" y="-14" width="32" height="18" rx="2" fill="#4a3424"/><path d="M-16 -8h32" stroke="#2a1d14" stroke-width="2"/><path d="M-16 -14Q0 -22 16 -14" fill="#5a4030"/><rect x="-2" y="-10" width="4" height="5" fill="#a08650"/></g>`:''}
+  <path d="M0 0H400V260H336Q350 110 204 52Q56 110 70 260H0Z" fill="${rock}"/>
+  ${[0,1,2,3,4,5].map(i=>`<path d="M${i<3?0:400} ${40+i%3*60}Q${i<3?40:360} ${50+i%3*60} ${i<3?60:340} ${90+i%3*60}" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/>`).join('')}
+  <path d="M36 260Q56 86 204 40Q352 86 368 260" fill="none" stroke="${lit?'#5a432e':'#1b232c'}" stroke-width="18"/>${st}
+  <rect y="${hi}" width="400" height="80" fill="${lit?'#1d3a40':'#0d2636'}" opacity=".93"/><path d="M0 ${hi}h400" stroke="${lit?'#d7a060':'#4a7a92'}" stroke-width="1.5" stroke-dasharray="20 10" class="wv1"/>
+  ${lit?`<rect width="400" height="260" fill="url(#cvl)" class="flick"/>${[0,1,2,3].map(i=>`<path d="M${70+i*30} ${hi+12+i*9}h${40-i*6}" stroke="#ffb35c" stroke-width="2" opacity="${.5-i*.1}" class="flick"/>`).join('')}`:''}
+  ${mt?`<circle cx="110" cy="182" r="120" fill="url(#glow)" opacity=".35" class="flick"/><path d="M40 260Q60 230 96 200L110 212Q80 240 76 260Z" fill="#26303c"/><ellipse cx="102" cy="204" rx="13" ry="9" fill="#c08a68"/><path d="M96 198q6-6 12 0" stroke="#9a6a50" stroke-width="2" fill="none"/>
+   <path d="M104 200L114 180" stroke="#d9c49a" stroke-width="2.5"/><g class="fla" style="transform-origin:115px 182px"><path d="M115 166Q122 176 115 182Q108 176 115 166Z" fill="#fff0b8"/></g><circle cx="115" cy="178" r="5" fill="#ff8a2a" opacity=".7"/>`:''}
+  ${ml?`<circle cx="80" cy="150" r="110" fill="url(#glow)" opacity=".4" class="flick"/><path d="M60 ${hi+4}L66 150Q76 140 86 150L92 ${hi+4}Z" fill="#1a1824"/><circle cx="76" cy="140" r="8" fill="#1a1824"/><rect x="92" y="146" width="10" height="14" rx="2" fill="#ffd27a" stroke="#2a2420" stroke-width="2" class="flick"/>`:''}
+  <g class="wv1" opacity=".5">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<path d="M${-100+i*60} ${hi+8+(i%3)*10}q15-3 30 0" stroke="${lit?'#ffcf8a':'#5a8aa8'}" stroke-width="1" fill="none"/>`).join('')}</g>`+
+  [0,1,2].map(i=>`<circle class="drip" style="animation-delay:-${i*1.3}s" cx="${[168,214,296][i]}" cy="${[72,76,106][i]}" r="1.3" fill="#9cc6e0" opacity=".7"/>`).join('')+finish(.6,.4)},
+ objeto(){const n=S.node;const wood=`<defs>${glow}<linearGradient id="ow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a281b"/><stop offset="1" stop-color="#1e140c"/></linearGradient></defs><rect width="400" height="260" fill="url(#ow)"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M0 ${20+i*32}Q200 ${14+i*32} 400 ${22+i*32}" stroke="#1a110b" stroke-width="1.5" fill="none" opacity=".7"/>`).join('')}<circle cx="320" cy="50" r="140" fill="url(#glow)" opacity=".35" class="flick"/>`;
+  const lines=(x,y,w,k,c='#5a4a3a')=>[...Array(k)].map((_,i)=>`<path d="M${x} ${y+i*9}q${w*.3} -2 ${w*.6} 0t${w*.4} 0" stroke="${c}" stroke-width="1" fill="none" opacity=".75"/>`).join('');
+  let o='';
+  if(n==='diario'||n==='registro'){const red=n==='registro';o=`<g transform="rotate(-4 200 130)"><path d="M60 214L200 196L340 214V58L200 44L60 58Z" fill="${red?'#5a1e18':'#3a2a1d'}"/><path d="M68 206L200 190V50L68 64Z" fill="#efe4c8"/><path d="M332 206L200 190V50L332 64Z" fill="#e6dabc"/><path d="M200 50V190" stroke="#9a8a6a" stroke-width="2"/>
+   ${lines(80,76,108,13)}${lines(212,76,108,13)}${red?`<text x="86" y="72" font-family="serif" font-size="9" fill="#5a3a2a">14 nov.</text><text x="218" y="72" font-family="serif" font-size="9" fill="#5a3a2a">17 nov.</text><path d="M86 160l90-4" stroke="#8a2a20" stroke-width="1.5"/>`:`<path d="M240 150q20-14 40 4" stroke="#5a4a3a" stroke-width="1.4" fill="none"/>`}</g>`}
+  else if(n==='llave'){o=`<g transform="rotate(-18 200 130)"><circle cx="130" cy="130" r="30" fill="none" stroke="#6a6458" stroke-width="12"/><circle cx="130" cy="130" r="30" fill="none" stroke="#9a9488" stroke-width="3" stroke-dasharray="4 30"/><rect x="158" y="124" width="150" height="12" rx="3" fill="#6a6458"/><path d="M270 136v22h12v-10h10v14h12v-26" fill="#6a6458"/><path d="M160 125h146" stroke="#9a9488" stroke-width="2"/></g>
+   <g transform="rotate(10 120 190)"><path d="M100 150l-8 70h56l-8-70z" fill="#8a5a3a"/><path d="M104 150h32" stroke="#5a3a24" stroke-width="2"/><text x="120" y="196" text-anchor="middle" font-family="serif" font-size="13" fill="#2a1a10" font-weight="bold">FARO</text><path d="M120 150v-20" stroke="#5a3a24" stroke-width="2"/></g>`}
+  else if(n==='armario'){o=`<path d="M70 190L110 120H330L300 190Z" fill="#4a3424"/><path d="M80 186L114 126H322L296 186Z" fill="#7a2a20"/><g transform="translate(190 150) rotate(-8)"><rect x="-56" y="-10" width="86" height="20" rx="8" fill="#2a2a2a"/><circle cx="30" cy="0" r="13" fill="#3a3a3a"/><path d="M-20 8l-16 34h22l10-30" fill="#5a3a24"/><path d="M-14 10q6 10 14 4" stroke="#1a1a1a" stroke-width="3" fill="none"/><circle cx="30" cy="0" r="6" fill="#1a1a1a"/></g><g transform="translate(270 160) rotate(20)"><rect x="-6" y="-16" width="12" height="32" rx="3" fill="#c0392b"/><rect x="-6" y="-16" width="12" height="6" fill="#c9a43a"/></g>`}
+  else if(n==='martillo'){o=`<g transform="rotate(-24 200 140)"><rect x="110" y="130" width="190" height="14" rx="6" fill="#6a4a2a"/><path d="M110 131h190" stroke="#8a6a44" stroke-width="2"/><rect x="88" y="104" width="34" height="66" rx="4" fill="#4a4f56"/><path d="M88 110h34" stroke="#7a8088" stroke-width="2"/></g>${[...Array(14)].map((_,i)=>`<path d="M${R(130,290,i*7)} ${R(180,220,i*11)}l${R(4,9,i*3)} ${R(-4,4,i*5)}l-3 5z" fill="#cfe6ff" opacity=".8"/>`).join('')}`}
+  else if(n==='baul'){o=`<path d="M70 210V120H330V210Z" fill="#4a3424"/><path d="M70 120Q200 60 330 120" fill="#5a4030" transform="translate(0 -30) rotate(-14 70 120)"/><path d="M70 150h260M70 180h260" stroke="#2a1d14" stroke-width="3"/><rect x="190" y="118" width="20" height="18" fill="#a08650"/>
+   <rect x="80" y="104" width="240" height="20" fill="#120c08"/><g transform="translate(200 104) rotate(-6)"><rect x="-50" y="-34" width="100" height="62" fill="#efe4c8"/><path d="M-50 -34L0 4L50 -34" stroke="#b8a888" fill="none"/><text x="0" y="18" text-anchor="middle" font-family="serif" font-style="italic" font-size="11" fill="#5a3a2a">Para Marta</text><circle cx="0" cy="-2" r="7" fill="#8a2a20"/></g>`}
+  return wood+o+finish(.6,.35)},
+ almacen(){const dentro=['almacen_dentro','martillo','almacen_cajas'].includes(S.node);
+  if(dentro)return `<defs>${glow}</defs><rect width="400" height="260" fill="#17130f"/>${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>`<path d="M${i*30} 0V210" stroke="#0e0b08" stroke-width="3"/>`).join('')}
+   <path d="M290 30h36v40h-36z" fill="#0c1626"/><path d="M296 34l6 26M310 36l4 20" stroke="#7f9ec2" stroke-width=".8" opacity=".6" class="rain"/><path d="M300 70L240 210H330Z" fill="#9ab" opacity=".05"/>
+   ${[[60,150,70,60],[120,166,60,44],[80,110,50,40],[300,160,60,50]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#4a3826"/><path d="M${x} ${y}h${w}M${x} ${y+h/2}h${w}" stroke="#2a1d14" stroke-width="2"/><path d="M${x+4} ${y+4}l${w-8} ${h-8}" stroke="#2a1d14" stroke-width="1.5"/>`).join('')}
+   <rect x="80" y="70" width="90" height="16" fill="#e8e0c8"/><text x="125" y="82" text-anchor="middle" font-family="serif" font-size="10" fill="#2a2420">SANTA ISABEL</text><rect x="190" y="96" width="70" height="14" fill="#d8d0b8" transform="rotate(4 225 103)"/><text x="225" y="107" text-anchor="middle" font-family="serif" font-size="9" fill="#2a2420" transform="rotate(4 225 103)">VIRGEN DEL MAR</text>
+   <path d="M190 176H290V184H190Z" fill="#5e4532"/><rect x="196" y="184" width="6" height="26" fill="#3e2c1f"/><rect x="278" y="184" width="6" height="26" fill="#3e2c1f"/>${has('martillo')?'':`<g transform="translate(240 170) rotate(-12)"><rect x="-26" y="-3" width="46" height="6" rx="2" fill="#6a4a2a"/><rect x="-32" y="-9" width="10" height="18" rx="2" fill="#4a4f56"/></g><circle cx="256" cy="174" r="1.5" fill="#cfe6ff"/><circle cx="262" cy="172" r="1" fill="#cfe6ff"/>`}
+   <rect y="210" width="400" height="50" fill="#0e0b08"/>`+finish(.7,.4);
+  return sky('#0d1726','#25303c')+clouds('#050a12',36,.85,6,45)+`<path d="M0 200Q200 190 400 202V270H0Z" fill="#141a20"/>
+   <path d="M110 200V112L200 80L290 112V200Z" fill="#3a3028"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${120+i*20} ${98-(i<5?i:8-i)*3}V200" stroke="#251e18" stroke-width="2"/>`).join('')}<path d="M100 116L200 76L300 116" stroke="#1d1712" stroke-width="8" fill="none"/>
+   <rect x="170" y="140" width="60" height="60" fill="#251e18"/><path d="M200 140V200" stroke="#14100c" stroke-width="2"/><path d="M186 164q14 10 28 0" stroke="#8a8f96" stroke-width="2.5" fill="none"/><rect x="194" y="166" width="12" height="10" fill="#6d5e3e"/>
+   <rect x="250" y="130" width="22" height="16" fill="${S.node==='almacen_ver'?'#ffc46b':'#0c121a'}" ${S.node==='almacen_ver'?'class="flick"':''}/><path d="M250 138h22M261 130v16" stroke="#251e18" stroke-width="2"/>
+   ${[[96,206],[306,208]].map(([x,y])=>`<path d="M${x} ${y}h30l-4-18h-22z" fill="#2b2118"/>`).join('')}`+rain(.32)+finish()},
 };
 
 /* ---------- historia ---------- */
@@ -484,28 +519,28 @@ const N_FARO={
  trepar:{img:'faro',on:()=>set('abierto','herido'),t:`<p>Te agarras a la enredadera y subes palmo a palmo, con la lluvia en los ojos. A mitad de camino una rama se suelta y caes de lado sobre el tobillo. El dolor te deja sin aire.</p><p>Apretando los dientes, vuelves a subir y te cuelas por la ventana entre cristales rotos. Bajas a tientas y descorres el cerrojo de la puerta desde dentro.</p>`,o:[['Mirar alrededor','faroint'],['Subir la escalera de inmediato','escalera'],['Salir a por ayuda','cabana'],['Descansar un momento','descanso']]},
  descanso:{img:'faroint',t:`<p>Te sientas en un barril y te masajeas el tobillo. El dolor afloja un poco, pero por la tronera ves las luces del barco cada vez más grandes. Cada minuto que pasas aquí sentado es un minuto menos para ellos.</p>`,o:[['Subir la escalera','escalera'],['Registrar la planta baja','faroint'],['Salir','faro'],['Tirar de la palanca','palanca']]},
  mirarmar:{img:'playa',t:`<p>Desde el borde del acantilado el barco se ve con claridad: un pesquero de vapor, grande, con la chimenea escupiendo humo negro. Su proa apunta directamente a la línea blanca de espuma donde rompe el arrecife.</p><p>No te queda mucho. A ellos, menos.</p>`,o:[['Entrar al faro','faroint'],['Ir a la punta del acantilado','punta'],['Ir al bosque','bosque'],['Volver a la playa','playa2']]},
- playa2:{img:'playa',t:`<p>Vuelves a la orilla. La marea ha subido y las olas ya lamen los restos del bote, arrastrando astillas hacia el mar. Tus huellas de antes han desaparecido.</p>`,o:[['Registrar los restos del bote','bote'],['Subir hacia el faro','faro'],['Ir a la cabaña','cabana'],['Seguir la orilla hacia el sur','orilla']]},
+ playa2:{img:'playa',t:`<p>Vuelves a la orilla. La marea ha subido y las olas ya lamen los restos del bote, arrastrando astillas hacia el mar. Tus huellas de antes han desaparecido.</p>`,o:()=>[has('cuchillo')&&!has('gorra')?['Recorrer la orilla','restos']:['Registrar los restos del bote','bote'],['Subir hacia el faro','faro'],['Ir a la cabaña','cabana'],['Seguir la orilla hacia el sur','orilla']]},
  cabana:{img:'cabana',t:`<p>Una cabaña de pescador, de tablones ennegrecidos por la sal, encogida entre los pinos. La chimenea está fría, pero en la ventana arde una vela. Hay redes colgadas a secar que nadie ha recogido y una nasa volcada junto a la puerta.</p><p>La puerta está <b>entornada</b>.</p>`,
-  o:[['Entrar','cabint'],['Mirar por la ventana','ventana'],['Llamar a la puerta','llamar'],['Ir al faro','faro']]},
- ventana:{img:'cabana',t:`<p>Limpias el cristal empañado con la manga. Dentro ves una mesa con un cuaderno abierto, una vela casi consumida y, colgada de un clavo junto a la puerta, una <b>llave grande de hierro</b>.</p><p>No hay nadie, pero la vela no lleva mucho tiempo encendida.</p>`,o:[['Entrar','cabint'],['Llamar a la puerta','llamar'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
- llamar:{img:'cabana',t:`<p>Golpeas la puerta tres veces. Nadie responde. Solo la lluvia en el tejado y el crujido de la madera. Entonces una racha de viento empuja la puerta y la abre un palmo más, como si la cabaña te invitara a pasar.</p>`,o:[['Entrar','cabint'],['Mirar por la ventana','ventana'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
+  o:[['Entrar',()=>has('trato')&&!has('vigia')?'vigia':'cabint'],['Mirar por la ventana','ventana'],['Llamar a la puerta','llamar'],['Ir al faro','faro']]},
+ ventana:{img:'cabana',t:`<p>Limpias el cristal empañado con la manga. Dentro ves una mesa con un cuaderno abierto, una vela casi consumida y, colgada de un clavo junto a la puerta, una <b>llave grande de hierro</b>.</p><p>No hay nadie, pero la vela no lleva mucho tiempo encendida.</p>`,o:[['Entrar',()=>has('trato')&&!has('vigia')?'vigia':'cabint'],['Llamar a la puerta','llamar'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
+ llamar:{img:'cabana',t:`<p>Golpeas la puerta tres veces. Nadie responde. Solo la lluvia en el tejado y el crujido de la madera. Entonces una racha de viento empuja la puerta y la abre un palmo más, como si la cabaña te invitara a pasar.</p>`,o:[['Entrar',()=>has('trato')&&!has('vigia')?'vigia':'cabint'],['Mirar por la ventana','ventana'],['Ir al bosque','bosque'],['Ir al faro','faro']]},
  cabint:{img:'cabint',on:()=>set('abierto_c'),t:()=>`<p>Huele a sal, a cera y a tabaco viejo. Sobre la mesa hay un <b>diario</b> abierto junto a la vela, y en la pared, la foto de una pareja delante del faro.</p><p>${has('cerillas')?'':'En la repisa de la chimenea, una caja de <b>cerillas</b>. '}${has('llave')?'Del clavo junto a la puerta ya no cuelga nada.':'Junto a la puerta, una <b>llave</b> cuelga de un clavo.'}</p>`,
   o:()=>[[has('cerillas')?'Encender la chimenea':'Coger las cerillas',has('cerillas')?'fuego':'cerillas'],['Leer el diario','diario'],[has('llave')?'Registrar los cajones':'Coger la llave',has('llave')?'cajones':'llave'],['Salir','cabana']]},
  cerillas:{img:'cabint',on:()=>set('cerillas'),t:`<p>La caja está seca, milagrosamente. Dentro quedan <b>siete cerillas</b>. Las guardas en el bolsillo interior, lo más lejos posible de la lluvia.</p>`,o:()=>N.cabint.o()},
- llave:{img:'cabint',on:()=>set('llave'),t:`<p>Descuelgas la <b>llave</b>. Es pesada y fría, con una etiqueta de cuero gastada en la que alguien escribió a cuchillo: «FARO».</p>`,o:()=>N.cabint.o()},
+ llave:{img:'objeto',on:()=>set('llave'),t:`<p>Descuelgas la <b>llave</b>. Es pesada y fría, con una etiqueta de cuero gastada en la que alguien escribió a cuchillo: «FARO».</p>`,o:()=>N.cabint.o()},
  cajones:{img:'cabint',t:`<p>Anzuelos, sedal enredado, un reloj parado. En el fondo, una carta sin enviar. Empieza <q>Querido hijo</q> y está firmada por «Marta». No la lees entera; no es tuya.</p>`,o:()=>N.cabint.o()},
  fuego:{img:'cabint',on:()=>set('fuego'),t:`<p>Gastas un buen rato en prender la leña húmeda. Por fin el fuego crece y el calor te devuelve el pulso a los dedos.</p><p>Te sientes mejor. Pero fuera, el barco no se detiene por tu comodidad.</p>`,o:()=>N.cabint.o()},
- diario:{img:'cabint',on:()=>set('leido'),t:`<p>Es el diario del farero. La última entrada está escrita con letra temblorosa:</p><p><q>La lámpara quema aceite, que no se olvide. La lente se rajó con la última helada; guardé la de repuesto en la cueva, a salvo de ladrones. Si el mecanismo se atasca: dos golpes secos a la palanca de abajo. Y nunca entréis en la cueva con la marea subiendo.</q></p>`,o:()=>N.cabint.o()},
+ diario:{img:'objeto',on:()=>set('leido'),t:`<p>Es el diario del farero. La última entrada está escrita con letra temblorosa:</p><p><q>La lámpara quema aceite, que no se olvide. La lente se rajó con la última helada; guardé la de repuesto en la cueva, a salvo de ladrones. Si el mecanismo se atasca: dos golpes secos a la palanca de abajo. Y nunca entréis en la cueva con la marea subiendo.</q></p>`,o:()=>N.cabint.o()},
  bosque:{img:'bosque',on:()=>{delete S.f.luzcueva},t:()=>has('anciana')?`<p>Los pinos crujen y se doblan con el viento. Entre las raíces se abre la boca negra de una <b>cueva</b>, de la que sale un aire frío que huele a algas.</p>`:`<p>Los pinos crujen y se doblan con el viento. Entre los troncos brilla un farol. Lo sostiene una figura encorvada, de espaldas, frente a la boca negra de una <b>cueva</b>.</p>`,
   o:()=>has('anciana')?[['Entrar en la cueva','cueva'],['Ir al faro','faro'],['Ir a la cabaña','cabana'],['Volver a la playa','playa2']]:[['Acercarte a la figura','anciana'],['Entrar en la cueva','cueva'],['Esconderte y observar','observar'],['Volver a la playa','playa2']]},
- observar:{img:'bosque',t:`<p>Te agachas tras un tronco. La figura no se mueve. Murmura algo que el viento te trae a trozos, como una oración, con la vista fija en el mar. Es una mujer mayor, empapada, con un chal oscuro sobre la cabeza.</p><p>No parece peligrosa. Parece sola.</p>`,o:[['Acercarte a ella','anciana'],['Entrar en la cueva','cueva'],['Ir a la cabaña','cabana'],['Ir al faro','faro']]},
+ observar:{img:'bosque',t:`<p>Te agachas tras un tronco. La figura no se mueve. Murmura algo que el viento te trae a trozos, como una oración, con la vista fija en el mar. Es una mujer mayor, empapada, con un chal oscuro sobre la cabeza.</p><p>No parece peligrosa. Parece sola.</p>`,o:[['Acercarte a ella','anciana'],['Entrar en la cueva','cueva'],['Seguir unas huellas en el barro','huellas'],['Ir al faro','faro']]},
  anciana:{img:'marta',t:`<p>La mujer se vuelve, sobresaltada, y levanta el farol hacia tu cara. <q>¿Eres del bote? Dios mío, estás vivo…</q></p><p>Se llama Marta. <q>Mi marido, Tomás, era el farero. Murió hace un mes y nadie ha vuelto a encender el faro.</q> Mira hacia el mar y le tiembla la voz. <q>Ese barco… lo patronea mi hijo.</q></p>`,
-  o:[['Pedirle la llave del faro','anciana_llave'],['Preguntar por la cueva','anciana_cueva'],['Pedirle que te acompañe','anciana_ven'],['Prometerle ayuda y marcharte','faro']]},
+  o:[['Pedirle la llave del faro','anciana_llave'],['Preguntar por la cueva','anciana_cueva'],['Pedirle que te acompañe','anciana_ven'],['Hablar más con ella','marta_hablar']]},
  anciana_llave:{img:'marta',t:()=>has('llave')?`<p>Marta mira la llave que asoma de tu bolsillo. <q>Ya la llevas tú. Es la del clavo de mi cabaña.</q> Sonríe con tristeza. <q>Tomás nunca la sacaba de ahí.</q></p>`:`<p><q>Está colgada en mi cabaña, junto a la puerta. Ve y coge lo que necesites, no hay tiempo para cumplidos.</q></p>`,o:[['Preguntar por la cueva','anciana_cueva'],['Pedirle que te acompañe','anciana_ven'],['Ir a la cabaña','cabana'],['Ir al faro','faro']]},
  anciana_cueva:{img:'marta',t:`<p><q>Ahí guardaba Tomás sus cosas del faro, lo que no quería que nadie encontrara.</q> Baja la voz. <q>Pero cuidado: con la marea alta se inunda entera, en un momento. Yo ya no tengo piernas para entrar.</q></p>`,o:[['Entrar en la cueva','cueva'],['Pedirle que te acompañe','anciana_ven'],['Ir al faro','faro'],['Ir a la cabaña','cabana']]},
- anciana_ven:{img:'marta',on:()=>set('anciana'),t:`<p>Marta asiente y se ajusta el chal. <q>Conozco ese faro mejor que nadie. Treinta años subiéndole la cena a Tomás.</q> Su farol os abre camino entre los pinos.</p>`,o:[['Ir al faro juntos','faro'],['Entrar antes en la cueva','cueva'],['Pasar por la cabaña','cabana'],['Bajar a la playa','playa2']]},
+ anciana_ven:{img:'marta',on:()=>set('anciana'),t:`<p>Marta asiente y se ajusta el chal. <q>Conozco ese faro mejor que nadie. Treinta años subiéndole la cena a Tomás.</q> Su farol os abre camino entre los pinos.</p>`,o:[['Ir al faro juntos','faro'],['Entrar antes en la cueva','cueva'],['Pasar por la cabaña','cabana'],['Hablar con ella por el camino','marta_hablar']]},
  cueva:{img:'cueva',t:()=>`<p>El agua te llega por los tobillos y está tan fría que duele. ${has('lente')?'Ya no queda nada que buscar aquí.':'Al fondo, algo refleja una luz pálida: un objeto de cristal envuelto en lona.'}</p><p>Oyes el mar entrar por alguna grieta, rítmico, como una respiración.</p>`,
-  o:()=>[['Avanzar hasta el fondo',()=>has('lente')?'cueva':(has('luzcueva')||has('anciana')?'lente':'oscuro')],['Encender una cerilla',()=>has('cerillas')?'luzcueva':'sinluz'],['Esperar a que baje el agua','marea'],['Salir de la cueva','bosque']]},
+  o:()=>[['Avanzar hasta el fondo',()=>has('lente')?'cueva':(has('luzcueva')||has('anciana')?'lente':'oscuro')],(has('luzcueva')||has('anciana'))&&!has('baul')?['Registrar las rocas a la luz','baul']:['Encender una cerilla',()=>has('cerillas')?'luzcueva':'sinluz'],['Esperar a que baje el agua','marea'],['Salir de la cueva','bosque']]},
  luzcueva:{img:'cueva',on:()=>set('luzcueva'),t:`<p>La cerilla chisporrotea y prende. A su luz ves un pasillo de roca brillante de humedad y, al fondo, un saliente seco por encima del agua. Ahora ves el camino.</p>`,o:()=>N.cueva.o()},
  sinluz:{img:'cueva',t:`<p>No tienes con qué alumbrarte. La oscuridad es casi total, y el agua a tus pies suena más cerca de lo que te gustaría.</p>`,o:()=>N.cueva.o()},
  oscuro:{img:'cueva',on:()=>set('herido'),t:`<p>Avanzas a ciegas con las manos por delante. Tropiezas con una roca sumergida y te golpeas la rodilla contra el borde. No ves nada; seguir así es una locura.</p>`,o:()=>N.cueva.o()},
@@ -548,9 +583,9 @@ const N_FARO={
  aldea:{img:'aldea',t:()=>`<p>La aldea de Punta Gris son una docena de casas de piedra con las contraventanas cerradas. ${has('campana')?'Ahora hay luz en casi todas las ventanas y gente asomada a las puertas.':'No hay una sola luz encendida, salvo en el embarcadero.'}</p><p>Arriba, la capilla. Abajo, los faroles del muelle y unas siluetas que esperan junto a los botes.</p>`,
   o:[['Ir al embarcadero','embarcadero'],['Subir a la capilla','capilla'],['Llamar a una puerta','puertas'],['Volver por la orilla','playa2']]},
  puertas:{img:'aldea',t:()=>has('campana')?`<p>Una mujer te mira desde el umbral con un candil. <q>¿Has tocado tú la campana? Mi marido ha ido a por la Guardia Civil a la villa. Dicen que Anselmo y los suyos andan en el muelle.</q></p>`:`<p>Golpeas una puerta, y otra. Al final una voz de mujer responde sin abrir: <q>Esta noche no se abre a nadie. Lo ha dicho Anselmo. Vete, por tu bien.</q></p><p>Oyes cómo echa el cerrojo.</p>`,
-  o:[['Ir al embarcadero','embarcadero'],['Subir a la capilla','capilla'],['Acercarte al muelle entre las rocas','embarcadero_ver'],['Volver por la orilla','playa2']]},
+  o:[['Ir al embarcadero','embarcadero'],['Insistir en la puerta','vieja'],['Rodear las casas hasta el almacén','almacen'],['Volver por la orilla','playa2']]},
  embarcadero_ver:{img:'embarcadero',on:()=>set('rec2','plan'),t:`<p>Te agachas entre las rocas, a pocos metros del muelle. Cuatro hombres esperan junto a dos botes listos para echarse al agua. El más grande, con barba y sombrero de hule, habla en voz baja:</p><p><q>Cuando encalle, los botes al agua. Lo que flote es nuestro.</q> Otro pregunta: <q>¿Y el chico?</q> <q>En el fondo, con los peces.</q></p><p>Entonces lo recuerdas todo de golpe: esa voz, el remo levantado, el agua. <b>Te tiraron al mar</b>.</p>`,
-  o:[['Salir a hacerles frente','embarcadero'],['Ir a la capilla','capilla'],['Volver corriendo a la playa','playa2'],['Ir hacia el faro','faro']]},
+  o:[['Salir a hacerles frente','embarcadero'],['Ir a la capilla','capilla'],['Volver corriendo a la playa','playa2'],['Seguir al que se aparta del grupo','ramiro']]},
  embarcadero:{img:'anselmo',on:()=>set('visto'),t:()=>`<p>El hombre del sombrero de hule se vuelve. Es enorme, con una cicatriz que le parte la ceja. Al verte se le congela la sonrisa.</p><p><q>Vaya. El mar no te ha querido.</q> Los otros se acercan despacio. <q>Me llamo Anselmo, por si no te acuerdas. ${has('rec2')?'Y sé que te acuerdas.':'Ayer remabas para mí.'} Esta noche hay mucho que repartir. Podrías llevarte tu parte… o volver al agua.</q></p>`,
   o:[['Aceptar su trato','trato'],['Preguntarle por Tomás','anselmo_tomas'],['Amenazarle con contarlo todo','amenaza'],['Echar a correr','huida']]},
  anselmo_tomas:{img:'anselmo',t:`<p>Al oír el nombre, Anselmo entorna los ojos. <q>Tomás era un viejo terco. Subía y bajaba esa escalera cien veces al día. Un día resbaló en la galería, y ya está.</q></p><p>Se encoge de hombros, pero uno de sus hombres aparta la vista.</p>`,
@@ -564,13 +599,13 @@ const N_FARO={
  huida:{img:'aldea',on:()=>set('anselmo'),t:`<p>Echas a correr entre las casas. Oyes pasos detrás, un insulto, y luego la voz de Anselmo: <q>¡Dejadlo! Sé adónde va.</q></p><p>Te detienes jadeando detrás de la capilla. Nadie te sigue. Eso es casi peor.</p>`,
   o:[['Entrar en la capilla','capilla'],['Ir hacia el faro','faro'],['Volver por la orilla','playa2'],['Ir al bosque','bosque']]},
  capilla:{img:'capilla',t:()=>`<p>La capilla es pequeña y huele a cera y a humedad. Una lamparilla arde ante un Cristo de madera con los pies gastados por los besos. De una viga cuelga la soga de la <b>campana</b>.</p><p>Fuera, en el cementerio, hay una tumba con la tierra todavía removida.</p>`,
-  o:()=>[['Ver la tumba reciente','tumba'],[has('campana')?'Escuchar a la aldea':'Tocar la campana',has('campana')?'aldea':'campana'],['Rezar un momento','rezar'],['Volver a la aldea','aldea']]},
+  o:()=>[['Ver la tumba reciente','tumba'],[has('campana')?'Escuchar a la aldea':'Tocar la campana',has('campana')?'aldea':'campana'],has('rezado')?['Entrar en la sacristía','sacristia']:['Rezar un momento','rezar'],['Volver a la aldea','aldea']]},
  tumba:{img:'tumba',on:()=>set('tumba'),t:`<p>Una cruz de madera, aún sin pintar: <b>TOMÁS BREA, FARERO</b>. Alguien ha dejado un ramo de brezo atado con un lazo negro. La lluvia ha formado charcos en la tierra.</p><p>Junto a la cruz, hundidas en el barro, ves huellas de botas grandes. Alguien vino aquí hace poco, y no a rezar: las huellas pisan las flores.</p>`,
   o:[['Volver a la capilla','capilla'],['Bajar a la aldea','aldea'],['Ir hacia el faro','faro'],['Volver a la playa','playa2']]},
  campana:{img:'capilla',on:()=>set('campana','anselmo'),t:`<p>Tiras de la soga con todo tu peso. La campana suena sobre la aldea, una y otra vez, como en los naufragios de antes.</p><p>Una a una se encienden las ventanas. Se abren puertas. Desde el muelle llegan gritos furiosos: Anselmo sabe que alguien ha despertado a la aldea.</p>`,
   o:[['Bajar a la aldea','aldea'],['Correr hacia el faro','faro'],['Volver por la orilla','playa2'],['Ver la tumba reciente','tumba']]},
- rezar:{img:'capilla',t:`<p>Te arrodillas un momento. No recuerdas ninguna oración entera, solo trozos. El viento hace sonar la campana muy bajito, sin que nadie la toque.</p><p>Cuando te levantas, sientes que has perdido un tiempo que no tenías.</p>`,
-  o:[['Ver la tumba reciente','tumba'],['Tocar la campana','campana'],['Volver a la aldea','aldea'],['Ir hacia el faro','faro']]},
+ rezar:{img:'capilla',on:()=>set('rezado'),t:`<p>Te arrodillas un momento. No recuerdas ninguna oración entera, solo trozos. El viento hace sonar la campana muy bajito, sin que nadie la toque.</p><p>Cuando te levantas, sientes que has perdido un tiempo que no tenías.</p>`,
+  o:[['Ver la tumba reciente','tumba'],['Tocar la campana','campana'],['Entrar en la sacristía','sacristia'],['Ir hacia el faro','faro']]},
  /* ---------- la luz falsa ---------- */
  punta:{img:'punta',t:()=>has('falsa')?`<p>En la punta del acantilado solo queda el palo desnudo y el farol apagado a tus pies. El viento silba entre las rocas.</p>`:`<p>Rodeas el faro por el sendero hasta la punta del acantilado. Allí, atado a un palo clavado entre las rocas, se balancea un <b>farol encendido</b>.</p><p>Desde el mar debe de parecer la luz de un barco fondeado en aguas tranquilas. Un engaño. Una invitación al arrecife.</p>`,
   o:()=>[has('falsa')?['Mirar el mar','mirarmar']:['Descolgar y apagar el farol','apagarfalso'],['Volver al faro','faro'],['Bajar a la playa','playa2'],['Ir al bosque','bosque']]},
@@ -580,14 +615,14 @@ const N_FARO={
  atrancar:{img:'faroint',on:()=>set('atrancado'),t:`<p>Detrás de la puerta hay una barra de hierro apoyada en la pared. La encajas en sus soportes. Ahora nadie podrá entrar desde fuera sin echar la puerta abajo.</p>`,o:()=>N.faroint.o()},
  desatrancar:{img:'faro',on:()=>{delete S.f.atrancado},t:`<p>Quitas la barra y sales. El viento te empuja contra la puerta.</p>`,o:()=>N.faro.o()},
  guardia:{img:'guardia',t:()=>`<p>Una puerta estrecha da a la sala de guardia, a media altura de la torre. Una mesa, un catre, una estufa fría y un armario. Sobre la mesa, abierto, el gran <b>libro de registro</b> del faro.</p>${has('registro')?'<p>Ya llevas el libro contigo.</p>':''}`,
-  o:()=>[has('registro')?['Mirar la estufa','estufa']:['Leer el libro de registro','registro'],has('bengala')?['Revisar el armario otra vez','armario2']:['Abrir el armario','armario'],['Mirar por la ventana','tronera'],['Volver a la escalera','escalera']]},
+  o:()=>[has('registro')?['Mirar la estufa','estufa']:['Leer el libro de registro','registro'],has('bengala')?['Revisar el armario otra vez','armario2']:['Abrir el armario','armario'],['Examinar el peldaño roto','peldano'],['Volver a la escalera','escalera']]},
  estufa:{img:'guardia',t:`<p>Las cenizas están frías desde hace semanas. Entre ellas, medio quemada, ves una esquina de papel con la letra de Tomás: <q>…a la Guardia Civil…</q>. Alguien intentó quemar algo y no esperó a que ardiera entero.</p>`,o:()=>N.guardia.o()},
- registro:{img:'guardia',on:()=>set('registro'),t:`<p>Las últimas páginas están escritas con letra firme, muy distinta de la del diario:</p><p><q>14 de noviembre. Anselmo ha vuelto con su oferta. Le he dicho que mientras yo viva este faro no se apaga.</q></p><p><q>16 de noviembre. Alguien ha rajado la lente con un martillo. A Marta le diré que fue la helada.</q></p><p><q>17 de noviembre. Mañana bajo a la villa a hablar con la Guardia Civil.</q></p><p>No hay más entradas. Te llevas el <b>libro de registro</b>.</p>`,o:()=>N.guardia.o()},
- armario:{img:'guardia',on:()=>set('bengala'),t:`<p>Dentro hay un impermeable de farero, unas botas y, en una caja de madera, una <b>pistola de bengalas</b> con un único cartucho. Se usa para avisar a los barcos. La guardas.</p>`,o:()=>N.guardia.o()},
+ registro:{img:'objeto',on:()=>set('registro'),t:`<p>Las últimas páginas están escritas con letra firme, muy distinta de la del diario:</p><p><q>14 de noviembre. Anselmo ha vuelto con su oferta. Le he dicho que mientras yo viva este faro no se apaga.</q></p><p><q>16 de noviembre. Alguien ha rajado la lente con un martillo. A Marta le diré que fue la helada.</q></p><p><q>17 de noviembre. Mañana bajo a la villa a hablar con la Guardia Civil.</q></p><p>No hay más entradas. Te llevas el <b>libro de registro</b>.</p>`,o:()=>N.guardia.o()},
+ armario:{img:'objeto',on:()=>set('bengala'),t:`<p>Dentro hay un impermeable de farero, unas botas y, en una caja de madera, una <b>pistola de bengalas</b> con un único cartucho. Se usa para avisar a los barcos. La guardas.</p>`,o:()=>N.guardia.o()},
  armario2:{img:'guardia',t:`<p>Solo quedan el impermeable y las botas de Tomás, todavía con arena seca en las suelas.</p>`,o:()=>N.guardia.o()},
  /* ---------- acto 3: Anselmo sube ---------- */
  anselmo_sube:{img:'anselmo',t:()=>`<p>Pasos en la escalera. Pesados, rápidos. ${has('anciana')?'Abajo, Marta grita un nombre: <q>¡Anselmo, no!</q> ':''}La puerta de la sala se abre de golpe y aparece Anselmo, empapado, con una barra de hierro en la mano.</p><p><q>${has('trato')?'Teníamos un trato.':'Te lo advertí.'} Apágalo. Ahora.</q></p>`,
-  o:[['Plantarle cara',()=>has('herido')||has('quemado')?'caida_galeria':'pelea'],['Enseñarle el registro de Tomás',()=>has('registro')?'verdad':'sinregistro'],['Disparar la bengala',()=>has('bengala')?'disparo':'sinbengala'],['Apartarte de la lámpara','rendirse']]},
+  o:[['Plantarle cara',()=>has('herido')||has('quemado')?'caida_galeria':'pelea'],['Enseñarle las pruebas',()=>has('registro')||has('martillo')?'verdad':'sinregistro'],['Disparar la bengala',()=>has('bengala')?'disparo':'sinbengala'],['Apartarte de la lámpara','rendirse']]},
  sinregistro:{img:'anselmo',t:`<p>Buscas algo que decir, alguna prueba, pero no tienes nada. Anselmo da un paso hacia ti.</p>`,o:()=>N.anselmo_sube.o},
  sinbengala:{img:'anselmo',t:`<p>Te llevas la mano al costado, como si llevaras un arma. No hay nada. Anselmo se ríe y da otro paso.</p>`,o:()=>N.anselmo_sube.o},
  rendirse:{img:'anselmo',t:`<p>Te apartas. Anselmo pasa a tu lado sin mirarte y descarga la barra contra la lente. Los cristales estallan, la llama se apaga de un manotazo y la sala queda a oscuras.</p><p><q>Buen chico</q>, dice.</p>`,
@@ -598,25 +633,83 @@ const N_FARO={
   o:[['Mirar hacia el barco','fin'],['Volver junto a la lámpara','fin'],['Seguir el haz con la vista','fin'],['Respirar','fin']]},
  atado:{img:'galeria',on:()=>set('atado','desenmascarado'),t:`<p>Le sacas de la barandilla y, antes de que se recupere, le atas las muñecas a la baranda con la cadena de repuesto de la lámpara. Anselmo maldice, tira, pero la cadena aguanta.</p><p><q>Que te vean así por la mañana</q>, le dices.</p>`,
   o:[['Mirar hacia el barco','fin'],['Volver junto a la lámpara','fin'],['Seguir el haz con la vista','fin'],['Esperar al amanecer','fin']]},
- verdad:{img:'anselmo',on:()=>set('desenmascarado'),t:()=>`<p>Abres el libro y lees en voz alta: <q>Alguien ha rajado la lente con un martillo… Mañana bajo a hablar con la Guardia Civil.</q></p><p>Anselmo palidece. ${has('anciana')?'Detrás de él, en la escalera, está Marta. Lo ha oído todo. <q>Fuiste tú</q>, dice, sin levantar la voz. Anselmo no se atreve a mirarla.':'<q>Eso no prueba nada</q>, dice. Pero le tiembla la barra en la mano.'}</p>`,
+ verdad:{img:'anselmo',on:()=>set('desenmascarado'),t:()=>`${has('registro')?'<p>Abres el libro y lees en voz alta: <q>Alguien ha rajado la lente con un martillo… Mañana bajo a hablar con la Guardia Civil.</q></p>':'<p>Sacas el martillo de su almacén y se lo pones delante, con los cristales de la lente todavía clavados en el mango.</p>'}<p>Anselmo palidece. ${has('anciana')?'Detrás de él, en la escalera, está Marta. Lo ha oído todo. <q>Fuiste tú</q>, dice, sin levantar la voz. Anselmo no se atreve a mirarla.':'<q>Eso no prueba nada</q>, dice. Pero le tiembla la barra en la mano.'}</p>`,
   o:[['Exigirle que se entregue','fin'],['Dejar que se vaya','fin'],['Plantarle cara',()=>has('herido')||has('quemado')?'caida_galeria':'pelea'],['Guardar el libro y mirar al mar','fin']]},
  disparo:{img:'galeria',on:()=>set('bengalazo'),t:`<p>Sales a la galería y disparas la bengala al cielo. Una estrella roja estalla sobre el mar y lo tiñe todo de sangre: el faro, las olas, la cara de Anselmo.</p><p>Desde el barco responden con la sirena. Ya saben dónde está el arrecife, y ahora toda la costa sabe que alguien vigila el faro. Anselmo retrocede, suelta la barra y huye escaleras abajo.</p>`,
   o:[['Mirar hacia el barco','fin'],['Volver junto a la lámpara','fin'],['Seguir la luz roja con la vista','fin'],['Esperar','fin']]},
  golpes:{img:'faroint',t:`<p>Abajo, alguien aporrea la puerta atrancada. La voz de Anselmo sube por el hueco de la torre: <q>¡Abre! ¡Abre o te juro que…!</q></p><p>La barra aguanta. Los golpes se vuelven más débiles y al final paran.</p>`,
-  o:()=>[['Gritarle que se ha acabado','fin'],has('registro')?['Leerle el registro de Tomás por la tronera','golpes_verdad']:['Esperar al amanecer','fin'],['Mirar hacia el barco','fin'],['Volver junto a la lámpara','fin']]},
- golpes_verdad:{img:'faroint',on:()=>set('desenmascarado'),t:`<p>Te asomas a la tronera y lees a gritos las últimas líneas de Tomás. Abajo se hace el silencio. Luego oyes voces: los hombres de Anselmo, que lo habían seguido, discuten con él. Alguien dice <q>yo no firmé para esto</q>. Pasos que se alejan.</p>`,
+  o:()=>[['Gritarle que se ha acabado','fin'],has('registro')||has('martillo')?['Gritarle por la tronera lo que sabes','golpes_verdad']:['Esperar al amanecer','fin'],['Mirar hacia el barco','fin'],['Volver junto a la lámpara','fin']]},
+ golpes_verdad:{img:'faroint',on:()=>set('desenmascarado'),t:()=>`<p>Te asomas a la tronera y gritas lo que sabes: ${has('registro')?'las últimas líneas del registro de Tomás':'el martillo, los cristales de la lente, el almacén lleno de nombres de barcos'}. Abajo se hace el silencio. Luego oyes voces: los hombres de Anselmo, que lo habían seguido, discuten con él. Alguien dice <q>yo no firmé para esto</q>. Pasos que se alejan.</p>`,
   o:[['Mirar hacia el barco','fin'],['Volver junto a la lámpara','fin'],['Esperar al amanecer','fin'],['Guardar el libro','fin']]},
  caida_galeria:{img:'galeria',end:'Final: La galería',t:()=>`<p>Te lanzas contra él, pero ${has('quemado')?'tus manos quemadas no pueden agarrar nada':'el tobillo te falla en el primer paso'}. Anselmo te empuja hacia la galería, contra la barandilla mojada.</p><p>Lo último que ves es el haz del faro pasando sobre ti, una vez, mientras caes. Igual que Tomás.</p>`},
  final_venganza:{img:'galeria',end:'Final: Como a Tomás',t:`<p>Empujas. Anselmo no grita. Solo hay viento, y luego nada.</p><p>El haz sigue girando y el barco bordea el arrecife, a salvo. Al amanecer, la tripulación te encuentra sentado en la galería, mirando las rocas de abajo. Nadie te pregunta. Tú tampoco sabrías qué responder.</p>`},
  final_raquero:{img:'embarcadero',end:'Final: Oro de raqueros',t:`<p>Un crujido enorme llega desde el arrecife. Los hombres de Anselmo saltan a los botes. Tú también.</p><p>Esa noche sacáis del agua cajas, barriles y cosas en las que prefieres no fijarte. Al amanecer tienes los bolsillos llenos y no puedes mirar a Marta a la cara. Nunca podrás.</p>`},
- final_justicia:{img:'amanecer',end:'Final: La verdad',t:()=>`<p>El haz gira limpio y poderoso, y el <i>Tomás II</i> bordea el arrecife con la espuma rozándole el casco.</p><p>Al amanecer, ${has('campana')?'media aldea baja a la cala, y con ellos dos guardias civiles de la villa. ':'la tripulación desembarca en la cala. '}Le das el libro de registro a Andrés, el hijo de Tomás. ${has('anciana')?'Marta lee por encima de su hombro y llora, por fin, de rabia y de alivio.':'Lo lee en silencio y aprieta los puños.'} ${has('atado')?'Anselmo sigue atado a la galería, y allí lo encuentran.':'A Anselmo lo detienen ese mismo día, escondido en su almacén.'}</p><p>${has('rec3')?'Nadie sabrá nunca quién subió aquel farol a la punta. Tú sí.':'El faro de Punta Gris vuelve a tener quien lo cuide.'}</p>`},
+ final_justicia:{img:'amanecer',end:'Final: La verdad',t:()=>`<p>El haz gira limpio y poderoso, y el <i>Tomás II</i> bordea el arrecife con la espuma rozándole el casco.</p><p>Al amanecer, ${has('campana')?'media aldea baja a la cala, y con ellos dos guardias civiles de la villa. ':'la tripulación desembarca en la cala. '}Le das el libro de registro a Andrés, el hijo de Tomás. ${has('anciana')?'Marta lee por encima de su hombro y llora, por fin, de rabia y de alivio.':'Lo lee en silencio y aprieta los puños.'} ${has('atado')?'Anselmo sigue atado a la galería, y allí lo encuentran.':'A Anselmo lo detienen ese mismo día, escondido en su almacén.'}${has('cura')?' Don Ramón llega con un guardia de la villa antes del mediodía.':''}${has('ramiro')?' Ramiro cuenta lo que oyó en la galería la noche que murió Tomás.':''}${has('botes')?' Sus botes aparecen destrozados en las rocas: esa noche no pudo robar nada.':''}</p>${has('entregada')?'<p>Marta lleva la carta de Tomás guardada en el pecho.</p>':''}<p>${has('confesado')?'Marta sabe quién subió aquel farol a la punta, y aun así te pide que te quedes a cuidar el faro.':has('rec3')?'Nadie sabrá nunca quién subió aquel farol a la punta. Tú sí.':'El faro de Punta Gris vuelve a tener quien lo cuide.'}</p>`},
+ /* ---------- tercera entrega: Marta, Ramiro, el almacén, el cura y más ---------- */
+ marta_hablar:{img:'marta',t:()=>`<p>Marta se recoge el chal bajo la barbilla y espera. La lluvia le corre por la cara y no parece importarle. <q>Pregunta lo que quieras, pero deprisa. Mi hijo no tiene toda la noche.</q></p>`,
+  o:()=>[['Preguntar por Tomás','marta_tomas'],['Preguntar por su hijo','marta_hijo'],
+   has('carta')&&!has('entregada')?['Darle la carta de Tomás','marta_carta']:has('registro')&&!has('mostrado')?['Enseñarle el libro de registro','marta_registro']:has('rec3')&&!has('confesado')?['Confesarle lo de la luz falsa','marta_confesion']:(has('plan')||has('rec2'))&&!has('contado')?['Contarle lo que planea Anselmo','marta_anselmo_v']:['Preguntar por Anselmo','marta_anselmo'],
+   ['Volver a lo urgente',()=>has('anciana')?'bosque':'anciana']]},
+ marta_tomas:{img:'marta',t:`<p><q>Treinta y un años encendiendo esa luz. Nunca faltó una noche, ni con fiebre.</q> Sonríe sin ganas. <q>Le encontraron al pie de la torre, en las rocas. Dijeron que resbaló en la galería. Tomás, que subía y bajaba esa escalera a oscuras como quien anda por su casa.</q></p><p>Se queda callada un momento. <q>No me lo creo. Nunca me lo he creído.</q></p>`,o:()=>N.marta_hablar.o()},
+ marta_hijo:{img:'marta',t:`<p><q>Andrés. Tiene tu edad, más o menos. Se fue a faenar a Vigo porque aquí ya no hay pesca para todos.</q> Mira el mar. <q>Le escribí que su padre había muerto. Viene a enterrarlo… y viene de noche, con temporal, porque es igual de terco que él.</q></p>`,o:()=>N.marta_hablar.o()},
+ marta_anselmo:{img:'marta',t:`<p>Al oír el nombre, Marta aprieta los labios. <q>Anselmo Ferreiro. Tiene el almacén junto al muelle y media aldea le debe dinero. Cuando hay naufragio, él siempre es el primero en la playa.</q></p><p><q>Tomás y él no se hablaban desde hacía años. Nunca me dijo por qué.</q></p>`,o:()=>N.marta_hablar.o()},
+ marta_anselmo_v:{img:'marta',on:()=>set('contado'),t:`<p>Le cuentas lo que oíste en el muelle: los botes preparados, el barco, <q>lo que flote es nuestro</q>. Marta no se sorprende. Solo cierra los ojos.</p><p><q>Lo sabía. Dios me perdone, lo sabía y no quise saberlo.</q> Cuando los abre, ya no tiembla. <q>Pues esta noche no le van a dar el gusto.</q></p>`,o:()=>N.marta_hablar.o()},
+ marta_confesion:{img:'marta',on:()=>set('confesado'),t:`<p>No puedes callarlo. Le dices que fuiste tú quien subió el farol a la punta, que Anselmo te pagó por ello, que no preguntaste para qué.</p><p>Marta te mira mucho rato. <q>Eres un crío con hambre. Él es quien sabía lo que hacía.</q> Te aprieta la muñeca con una fuerza que no esperabas. <q>Ahora ayúdame a arreglarlo.</q></p>`,o:()=>N.marta_hablar.o()},
+ marta_registro:{img:'marta',on:()=>set('mostrado'),t:`<p>Le enseñas las últimas páginas del libro de registro. Marta reconoce la letra al instante y sigue las líneas con el dedo, moviendo los labios.</p><p><q>«A Marta le diré que fue la helada».</q> Se le quiebra la voz. <q>Me mintió para que no tuviera miedo. Y yo durmiendo tranquila.</q></p>`,o:()=>N.marta_hablar.o()},
+ marta_carta:{img:'marta',on:()=>{set('entregada');delete S.f.carta},t:`<p>Le das la carta del baúl. Marta la abre con cuidado, protegiéndola de la lluvia con el cuerpo, y la lee a la luz del farol.</p><p><q>«Si me pasa algo, que no sea Andrés quien pague mis cuentas. Te he querido cada noche, aunque estuviera allá arriba».</q> Dobla la carta y se la guarda en el pecho. No dice nada más, pero ahora camina más derecha.</p>`,o:()=>N.marta_hablar.o()},
+ baul:{img:'objeto',on:()=>set('baul','carta'),t:`<p>A la luz ves, encajado entre dos rocas, un baúl pequeño con herrajes de latón. Dentro hay un catalejo, un rollo de cartas náuticas y un sobre lacrado. En el sobre, con la letra de Tomás: <b>«Para Marta»</b>.</p><p>Te lo guardas bajo la camisa, contra el pecho.</p>`,o:()=>N.cueva.o()},
+ restos:{img:'playa',on:()=>set('gorra'),t:`<p>Recorres la orilla entre maderas y algas. Medio enterrada encuentras una gorra de marinero empapada. Por dentro, bordado: <b>A. Ferreiro</b>.</p><p>El nombre te produce un escalofrío que no sabes explicar. Esa gorra iba en tu bote esta noche.</p>`,
+  o:[['Subir hacia el faro','faro'],['Ir a la cabaña','cabana'],['Seguir la orilla hacia el sur','orilla'],['Caminar hacia el bosque','bosque']]},
+ huellas:{img:'bosque',t:`<p>En el barro hay huellas de botas grandes que vienen del sendero del faro y se pierden hacia la aldea. Son recientes: el agua todavía no las ha borrado.</p><p>Alguien ha estado esta noche en el faro y ha vuelto a bajar con prisa.</p>`,
+  o:[['Acercarte a la mujer del farol','anciana'],['Seguir las huellas hacia la aldea','orilla'],['Seguirlas hacia el faro','faro'],['Entrar en la cueva','cueva']]},
+ /* la aldea */
+ vieja:{img:'aldea',t:`<p>Insistes. Al final la puerta se abre una rendija y asoma una anciana con un candil. <q>No eres de aquí.</q> Te mira las ropas mojadas. <q>¿Vienes del mar? Entonces te lo digo una vez: hace tres inviernos se perdió aquí la <i>Santa Isabel</i>, y el anterior, la <i>Virgen del Mar</i>. Y el faro, aquellas noches, también estaba apagado.</q></p><p>Cierra antes de que puedas responder.</p>`,
+  o:[['Rodear las casas hasta el almacén','almacen'],['Subir a la capilla','capilla'],['Ir al embarcadero','embarcadero'],['Volver por la orilla','playa2']]},
+ almacen:{img:'almacen',t:`<p>Detrás de las casas, junto al muelle, hay un almacén de madera más grande que cualquier vivienda de la aldea. La puerta tiene una cadena y un candado igual que el del faro: nuevo, brillante. Hay una ventana alta y otra pequeña, a la altura de los ojos.</p>`,
+  o:[['Colarte por la ventana alta','almacen_dentro'],['Mirar por la ventana pequeña','almacen_ver'],['Volver a la aldea','aldea'],['Acercarte al muelle entre las rocas','embarcadero_ver']]},
+ almacen_ver:{img:'almacen',t:`<p>Dentro hay un candil encendido y nadie. Ves cajas apiladas hasta el techo, barriles, rollos de cabo, y en la pared tablas pintadas con nombres de barcos.</p><p>Muchos nombres. Demasiados para una aldea tan pequeña.</p>`,
+  o:[['Colarte por la ventana alta','almacen_dentro'],['Volver a la aldea','aldea'],['Ir al embarcadero','embarcadero'],['Volver por la orilla','playa2']]},
+ almacen_dentro:{img:'almacen',t:()=>`<p>Trepas por los barriles y te dejas caer dentro. Huele a brea, a sal y a algo dulzón, como fruta podrida. En la pared, tablas con nombres de barcos arrancadas de sus popas: <i>Santa Isabel</i>, <i>Virgen del Mar</i>…</p><p>${has('martillo')?'El banco de trabajo está vacío.':'Sobre un banco de trabajo hay un <b>martillo</b> con restos de cristal brillando entre las vetas del mango.'}</p>`,
+  o:()=>[has('martillo')?['Registrar las cajas','almacen_cajas']:['Coger el martillo','martillo'],['Registrar las cajas','almacen_cajas'],['Salir por la ventana','aldea'],['Salir hacia el muelle','embarcadero_ver']]},
+ martillo:{img:'objeto',on:()=>set('martillo'),t:`<p>Coges el martillo. Entre la cabeza y el mango hay incrustadas esquirlas de cristal tallado, curvas, con estrías. Cristal de lente de faro.</p><p>Esto es lo que rajó la lente de Tomás.</p>`,
+  o:[['Registrar las cajas','almacen_cajas'],['Salir por la ventana','aldea'],['Salir hacia el muelle','embarcadero_ver'],['Ir hacia el faro','faro']]},
+ almacen_cajas:{img:'almacen',t:`<p>Abres una caja haciendo palanca con un hierro: vajilla inglesa. Otra: botellas de coñac con la etiqueta de un barco francés. Otra: zapatos de niño, atados de dos en dos.</p><p>Te quedas mirando los zapatos más de lo que quisieras. Fuera se oyen pasos en la grava.</p>`,
+  o:[['Esconderte tras las cajas','almacen_huida'],['Salir por la ventana ahora','aldea'],['Seguir registrando','almacen_huida'],['Esperar a ver quién es','almacen_huida']]},
+ almacen_huida:{img:'almacen',on:()=>set('anselmo'),t:`<p>La cadena de la puerta suena. Alguien entra con un farol y una voz que conoces gruñe: <q>¿Quién anda ahí?</q> Es uno de los hombres de Anselmo.</p><p>Te escurres por la ventana alta mientras él tropieza con las cajas, y caes en el barro del otro lado. Le oyes gritar hacia el muelle. Ya saben que alguien ha estado aquí.</p>`,
+  o:[['Correr hacia la capilla','capilla'],['Correr hacia el faro','faro'],['Volver por la orilla','playa2'],['Esconderte en el bosque','bosque']]},
+ ramiro:{img:'embarcadero',t:`<p>Uno de los hombres se aparta del grupo para liar un cigarro al abrigo de una barca. Es joven, flaco, con cara de no haber dormido en días. Te acercas por detrás y él se vuelve de golpe.</p><p><q>¿Tú…? Pero si te vi caer al agua.</q> No grita. Solo te mira, asustado. <q>Me llamo Ramiro. Yo no te pegué. Te lo juro.</q></p>`,
+  o:[['Preguntarle por Tomás','ramiro_tomas'],['Pedirle que te ayude','ramiro_ayuda'],['Amenazarle','ramiro_huye'],['Dejarle y marcharte','aldea']]},
+ ramiro_tomas:{img:'embarcadero',t:`<p>Ramiro baja la vista. <q>Aquella noche Anselmo subió al faro a hablar con él. Yo me quedé abajo, en la puerta. Oí gritos arriba, en la galería.</q> Traga saliva. <q>Luego Anselmo bajó solo. Nos dijo que el viejo se había caído. Y nos dio dinero para que lo creyéramos.</q></p>`,
+  o:[['Pedirle que te ayude','ramiro_ayuda'],['Amenazarle','ramiro_huye'],['Dejarle y marcharte','aldea'],['Ir hacia el faro','faro']]},
+ ramiro_ayuda:{img:'embarcadero',on:()=>set('ramiro'),t:`<p>Ramiro tira el cigarro al agua. <q>Si sale mal, me matan.</q> Lo piensa un momento. <q>Está bien. Cuando amanezca diré lo que vi. Y esta noche… puedo soltar las amarras de los botes. Que se los lleve el mar.</q></p>`,
+  o:[['Ayudarle a soltar los botes','amarras'],['Ir hacia el faro','faro'],['Subir a la capilla','capilla'],['Volver a la playa','playa2']]},
+ amarras:{img:'embarcadero',on:()=>set('botes'),t:`<p>Os arrastráis por el muelle en la oscuridad. Ramiro corta un cabo, tú deshaces otro. Los dos botes de Anselmo se apartan del muelle sin ruido y el temporal se los traga.</p><p>Esta noche nadie va a salir a saquear nada.</p>`,
+  o:[['Correr hacia el faro','faro'],['Subir a la capilla','capilla'],['Volver por la orilla','playa2'],['Esconderte en el bosque','bosque']]},
+ ramiro_huye:{img:'embarcadero',on:()=>set('anselmo'),t:`<p>Le agarras del cuello. Ramiro se suelta de un tirón y echa a correr hacia el grupo, gritando el nombre de Anselmo. Has perdido a la única persona que podía ayudarte.</p>`,
+  o:[['Echar a correr','huida'],['Ir hacia el faro','faro'],['Subir a la capilla','capilla'],['Volver por la orilla','playa2']]},
+ sacristia:{img:'capilla',t:`<p>En la sacristía, un cura viejo dormita en una silla junto al brasero. Se despierta sobresaltado. <q>Soy don Ramón. ¿Qué haces tú aquí con esta noche?</q></p><p>Te mira de arriba abajo, empapado y sangrando. <q>Siéntate. Habla.</q></p>`,
+  o:[['Preguntarle por Tomás','cura_tomas'],['Contarle lo de Anselmo',()=>has('plan')||has('registro')||has('martillo')||has('rec2')?'cura_anselmo':'cura_dudas'],['Pedirle que toque la campana',()=>has('campana')?'cura_tomas':'campana'],['Volver a la capilla','capilla']]},
+ cura_tomas:{img:'capilla',t:`<p><q>Tomás vino a confesarse dos días antes de morir</q>, dice don Ramón. <q>No puedo contarte lo que me dijo. Pero puedo decirte que no era un hombre que pensara en caerse de ninguna parte. Era un hombre que tenía miedo.</q></p>`,
+  o:[['Contarle lo de Anselmo',()=>has('plan')||has('registro')||has('martillo')||has('rec2')?'cura_anselmo':'cura_dudas'],['Pedirle que toque la campana',()=>has('campana')?'capilla':'campana'],['Volver a la capilla','capilla'],['Ir hacia el faro','faro']]},
+ cura_dudas:{img:'capilla',t:`<p>Le hablas de sospechas, de un candado nuevo, de una mala sensación. Don Ramón suspira. <q>Hijo, con eso no puedo despertar a la Guardia Civil a las tantas. Tráeme algo que pueda poner sobre una mesa.</q></p>`,
+  o:[['Preguntarle por Tomás','cura_tomas'],['Volver a la capilla','capilla'],['Bajar a la aldea','aldea'],['Ir hacia el faro','faro']]},
+ cura_anselmo:{img:'capilla',on:()=>set('cura'),t:`<p>Se lo cuentas todo. Don Ramón te escucha sin interrumpir y al final se pone el abrigo. <q>Hay un guardia en la villa que me debe un favor. Voy a buscarlo ahora mismo.</q></p><p>Se ajusta el sombrero en la puerta. <q>Y tú haz lo que tengas que hacer. Esa luz tiene que estar encendida.</q></p>`,
+  o:[['Correr hacia el faro','faro'],['Tocar la campana antes de irte',()=>has('campana')?'aldea':'campana'],['Bajar a la aldea','aldea'],['Volver por la orilla','playa2']]},
+ peldano:{img:'escalera',on:()=>set('serrado'),t:`<p>Te agachas junto al peldaño roto. La madera no está podrida: tiene un corte limpio por debajo, de sierra, hecho para que aguantara un poco y luego cediera.</p><p>Alguien quería que el farero se cayera. Y como no se cayó aquí, lo intentó en otro sitio.</p>`,
+  o:[['Entrar en la sala de guardia','guardia'],['Pasar pegado a la pared','lampara'],['Mirar por la tronera','tronera'],['Bajar','faroint']]},
+ /* la cabaña vigilada (si aceptaste el trato) */
+ vigia:{img:'cabint',on:()=>set('vigia'),t:`<p>Dentro te espera un hombre de Anselmo, sentado junto a la chimenea apagada, con un garrote sobre las rodillas. <q>El jefe dice que te quedes aquí. Que duermas, que mañana te despierto rico.</q></p><p>Señala el catre con el garrote.</p>`,
+  o:[['Echarte a dormir','final_dormido'],['Engañarle para que salga','vigia_enganar'],['Lanzarte sobre él','vigia_pelea'],['Darte la vuelta y salir','cabana']]},
+ vigia_enganar:{img:'cabint',t:`<p><q>He visto luz en la cueva del bosque</q>, le dices. <q>Alguien está buscando lo del farero.</q> El hombre duda, coge el garrote y sale a la lluvia maldiciendo.</p><p>Tienes la cabaña para ti. No por mucho tiempo.</p>`,o:()=>N.cabint.o()},
+ vigia_pelea:{img:'cabint',on:()=>set('herido'),t:`<p>Le embistes antes de que se levante. Caéis sobre la mesa, la vela rueda por el suelo. Te llevas un garrotazo en el tobillo, pero consigues estamparle la cabeza contra la repisa. Se queda quieto, respirando.</p>`,o:()=>N.cabint.o()},
+ final_dormido:{img:'cabint',end:'Final: El sueño',t:`<p>Te echas en el catre. El calor, el cansancio y el miedo te vencen enseguida.</p><p>Te despierta un griterío al amanecer. Por la ventana ves la playa llena de cajas y maderas, y a los hombres de Anselmo cargándolo todo. Entre las tablas, una con un nombre pintado: <i>Tomás II</i>.</p>`},
 };
 
 /* ---------- audio (todo sintetizado con Web Audio) ---------- */
 const A={ctx:null,on:true};
 try{A.on=localStorage.getItem('faro-sonido')!=='0'}catch(e){}
 // [lluvia, viento, mar, filtro de interior]
-const AMB_FARO={playa:[1,1,1,14000],faro:[1,1.1,.6,14000],cabana:[.9,.8,.35,14000],cabint:[.45,.5,.15,650],bosque:[.7,1.2,.2,7000],cueva:[0,.25,.9,450],faroint:[.35,.9,.3,600],escalera:[.3,1,.2,520],lampara:[.8,1.2,.5,2200],amanecer:[0,.15,.8,5000],naufragio:[1.2,1.3,1.2,14000],ahogado:[0,0,1,240],aldea:[1,1,.8,14000],embarcadero:[1,1,1,14000],anselmo:[.6,.6,.4,6000],capilla:[.6,.7,.3,14000],tumba:[.9,1,.3,14000],punta:[1,1.3,1,14000],guardia:[.4,.9,.2,620],galeria:[1.1,1.4,.8,14000]};
+const AMB_FARO={playa:[1,1,1,14000],faro:[1,1.1,.6,14000],cabana:[.9,.8,.35,14000],cabint:[.45,.5,.15,650],bosque:[.7,1.2,.2,7000],cueva:[0,.25,.9,450],faroint:[.35,.9,.3,600],escalera:[.3,1,.2,520],lampara:[.8,1.2,.5,2200],amanecer:[0,.15,.8,5000],naufragio:[1.2,1.3,1.2,14000],ahogado:[0,0,1,240],aldea:[1,1,.8,14000],embarcadero:[1,1,1,14000],anselmo:[.6,.6,.4,6000],capilla:[.6,.7,.3,14000],tumba:[.9,1,.3,14000],punta:[1,1.3,1,14000],guardia:[.4,.9,.2,620],galeria:[1.1,1.4,.8,14000],almacen:[.7,.9,.5,3000],objeto:[.4,.5,.2,650]};
 const OUT_FARO=['playa','faro','cabana','bosque','naufragio','aldea','embarcadero','capilla','tumba','punta','galeria'];
 function noiseBuf(brown){const c=A.ctx,len=c.sampleRate*4,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}return b}
 function layer(buf,ftype,f,q,base,lfoF,lfoAmt,modFreq){const c=A.ctx,s=c.createBufferSource();s.buffer=buf;s.loop=true;s.start();
@@ -696,7 +789,7 @@ function sfx(list){if(!A.ctx||!A.on||!list)return;let t=A.ctx.currentTime+.05;li
 const $=id=>document.getElementById(id), view=$('view');
 let typing=null;
 const val=v=>typeof v==='function'?v():v;
-const PL_FARO={marta:'Con Marta',playa:'La playa',faro:'Puerta del faro',cabana:'La cabaña',cabint:'Dentro de la cabaña',bosque:'El bosque',cueva:'La cueva',faroint:'Planta baja del faro',escalera:'La escalera',lampara:'Sala de la lámpara',aldea:'La aldea',embarcadero:'El embarcadero',anselmo:'Con Anselmo',capilla:'La capilla',tumba:'El cementerio',punta:'La punta del acantilado',guardia:'Sala de guardia',galeria:'La galería'};
+const PL_FARO={marta:'Con Marta',playa:'La playa',faro:'Puerta del faro',cabana:'La cabaña',cabint:'Dentro de la cabaña',bosque:'El bosque',cueva:'La cueva',faroint:'Planta baja del faro',escalera:'La escalera',lampara:'Sala de la lámpara',aldea:'La aldea',embarcadero:'El embarcadero',anselmo:'Con Anselmo',capilla:'La capilla',tumba:'El cementerio',punta:'La punta del acantilado',guardia:'Sala de guardia',galeria:'La galería',almacen:'El almacén',objeto:'Examinando algo'};
 function draw(name){
   const same=S.scene===name; S.scene=name; setAmb(name);
   const nw=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -728,7 +821,7 @@ const SND_FARO={bote:'pickup',gritar:'gust',sinnada:'rattle',sinllave:'rattle',a
   escalera:p=>['faroint','descanso','trepar','cogeaceite','barriles','palanca'].includes(p)?'steps':'',caida:'fall',tronera:'horn',
   lampara:p=>['escalera','caida','tronera'].includes(p)?'steps':'',llenar:'pour',cambiar:'glass',examinar:'glass',seco:'match',sincerillas:'',
   encender:'ignite',empujar:'fire',marta:'clank2',revisar:'pour',limpiar:'glass',bajarpalanca:'steps',
-  gira:p=>(p==='bajarpalanca'?'clank2 ':'')+'whir',final_bueno:'horn chime',final_justicia:'horn chime',final_venganza:'gust dark',caida_galeria:'gust fall dark',final_raquero:'crash',rendirse:'glass dark',
+  gira:p=>(p==='bajarpalanca'?'clank2 ':'')+'whir',final_bueno:'horn chime',final_justicia:'horn chime',final_venganza:'gust dark',caida_galeria:'gust fall dark',final_raquero:'crash',final_dormido:'crash dark',martillo:'pickup',baul:'drawer pickup',restos:'pickup',almacen_dentro:'fall',almacen_huida:'rattle steps',amarras:'splash',vigia_pelea:'punch',vigia:'door',sacristia:'door',cura_anselmo:'door',marta_carta:'page',marta_registro:'page',peldano:'creak',ramiro_huye:'steps',rendirse:'glass dark',
   orilla:'wave',campana:'bell',embarcadero_ver:'wave',amenaza:'punch splash',huida:'steps',trato:'pickup',apagarfalso:'gust',atrancar:'clank',desatrancar:'door',registro:'page',estufa:'page',armario:'drawer pickup',armario2:'drawer',
   anselmo_sube:'steps door',pelea:'punch punch',atado:'clank',disparo:'flare horn',golpes:'knock knock',golpes_verdad:'page',piedad:'gust',
   guardia:p=>p==='escalera'?'door':'',capilla:p=>['aldea','huida','orilla','tumba'].includes(p)?'door':'',final_medio:'crash',naufragio:'crash dark',ahogado:'drown dark'};
@@ -737,7 +830,7 @@ function go(id,count=true,load=false){
   if(nd.go){id=nd.go();nd=N[id]}
   if(count&&!nd.end){S.t++;if(S.t>=MAXT&&!has('encendido')){id='naufragio';nd=N[id]}}
   S.node=id; if(nd.on&&!load)nd.on();
-  draw(nd.img);inv();
+  draw(nd.img);inv();markVisited();
   if(!load)sfx(val(typeof SND[id]==='function'?SND[id](prev):SND[id]));
   const o=$('opts');o.classList.add('hide');
   if(nd.end){
@@ -769,6 +862,19 @@ function slotsUI(){const all=readSaves(),canSave=S.node&&!N[S.node].end;
 function closeDlg(){$('dlg').hidden=true;$('sv').focus()}
 $('sv').onclick=()=>{slotsUI();$('dlg').hidden=false;$('close').focus()};
 $('close').onclick=closeDlg;
+/* ---------- mapa: viajar a lugares ya visitados (cada historia puede traer su propio STORY.map) ---------- */
+function mapState(){const M=STORY&&STORY.map,nd=S.node&&N[S.node];if(!M)return {ok:false};return {M,nd,ok:!!nd&&!nd.end&&M.free.includes(nd.img)&&!(M.block&&M.block())}}
+function markVisited(){const M=STORY&&STORY.map;if(!M||!S.node)return;const img=N[S.node].img;M.places.forEach(p=>{if(p.img.includes(img))S.f['v_'+p.id]=true})}
+function mapUI(){const {M,nd,ok}=mapState();const cur=nd&&M.places.find(p=>p.img.includes(nd.img));const here=p=>cur&&cur.id===p.id;
+  const vis=M.places.filter(p=>has('v_'+p.id));
+  $('mapa').innerHTML=`<svg viewBox="0 0 400 260" role="img" aria-label="Mapa de los lugares">${M.bg()}${M.places.map(p=>{const v=has('v_'+p.id);return `<g class="pin${v?' v':''}${here(p)?' here':''}"><circle cx="${p.x}" cy="${p.y}" r="${here(p)?7:5}"/>${v?`<text x="${p.x}" y="${p.y-11}" text-anchor="middle">${p.label}</text>`:''}</g>`}).join('')}</svg>`+
+   `<div class="mlist">${vis.map(p=>`<button data-p="${p.id}" ${!ok||here(p)?'disabled':''}>${p.label}${here(p)?' · estás aquí':''}</button>`).join('')}</div>`;
+  $('mnote').textContent=ok?'Viajar a un lugar que ya conoces cuesta una decisión, como cualquier otra.':'Ahora no puedes usar el mapa: '+(M.why?M.why():'termina lo que estás haciendo.');
+  $('mapa').querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{const p=M.places.find(x=>x.id===b.dataset.p);closeMap();initAudio();if(M.travel)M.travel(p);go(p.node)})}
+function closeMap(){$('mdlg').hidden=true;$('mp').focus()}
+$('mp').onclick=()=>{mapUI();$('mdlg').hidden=false;$('mclose').focus()};
+$('mclose').onclick=closeMap;
+$('mdlg').onclick=e=>{if(e.target.id==='mdlg')closeMap()};
 $('dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};
 
 /* ---------- sonido on/off ---------- */
@@ -777,15 +883,31 @@ $('snd').onclick=()=>{A.on=!A.on;try{localStorage.setItem('faro-sonido',A.on?'1'
 sndUI();
 // el navegador sólo permite sonar tras un gesto del usuario
 addEventListener('pointerdown',initAudio,{once:true});
-addEventListener('keydown',e=>{if(!$('home').hidden)return;if(!$('dlg').hidden){if(e.key==='Escape')closeDlg();return}initAudio();const k='1234abcd'.indexOf(e.key.toLowerCase());if(k<0)return;const b=$('opts').querySelectorAll('button')[k%4];if(b)b.click()});
+addEventListener('keydown',e=>{if(!$('home').hidden)return;if(!$('dlg').hidden){if(e.key==='Escape')closeDlg();return}if(!$('mdlg').hidden){if(e.key==='Escape')closeMap();return}initAudio();const k='1234abcd'.indexOf(e.key.toLowerCase());if(k<0)return;const b=$('opts').querySelectorAll('button')[k%4];if(b)b.click()});
 
 /* ---------- historias y portada ---------- */
+const MAP_FARO={
+ places:[{id:'playa',label:'La playa',node:'playa2',img:['playa'],x:120,y:206},{id:'cabana',label:'La cabaña',node:'cabana',img:['cabana','cabint'],x:84,y:112},
+  {id:'bosque',label:'El bosque',node:'bosque',img:['bosque'],x:176,y:126},{id:'faro',label:'El faro',node:'faro',img:['faro','faroint','escalera','guardia','lampara'],x:282,y:70},
+  {id:'punta',label:'La punta',node:'punta',img:['punta'],x:346,y:44},{id:'aldea',label:'La aldea',node:'aldea',img:['aldea'],x:276,y:196},
+  {id:'capilla',label:'La capilla',node:'capilla',img:['capilla','tumba'],x:330,y:150},{id:'almacen',label:'El almacén',node:'almacen',img:['almacen'],x:214,y:228}],
+ free:['playa','faro','cabana','cabint','bosque','aldea','capilla','tumba','punta','faroint','escalera','guardia','lampara','almacen','objeto'],
+ block:()=>has('girando')||['vigia','almacen_cajas'].includes(S.node),
+ why:()=>has('girando')?'el faro ya gira y alguien sube por la escalera.':'termina lo que estás haciendo.',
+ travel:()=>{delete S.f.atrancado},
+ bg:()=>`<rect width="400" height="260" fill="#c9b78e"/>${[...Array(12)].map((_,i)=>`<path d="M0 ${12+i*22}q20-4 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" stroke="#a8956a" stroke-width=".8" fill="none" opacity=".6"/>`).join('')}
+  <path d="M40 128Q52 70 140 74Q210 46 300 40Q372 26 384 70Q392 128 352 178Q330 238 230 244Q120 252 74 214Q22 176 40 128Z" fill="#e6d7b0" stroke="#5a4630" stroke-width="2.2"/>
+  <path d="M60 190Q110 226 180 224" stroke="#c9a86a" stroke-width="8" fill="none" opacity=".7"/>
+  ${[[150,108],[166,118],[188,104],[200,122],[178,140],[156,132],[210,138],[196,92]].map(([x,y])=>`<path d="M${x} ${y-7}l5 9h-10z" fill="#4a5a3a"/>`).join('')}
+  <path d="M120 206L84 112M120 206L176 126M84 112L176 126M176 126L282 70M282 70L346 44M120 206Q200 214 276 196M276 196L330 150M276 196L214 228" stroke="#5a4630" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+  <g transform="translate(46 44)"><circle r="16" fill="none" stroke="#5a4630"/><path d="M0 -20L4 0L0 20L-4 0Z" fill="#5a4630"/><text y="-24" text-anchor="middle" font-family="serif" font-size="10" fill="#5a4630">N</text></g>
+  <text x="330" y="236" font-family="IM Fell English SC,serif" font-size="14" fill="#5a4630" text-anchor="middle">Punta Gris</text>`};
 const STORIES=[
  {id:'faro',key:'faro',title:'El Faro de Punta Gris',blurb:'Naufragas en plena tormenta. Un faro apagado y un barco rumbo al arrecife.',meter:'Barco',start:'inicio',
-  N:N_FARO,SC:SC_FARO,ITEMS:ITEMS_FARO,SND:SND_FARO,AMB:AMB_FARO,OUT:OUT_FARO,PL:PL_FARO,MAXT:MAXT_FARO},
+  N:N_FARO,SC:SC_FARO,ITEMS:ITEMS_FARO,SND:SND_FARO,AMB:AMB_FARO,OUT:OUT_FARO,PL:PL_FARO,MAXT:MAXT_FARO,map:MAP_FARO},
 ];
 const endCount=()=>Object.values(N).filter(n=>n.end).length;
-function useStory(s){STORY=s;({N,SC,ITEMS,SND,AMB,OUT,PL,MAXT}=s);$('ttl').textContent=s.title}
+function useStory(s){STORY=s;({N,SC,ITEMS,SND,AMB,OUT,PL,MAXT}=s);$('ttl').textContent=s.title;$('mp').hidden=!s.map}
 function seenOf(s){try{return JSON.parse(localStorage.getItem(s.key+'-finales')||'[]').length}catch(e){return 0}}
 function autoOf(s){try{const a=JSON.parse(localStorage.getItem(s.key+'-partidas')||'{}').auto;return a&&s.N[a.node]?a:null}catch(e){return null}}
 function homeUI(){

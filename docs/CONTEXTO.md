@@ -28,7 +28,8 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
 - **Sonido sí/no:** el botón guarda la preferencia. El audio arranca con el primer toque, porque los navegadores lo exigen.
 - **Partidas:** 3 ranuras manuales más una automática, que se guarda tras cada decisión real y no al cargar la página. No se puede guardar en un final.
 - **Finales descubiertos:** se registran por historia.
-- **Teclado:** las teclas 1–4 o A–D eligen opción y Escape cierra el diálogo de partidas.
+- **Teclado:** las teclas 1–4 o A–D eligen opción y Escape cierra los diálogos de partidas y mapa.
+- **Mapa:** botón «Mapa» en la barra de herramientas, visible si la historia trae `map`. Muestra una carta de la isla con los lugares visitados (flags `v_<lugar>`, que se marcan en `go()` con `markVisited()`) y botones para viajar a ellos. Viajar cuesta una decisión, como cualquier otra (cuenta para el medidor). Solo se puede usar en las escenas de `map.free` y no cuando `map.block()` es verdadero; `map.why()` explica el motivo y `map.travel(lugar)` se ejecuta antes de viajar.
 - **Instalar como aplicación (PWA):** botón «Instalar el juego» en la portada, oculto si ya se juega instalado. Si el navegador ofrece la instalación (`beforeinstallprompt`, en Chrome, Edge y Android), abre su diálogo. Si no, muestra el diálogo `#idlg` con instrucciones para iOS, para cuando el juego está dentro de un marco (como el artifact, donde no se puede instalar) o para usar el menú del navegador.
 - **Icono:** el poste con cuatro carteles y el farol encendido sobre fondo azul noche. Es un SVG en el `<link id="favicon">` del `<head>`, que también sirve de icono de pestaña. Al cargar, un script lo dibuja en un canvas para sacar los PNG de 192, 512 y 512 «maskable», y el de 180 para `apple-touch-icon`. El manifiesto se genera como `data:` URL con `start_url` y `scope` absolutos de la página actual. No hay service worker, así que no funciona sin conexión.
 
@@ -42,9 +43,9 @@ Es un único archivo de unas 500 líneas. Todo el script está dentro de un bloq
 4. El diálogo `#dlg` de partidas y el aviso flotante `#toast`.
 5. Script, por partes:
    - **Estado:** `S={f:{}, t:0, scene, node}`, donde `f` son los flags y objetos y `t` las decisiones. Variables de la historia activa: `let N,SC,ITEMS,SND,AMB,OUT,PL,MAXT,STORY`. Ayudas `has(k)` y `set(...k)`.
-   - **Ayudas de dibujo:** `sky(a,b,id)` crea el cielo con degradado y define `#glow`. `clouds(color,y,…)` y `fog(y,…)` dibujan nubes y niebla de borde difuso que se desplazan. `waves(y,color,opacidad,clase,amplitud)` y `foam(y,…)` hacen olas y espuma animadas (clases `wv1`/`wv2`). `rain(opacidad)` dibuja dos capas de lluvia. También están `ship(x,y,escala,inclinación)` (el *Tomás II*, un pesquero de vapor con humo), `tower(x,base,altura,encendido)` (el faro con sillares, balcón, linterna y cúpula) y `pine(x,base,altura,color,balanceo)`. `finish(viñeta,grano)` añade la viñeta y un grano de papel que se genera una vez en un canvas (`makeGrain`). `shipPos()` devuelve un valor de 0 a 1 según `S.t/MAXT`. `SC_OLD` guarda las versiones anteriores de `lampara`, `marta` y `cueva`, que `SC_FARO` reutiliza con capas añadidas.
+   - **Ayudas de dibujo:** `sky(a,b,id)` crea el cielo con degradado y define `#glow`. `clouds(color,y,…)` y `fog(y,…)` dibujan nubes y niebla de borde difuso que se desplazan. `waves(y,color,opacidad,clase,amplitud)` y `foam(y,…)` hacen olas y espuma animadas (clases `wv1`/`wv2`). `rain(opacidad)` dibuja dos capas de lluvia. También están `ship(x,y,escala,inclinación)` (el *Tomás II*, un pesquero de vapor con humo), `tower(x,base,altura,encendido)` (el faro con sillares, balcón, linterna y cúpula) y `pine(x,base,altura,color,balanceo)`. `finish(viñeta,grano)` añade la viñeta y un grano de papel que se genera una vez en un canvas (`makeGrain`). `shipPos()` devuelve un valor de 0 a 1 según `S.t/MAXT`. 
    - **Zona segura de las ilustraciones:** el SVG se recorta con `slice`; en móvil vertical solo se ve x≈75–325 y en escritorio ancho y≈45–215. Lo importante de cada escena va ahí dentro.
-   - **Datos de El Faro:** `SC_FARO`, `N_FARO`, `ITEMS_FARO`, `MAXT_FARO=40`, `AMB_FARO`, `OUT_FARO`, `PL_FARO` y `SND_FARO`.
+   - **Datos de El Faro:** `SC_FARO`, `N_FARO`, `ITEMS_FARO`, `MAXT_FARO=40`, `AMB_FARO`, `OUT_FARO`, `PL_FARO`, `MAP_FARO` y `SND_FARO`.
    - **Audio:** objeto `A`. `initAudio()` crea las capas lluvia, viento y mar con `layer(...)`. Además están `setAmb(escena)`, `thunderLoop()` y `dripLoop()`, y las primitivas `nz()` (ruido filtrado con envolvente), `tone()` y `thud()`. El objeto `FX` guarda los efectos; cada uno devuelve su duración para poder encadenarlos. `sfx('efecto1 efecto2')` los reproduce en secuencia.
    - **Motor:** `draw(escena)`, `inv()`, `type(html, alTerminar)` y `go(id, contar=true, cargar=false)`.
    - **Partidas:** `readSaves()`, `save(ranura)`, `slotsUI()` y `toast()`.
@@ -55,11 +56,12 @@ Es un único archivo de unas 500 líneas. Todo el script está dentro de un bloq
 ```js
 {id:'faro', key:'faro', title:'El Faro de Punta Gris',
  blurb:'Naufragas en plena tormenta…', meter:'Barco', start:'inicio',
- N, SC, ITEMS, SND, AMB, OUT, PL, MAXT}
+ N, SC, ITEMS, SND, AMB, OUT, PL, MAXT, map}
 ```
 
 - `key`: prefijo de localStorage (`key-partidas`, `key-finales`).
 - `meter`: etiqueta del medidor de tiempo.
+- `map` (opcional): `{places:[{id,label,node,img:[escenas],x,y}], free:[escenas], block(), why(), travel(lugar), bg()}`. `bg()` dibuja el fondo del mapa en un SVG de 400×260.
 - `MAXT`: número de decisiones. Al llegar a él se fuerza un final (en El Faro, `naufragio`, salvo que la lámpara ya esté encendida). Para otra historia, ese «final forzado» hay que generalizarlo, por ejemplo con `STORY.timeout`.
 - `ITEMS`: `{flag: 'Nombre visible'}`. Solo los flags que aparecen aquí se muestran en el inventario.
 - `AMB`: `{escena: [lluvia, viento, mar, corteFiltroHz]}`. Valores de 0 a 1,3; filtro de 14000 en exteriores y de 450 a 700 en interiores.
@@ -102,7 +104,7 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 - escalera
 - lampara: con sus estados (ver abajo)
 - amanecer, naufragio y ahogado
-- aldea (con luces si sonó la campana), embarcadero (raqueros en el muelle), anselmo (primer plano; con luz de la lámpara cuando sube al faro), capilla (campana que se balancea), tumba, punta (farol de la luz falsa, encendido o apagado), guardia (sala de guardia: libro y armario), galeria (galería exterior: pelea, Anselmo atado, bengala roja)
+- aldea (con luces si sonó la campana), embarcadero (raqueros en el muelle), anselmo (primer plano; con luz de la lámpara cuando sube al faro), capilla (campana que se balancea), tumba, punta (farol de la luz falsa, encendido o apagado), guardia (sala de guardia: libro y armario), galeria (galería exterior: pelea, Anselmo atado, bengala roja), almacen (fuera, o dentro con cajas, nombres de barcos y el martillo), objeto (primeros planos según la escena: diario, llave, registro, armario con la bengala, martillo, baúl con la carta)
 
 **Estados de la lámpara:**
 
@@ -114,6 +116,12 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 **Personaje:** Marta, la viuda del farero Tomás. Su hijo patronea el barco. Puede acompañarte (flag `anciana`); entonces golpea la palanca desde abajo y te permite ir del bosque al faro directamente.
 
 **Antagonista:** Anselmo, jefe de los raqueros, grande, con barba, cicatriz en la ceja y sombrero de hule amarillo. Está en el embarcadero con sus hombres. Te ofrece un trato (flag `trato`, «Moneda de Anselmo»); si le amenazas te pega y te tira al agua (`herido`, +2 decisiones). Si te ve o suena la campana queda avisado (`anselmo`).
+
+**Más personajes:** Ramiro, un raquero joven y arrepentido (en el muelle; puede ayudarte, `ramiro`, y soltar los botes, `botes`); don Ramón, el cura (en la sacristía; con pruebas va a buscar a la Guardia Civil, `cura`); una anciana de la aldea que recuerda los naufragios de la *Santa Isabel* y la *Virgen del Mar*; y un vigilante que Anselmo deja en la cabaña si aceptas el trato (`vigia`).
+
+**Conversación con Marta:** `marta_hablar` es un menú (desde `anciana` y `anciana_ven`) para preguntar por Tomás, por su hijo Andrés o por Anselmo, y, según lo que lleves, darle la carta de Tomás (`entregada`), enseñarle el registro (`mostrado`), confesarle lo de la luz falsa (`confesado`) o contarle el plan (`contado`).
+
+**Más flags:** `gorra`, `carta` y `baul` (baúl de Tomás en la cueva), `martillo` (en el almacén: prueba igual que el registro), `serrado` (el peldaño roto fue serrado), `rezado`, `cura`, `ramiro`, `botes`, `vigia`, `entregada`, `mostrado`, `confesado`, `contado`.
 
 **Flags nuevos:** `rec1`–`rec3` (recuerdos), `plan` (oíste el plan), `visto`, `trato`, `anselmo`, `tumba`, `campana` (la aldea despierta), `falsa` (apagaste la luz falsa: resta 5 al contador), `atrancado` (barra en la puerta del faro), `registro` (libro de registro), `bengala` (pistola de bengalas), `peleado`, `atado`, `bengalazo`, `desenmascarado` (Anselmo descubierto: da el final «La verdad»).
 
@@ -131,7 +139,7 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 
 **El diario dice:** la lámpara necesita aceite, la lente de repuesto está en la cueva, si el mecanismo se atasca hay que dar dos golpes a la palanca y no hay que entrar en la cueva con la marea subiendo.
 
-**Los 8 finales:**
+**Los 9 finales:**
 
 1. **El faro vive** (`final_bueno`): con la lente cambiada, la lámpara encendida y dos golpes a la palanca, por ti o por Marta. Pasa por la escena `gira`.
 2. **Luz rota** (`final_medio`): lo mismo, pero con la lente rajada.
@@ -141,8 +149,9 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 6. **La galería** (`caida_galeria`): le plantas cara herido o con las manos quemadas y te tira desde la galería.
 7. **Como a Tomás** (`final_venganza`): ganas la pelea y le empujas al vacío.
 8. **Oro de raqueros** (`final_raquero`): aceptas el trato y esperas con ellos en el muelle.
+9. **El sueño** (`final_dormido`): aceptas el trato y te echas a dormir en la cabaña, vigilado.
 
-`fin` redirige: lente rajada → `final_medio`; `desenmascarado` → `final_justicia`; si no, `final_bueno`. Tras `gira` se pasa por `anselmo_sube` (o `golpes` si la puerta está atrancada). En `anselmo_sube`: plantarle cara (`pelea` o `caida_galeria`), enseñarle el registro (`verdad`), disparar la bengala (`disparo`) o apartarte (`rendirse` → naufragio).
+`fin` redirige: lente rajada → `final_medio`; `desenmascarado` → `final_justicia`; si no, `final_bueno`. Tras `gira` se pasa por `anselmo_sube` (o `golpes` si la puerta está atrancada). En `anselmo_sube`: plantarle cara (`pelea` o `caida_galeria`), enseñarle las pruebas, el registro o el martillo (`verdad`), disparar la bengala (`disparo`) o apartarte (`rendirse` → naufragio).
 
 **Ruta a La verdad**, de unas 30 decisiones: la del final bueno, más subir → sala de guardia → leer el registro → abrir el armario → volver a la escalera, y al subir Anselmo, enseñarle el registro. **Ruta óptima al final bueno**, de unas 25 decisiones: cabaña → entrar → cerillas → mirar por la ventana → bosque → acercarse a Marta → pedirle que te acompañe → cueva → encender una cerilla → coger la lente → faro, con la llave o forzando con el cuchillo → coger el aceite → subir pegado a la pared → llenar, cambiar la lente y encender → gritarle a Marta → al subir Anselmo, plantarle cara y tenderle la mano (o disparar la bengala).
 
@@ -156,12 +165,15 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 6. **Instalación:** icono de pestaña y de aplicación con el poste de los cuatro caminos, manifiesto y botón «Instalar el juego».
 7. **El Faro, primera entrega de la ampliación:** ilustraciones más detalladas (nubes y niebla en movimiento, olas con espuma, pinos que se balancean, faro y barco con más detalle, grano y viñeta, arrecife visible, Marta en la planta baja cuando te acompaña) y textos más narrativos en las 60 escenas, con las mismas opciones, flags e identificadores. En móvil, el inventario pasa a su propia fila.
 8. **El Faro, segunda entrega:** trama de los raqueros, Anselmo y la muerte de Tomás. 38 escenas nuevas (98 en total), 8 lugares ilustrados nuevos, 4 finales nuevos (8 en total), efectos `bell`, `flare` y `punch`, y límite de 40 decisiones. Algunas opciones de escenas antiguas cambian de destino para abrir la aldea, la punta, la sala de guardia y la puerta atrancada.
+9. **El Faro, tercera entrega:** lámpara, primer plano de Marta y cueva redibujados del todo; primeros planos de objetos; 32 escenas más (130 en total): conversación con Marta, Ramiro, el almacén de Anselmo con el martillo, el cura, el baúl de Tomás, la cabaña vigilada, huellas, la gorra y el peldaño serrado. Noveno final (El sueño). Botón de mapa para viajar a los lugares visitados.
 
 ## Pendiente o ideas
+
+
 
 - Escribir la segunda historia; el tema está sin elegir.
 - Generalizar el final por tiempo agotado para cada historia (`STORY.timeout`) y el sonido de ambiente de cada historia (ahora todas usan lluvia, viento y mar).
 - Activar GitHub Pages. Hace falta para poder instalar el juego, porque dentro del artifact no se puede.
-- Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Las dos entregas están hechas (98 escenas, 8 finales, 40 decisiones). Falta: redibujar del todo `lampara`, `marta` y `cueva` (ahora llevan capas nuevas sobre el dibujo antiguo), más conversación con Marta y primeros planos de objetos.
+- Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Hecho: 130 escenas, 9 finales, 40 decisiones, mapa.
 - Las historias futuras pueden variar en estilo visual y género, relacionadas o no; lo único común es la mecánica de las 4 opciones. El motor no debe asumir nada de una historia concreta.
 - Valorar un service worker (archivo aparte) para jugar sin conexión.
