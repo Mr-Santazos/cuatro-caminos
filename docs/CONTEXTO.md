@@ -29,6 +29,8 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
 - **Partidas:** 3 ranuras manuales más una automática, que se guarda tras cada decisión real y no al cargar la página. No se puede guardar en un final.
 - **Finales descubiertos:** se registran por historia.
 - **Teclado:** las teclas 1–4 o A–D eligen opción y Escape cierra el diálogo de partidas.
+- **Instalar como aplicación (PWA):** botón «Instalar el juego» en la portada, oculto si ya se juega instalado. Si el navegador ofrece la instalación (`beforeinstallprompt`, en Chrome, Edge y Android), abre su diálogo. Si no, muestra el diálogo `#idlg` con instrucciones para iOS, para cuando el juego está dentro de un marco (como el artifact, donde no se puede instalar) o para usar el menú del navegador.
+- **Icono:** el poste con cuatro carteles y el farol encendido sobre fondo azul noche. Es un SVG en el `<link id="favicon">` del `<head>`, que también sirve de icono de pestaña. Al cargar, un script lo dibuja en un canvas para sacar los PNG de 192, 512 y 512 «maskable», y el de 180 para `apple-touch-icon`. El manifiesto se genera como `data:` URL con `start_url` y `scope` absolutos de la página actual. No hay service worker, así que no funciona sin conexión.
 
 ## Cómo está organizado `index.html`
 
@@ -137,10 +139,14 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 3. **Escenas que reaccionan:** la cueva se ilumina con la cerilla, hay un primer plano de Marta al hablar con ella y la lámpara muestra todos sus estados. Se añadieron la escena `gira` (la lente empieza a girar, con un sonido de engranajes) y las opciones «Revisar el depósito» y «Limpiar la lente nueva».
 4. **Cuatro Caminos:** portada con selector de historias, botón Inicio y motor preparado para varias historias.
 5. **GitHub:** se subió todo al repositorio `Mr-Santazos/cuatro-caminos`.
+6. **Instalación:** icono de pestaña y de aplicación con el poste de los cuatro caminos, manifiesto y botón «Instalar el juego».
 
 ## Pendiente o ideas
 
 - Valorar subir el límite de El Faro de 26 a unas 32 decisiones. El usuario no conseguía el final bueno y se le explicó la ruta. Está ofrecido, pero aún no se ha decidido.
 - Escribir la segunda historia; el tema está sin elegir.
 - Generalizar el final por tiempo agotado para cada historia (`STORY.timeout`) y el sonido de ambiente de cada historia (ahora todas usan lluvia, viento y mar).
-- Activar GitHub Pages.
+- Activar GitHub Pages. Hace falta para poder instalar el juego, porque dentro del artifact no se puede.
+- Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Se hará en dos entregas: primero ilustraciones y texto de las escenas actuales; después la trama nueva.
+- Las historias futuras pueden variar en estilo visual y género, relacionadas o no; lo único común es la mecánica de las 4 opciones. El motor no debe asumir nada de una historia concreta.
+- Valorar un service worker (archivo aparte) para jugar sin conexión.
