@@ -17,7 +17,7 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
   - una fila con el inventario a la izquierda y los botones Sonido, Partidas e Inicio a la derecha
   - el texto narrado
   - una rejilla de 2×2 con los botones A, B, C y D
-- **Estilo visual:** cada historia trae el suyo en `STORY.theme`. La portada y El Faro usan noche de tormenta en azul profundo (`#0b1320`), con texto claro y un acento ámbar de farol (`#ffc46b`), y las fuentes *IM Fell English SC* para los títulos y *Spectral* para el texto. Valdeluz usa negro verdoso de hospital, acento de cera (`#d8c78f`), *Special Elite* (máquina de escribir) para los títulos y *Crimson Pro* para el texto. Medianoche en la Gran Vía va en blanco y negro con un único color, el rojo de neón (`#ff4d6a`), *Limelight* (art déco) para los títulos y *Libre Baskerville* para el texto. Bajo el hielo de Europa usa azul casi negro (`#05080f`), acento cian de pantalla (`#5fe3ff`) con ámbar y rojo para las alarmas, *Orbitron* para los títulos y *Exo 2* para el texto; las frases de la IA Asterión van con `<q class="ia">` (Orbitron, en cian). En la portada, el título de cada tarjeta sale con la fuente de su historia.
+- **Estilo visual:** cada historia trae el suyo en `STORY.theme`. La portada y El Faro usan noche de tormenta en azul profundo (`#0b1320`), con texto claro y un acento ámbar de farol (`#ffc46b`), y las fuentes *IM Fell English SC* para los títulos y *Spectral* para el texto. Valdeluz usa negro verdoso de hospital, acento de cera (`#d8c78f`), *Special Elite* (máquina de escribir) para los títulos y *Crimson Pro* para el texto. Medianoche en la Gran Vía va en blanco y negro con un único color, el rojo de neón (`#ff4d6a`), *Limelight* (art déco) para los títulos y *Libre Baskerville* para el texto. Bajo el hielo de Europa usa azul casi negro (`#05080f`), acento cian de pantalla (`#5fe3ff`) con ámbar y rojo para las alarmas, *Orbitron* para los títulos y *Exo 2* para el texto; las frases de la IA Asterión van con `<q class="ia">` (Orbitron, en cian). ¡Que vivan los novios! usa noche de verano en morado (`#1a1030`), acento dorado de guirnalda (`#ffd98a`) con rosa, *Pacifico* para los títulos y *Nunito* para el texto. En la portada, el título de cada tarjeta sale con la fuente de su historia.
 
 ## Funciones ya hechas
 
@@ -35,7 +35,7 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
 
 ## Cómo está organizado `index.html`
 
-Es un único archivo de unas 2800 líneas. Todo el script está dentro de un bloque `{ … }`.
+Es un único archivo de unas 3300 líneas. Todo el script está dentro de un bloque `{ … }`.
 
 1. `<head>`: fuentes, variables de color y `prefers-reduced-motion`.
 2. Portada: `#home`, una sección fija con su SVG y `#list`.
@@ -49,6 +49,7 @@ Es un único archivo de unas 2800 líneas. Todo el script está dentro de un blo
    - **Datos de Valdeluz** (justo antes de `STORIES`): ayudas de dibujo propias (`snowfall`, `vmoon`, `vmounts`, `vpine`, `sanat` para el edificio, `nun` para Sor Inés, `soul` para las ánimas, `vroom`/`vP`/`vwains`/`vtiles` para habitaciones en perspectiva, `vbed`, `vbulb`, `vport` para retratos), `SC_VAL`, `N_VAL`, `ITEMS_VAL`, `MAXT_VAL=36`, `AMB_VAL`, `OUT_VAL`, `PL_VAL`, `SND_VAL`, `SOUND_VAL`, `MAP_VAL`, los efectos nuevos (añadidos a `FX` con `Object.assign`) y `STORY_VAL`.
    - **Datos de Medianoche en la Gran Vía** (marcados con el comentario `/* @@noir@@ */`): ayudas de dibujo propias (`neon` para rótulos con halo, `nrefl` reflejos en el suelo mojado, `blinds`/`blindLight` sombras y luces de persiana, `nman` y `nwoman` siluetas con sombrero, `ncar` coche de los cuarenta, `nfacade` fachadas en perspectiva, `nface` retrato con media cara en sombra, parametrizado para cada personaje), `SC_NOIR`, `ITEMS_NOIR`, `N_NOIR` (con los menús `nDesp`, `nCalle`, `nTaxi`, `nTel`, `nSol`, `nCor`, `nAlm`, `nLolaConf`, `nLolaDuda` y `n4`, que muestra primero las preguntas no hechas), `AMB_NOIR`, `OUT_NOIR`, `PL_NOIR`, `SND_NOIR`, efectos nuevos, el jazz (`JAZZ`, `jtone`, `jazzBar`), `SOUND_NOIR`, `MAP_NOIR` y `STORY_NOIR`.
    - **Datos de Bajo el hielo de Europa** (marcados con `/* @@europa@@ */`): ayudas de dibujo con prefijo `e` (`eSky`, `eJup` Júpiter con bandas y mancha roja, `eIce`, `eMod`, `eTower`, `eSuit` astronauta, `eHud` esquinas de casco con el O₂, `eAlarm` luz de emergencia, `eEye` ojo de Asterión, `ePanels`, `eGlowDots`, `eFace` retrato de tripulante), `eO2()` (porcentaje de oxígeno según el medidor), `SC_EUR`, `ITEMS_EUR`, `N_EUR` (con los menús `eA` anillo superior, `eB` anillo inferior, `eFuera`, `eIr` conversación con Iriarte, `eDes` tras desarmarla, `eIrRadio` y `e4`), `AMB_EUR`, `OUT_EUR`, `PL_EUR`, `SND_EUR`, efectos nuevos, `SOUND_EUR`, `MAP_EUR` y `STORY_EUR`.
+   - **Datos de ¡Que vivan los novios!** (marcados con `/* @@boda@@ */`): ayudas de dibujo con prefijo `bd` (`bdSky`, `bdLights` guirnalda de bombillas, `bdTable`, `bdGuest` invitado, `bdCam` camelio, `bdPazo`, `bdHorreo`, `bdFonte`, `bdPavo`, `bdClock` reloj de la cuenta atrás en cada lugar, `bdConfeti`, `bdFuegos`, `bdEmpanadas`, `bdFace` retrato de dibujos, `bdObj` primeros planos), `bdHora()`, `SC_BODA`, `ITEMS_BODA`, `N_BODA` (menús `bdA` carpa, `bdJ` jardín, `bdS` sendero, `bdP` pazo y `bd4`), `AMB_BODA`, `OUT_BODA`, `PL_BODA`, `SND_BODA`, efectos nuevos, la gaita (`GAITA`, `gtone`, `gaitaBar`), `SOUND_BODA`, `MAP_BODA` y `STORY_BODA`.
    - **Tema:** `theme(t)` pone las variables CSS de la historia (`--bg`, `--panel`, `--ink`, `--mute`, `--amb`, `--line`, `--btn`, `--btnh`, `--btnb`, `--title`, `--tf` fuente de títulos, `--bf` fuente de texto, `--fl` color del destello) y las quita al volver a la portada.
    - **Audio:** objeto `A`. `initAudio()` crea el contexto, el filtro de interiores `A.muff` y la salida de efectos. `storyLayers(historia)` crea las capas de cada historia la primera vez que suena (con `layer(...)` para ruido filtrado u `oscLayer(...)` para osciladores) y arranca sus bucles con `loopFx()`. `setAmb(escena)` sube las capas de la historia activa y silencia las demás. `flash(color)` hace el destello de la imagen. Las primitivas son `nz()` (ruido filtrado con envolvente), `tone()` y `thud()`. El objeto `FX` guarda los efectos; cada uno devuelve su duración para poder encadenarlos. `sfx('efecto1 efecto2')` los reproduce en secuencia.
    - **Motor:** `draw(escena)`, `inv()`, `type(html, alTerminar)` y `go(id, contar=true, cargar=false)`.
@@ -94,6 +95,8 @@ final_x:{img:'amanecer', end:'Final: Nombre', t:'…'}        // final
 thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, ignite, pickup, key, page, drawer, knock, splash, wade, fall, steps, pour, glass, gust, wave, horn, crash, drown, whir, chime, dark, bell, flare, punch.
 
 Añadidos con Valdeluz: tick (reloj), toll y toll3 (campanada de reloj, una o tres), cough (tos), whisper (susurros), heart (latido), crunch (pasos en la nieve), chant (coro de la Compaña) y sprinkle (agua bendita).
+
+Añadidos con ¡Que vivan los novios!: pop (corcho), cheer (vítores), laugh, giggle (niños), gasp, peacock (pavo real), hic (hipo), snore, foguete (bomba de palenque, con destello), splat (empanada), squelch (tarta), crash2 (vajilla), cards (barajar), rustle (seto), cry, coin2, thud2, clink (brindis).
 
 Añadidos con Bajo el hielo de Europa: beep (pitido de consola), alarm (alarma de dos tonos), hiss (presurización), servo (motor), radio (estática), icecrack (crujido del hielo), song (canto de las colonias), boot (arranque), powerdown (apagado), breath (respiración en el casco), thrust (motores del Hilo), boom (explosión, con destello).
 
@@ -225,6 +228,24 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 
 **Sonido:** zumbido eléctrico, ventilación, gemidos graves del hielo y un acorde lejano del océano que sube al bajar por el pozo; pitido de alarma de oxígeno cada pocos segundos mientras no se arregla; crujidos del hielo, canto de las colonias, estática de radio en el Hilo y respiración en el casco fuera.
 
+## Historia 5: ¡Que vivan los novios!
+
+**Premisa:** comedia de enredo en el Pazo de Vilarmeá (Rías Baixas), una noche de agosto. Eres Fran, primo de la novia, Sabela, y padrino de anillos. Ella se casa con Toni, valenciano, a medianoche en la capilla del pazo. Son las 23:00 y el anillo de la bisabuela Dolores (oro y esmeralda) no está en tu chaqueta. Medidor «Hasta medianoche», 46 decisiones (`bdHora()` da la hora; un reloj en cada ilustración).
+
+**La verdad:** Brais (7 años, de marinero) cogió el estuche para pedirle la mano a Vera (6, la niña de las flores, sobrina del novio) en el laberinto y tiró la caja a la fuente. Vera se lo dio a don Celso, el cura, para que lo bendijera; Celso, borracho de licor café, se lo jugó al mus y lo ganó el tío Vicente (Ferrándiz). Cuando aparece, doña Remedios (abuela del novio) lo reconoce: Ramiro Outeiro se lo dio a ella en 1974, antes de que su padre se la llevara a Valencia. Ella se lo devolvió con una carta («ven a buscarme antes de San Juan») que la madre de Ramiro, Dolores, escondió sin abrir en el baúl del hórreo. Ramiro se casó con Maruxa, y desde entonces las dos abuelas no se hablan.
+
+**Lugares e ilustraciones (`SC_BODA`):** banquete (carpa; con empanadas volando en `final_guerra` y confeti), mesa (tu chaqueta), jardin (fuente, pavo real, capilla con reloj), laberinto, horreo (abierto o cerrado), capilla (con los novios en la ceremonia), pazo (vestíbulo con lareira), cocina (tarta de cinco pisos), bodega (con don Celso), mus (salón), orquesta (con fuegos en el final bueno), retratos sabela, maruxa, remedios, celso, brais, vera, vicente, paco, uxia (organizadora), iria (gaiteira) y xoan (camarero), y objeto (estuche, anillo, anillo de caramelo, carta, foto, café, llave, tarta de Santiago, baraja).
+
+**Objetos (`ITEMS_BODA`):** caja (fuente), tarta_santiago (cocina, soborno para Brais), cafe (Xoán; despeja a don Celso), llave (Maruxa, o debajo de la piedra si te lo dice Paco), botella (albariño de 1974 de la bodega, soborno para Vicente), carta y foto (baúl del hórreo), caramelo (mesa de los niños), anillo.
+
+**Flags importantes:** `sin_caja`, `sabe_vera`, `sabe_celso`, `sabe_mus` (sabes que lo tiene Vicente: por Celso con café o por Paco), `senas` (Paco te enseña las señas: ganas al mus), `acusado` (acusaste a Vicente: ya no lo da por las buenas), `remedios_anillo`, `reconciliadas` (carta leída por las abuelas), `cambiazo` (cambias el anillo por el de caramelo bailando un pasodoble con Remedios), `celso_cafe`, `ceremonia` (detiene el tiempo), `S.f.guerra` (con 3 o más, la boda acaba en guerra de empanadas), `S.f.copas` (a la tercera copita, `final_bodega`).
+
+**Los 11 finales:** ¡Que vivan los novios! (`final_vivan`, el bueno: anillo, abuelas reconciliadas y cura despejado), El cambiazo, Anillo de caramelo, Os declaro... (`final_padrino`: el cura se duerme y casas tú), La guerra de las empanadas, Las doce campanadas (tiempo agotado), Bendito licor café (`final_bodega`), Pandereta (`final_gaita`: te fugas con Iria), La novia manda (`final_novia`), El pavo real (`final_pavo`) y La tarta de cinco pisos (`final_tarta`).
+
+**Ruta al final bueno**, unas 36 decisiones de 46: mesa → bolsillo → abuela Maruxa (llave) → jardín → sendero → hórreo → abrir → baúl → carta → pazo → cocina (café) → bodega → darle el café a Celso → anillo de la niña → a la capilla → pazo → salón del mus → Vicente por las buenas → seguir a Remedios → carta → capilla → avisar → darle el anillo. Con el mapa se ahorran pasos.
+
+**Sonido:** murmullo de invitados, grillos y brisa; una muiñeira sintetizada en 6/8 (roncón, punteiro con vibrato y pandeireta) que suena a todo volumen en la orquesta y amortiguada en el resto del pazo; brindis y risas en la carpa, el grito del pavo real en el jardín, bombas de palenque e hipo de don Celso.
+
 ## Historial de cambios
 
 1. **Versión inicial:** pantalla partida, ilustraciones SVG por escena, 4 botones, inventario, medidor del barco y 4 finales.
@@ -239,6 +260,7 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 10. **Segunda historia, El Sanatorio de Valdeluz:** terror con la Santa Compaña en un sanatorio nevado de 1931. 103 escenas, 9 finales, 36 decisiones, mapa del edificio, 20 ilustraciones nuevas y 10 efectos de sonido nuevos. El motor pasa a admitir por historia el final por tiempo (`timeout`), el sonido (`sound`) y los colores y fuentes (`theme`).
 11. **Tercera historia, Medianoche en la Gran Vía:** noir en el Madrid de 1947, en blanco y negro con neón rojo. 197 escenas, 10 finales, 40 decisiones, mapa de Madrid, 29 ilustraciones, 16 efectos nuevos y jazz sintetizado.
 12. **Cuarta historia, Bajo el hielo de Europa:** ciencia ficción en una estación minera de una luna de Júpiter, en azul y cian. 133 escenas, 10 finales, 36 decisiones de oxígeno (ampliables con velas y que se reinician al arreglar el aire), mapa de la estación en corte, 21 ilustraciones, 12 efectos nuevos. `timeout` recibe ahora el nodo de destino.
+13. **Quinta historia, ¡Que vivan los novios!:** comedia de enredo en una boda a medianoche en un pazo gallego, con colores de verbena. 158 escenas, 11 finales, 46 decisiones, mapa del pazo, 23 ilustraciones, 18 efectos nuevos y una muiñeira sintetizada.
 
 ## Pendiente o ideas
 
@@ -248,5 +270,5 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 - Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Hecho: 130 escenas, 9 finales, 40 decisiones, mapa.
 - Las historias futuras pueden variar en estilo visual y género, relacionadas o no; lo único común es la mecánica de las 4 opciones. El motor no debe asumir nada de una historia concreta.
 - Valdeluz: posible segunda entrega (más escenas con Rosalía y Sor Inés despierta, el pueblo, el arriero).
-- Próximas historias aprobadas (14 dic 2026): ciencia ficción (hecha: Bajo el hielo de Europa), comedia de enredo (boda en un pazo gallego) y western (rodaje de un spaghetti western en Almería, 1968). Una a una, cada una con su commit.
+- Próximas historias aprobadas (14 dic 2026): ciencia ficción (hecha: Bajo el hielo de Europa), comedia de enredo (hecha: ¡Que vivan los novios!) y western (rodaje de un spaghetti western en Almería, 1968). Una a una, cada una con su commit.
 - Valorar un service worker (archivo aparte) para jugar sin conexión.
