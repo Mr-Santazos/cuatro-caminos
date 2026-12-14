@@ -334,7 +334,7 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 33. **Menos grillos:** se quitan los tres grillos cercanos de la portada; quedan dos lejanos y el trino continuo de fondo.
 34. **Botón «atrás» del móvil:** dentro de una historia vuelve a la portada en vez de cerrar la página. Al entrar en una historia se añade una entrada al historial con `history.pushState({cc:1},'')` (sin cambiar la URL) y `popstate` cierra los diálogos y llama a `showHome()`; el botón Inicio consume esa entrada con `history.back()` (con `showHome()` de respaldo a los 400 ms).
 35. **Pantalla de entrada sin transparencias:** el panel de abajo de `#splash` es opaco desde el primer instante (solo aparecen poco a poco el título y el botón) y `#splash` va en el HTML antes que `#home`, así la lista de historias no se intuye al abrir.
-36. **Altavoz en la portada:** botón redondo arriba a la derecha de la ilustración (`#hsnd`) para activar o quitar el sonido; hace lo mismo que el botón Sonido de la barra (misma preferencia `faro-sonido`) y su icono muestra ondas o una cruz.
+36. **Altavoz en la portada:** botón redondo arriba a la izquierda de la ilustración (`#hsnd`) para activar o quitar el sonido; hace lo mismo que el botón Sonido de la barra (misma preferencia `faro-sonido`) y su icono muestra ondas o una cruz.
 
 ## Pendiente o ideas
 
