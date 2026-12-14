@@ -4560,11 +4560,15 @@ function homeUI(){
   $('list').innerHTML=STORIES.map((s,i)=>{const total=Object.values(s.N).filter(n=>n.end).length,a=autoOf(s);
     return `<div class="card"><button class="story" data-i="${i}" data-a="new"><span class="st"${s.theme&&s.theme.tf?` style="font-family:${s.theme.tf.replace(/"/g,"'")}"`:''}>${s.title}</span><span class="sd">${s.blurb}</span><span class="sm">Finales descubiertos: ${seenOf(s)} de ${total}</span></button>${a?`<button class="cont" data-i="${i}" data-a="cont">Continuar partida · decisión ${a.t}</button>`:''}</div>`}).join('')+
     `<p class="soon">Más historias en camino.</p>`;
-  $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{initAudio();const s=STORIES[b.dataset.i];useStory(s);$('home').hidden=true;S.scene=null;S.node=null;
+  $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{initAudio();const s=STORIES[b.dataset.i];useStory(s);$('home').hidden=true;pushStory();S.scene=null;S.node=null;
     if(b.dataset.a==='cont'){const d=autoOf(s);S.f={...d.f};S.t=d.t;go(d.node,false,true)}else{S.f={};S.t=0;go(s.start,false)}});
 }
 function showHome(first){clearTimeout(typing);theme(null);$('home').hidden=false;S.scene='home';setAmb('home');homeUI();if(first!==true)$('list').querySelector('button').focus()}
-$('hm').onclick=()=>showHome();
+// el botón «atrás» del móvil o del navegador dentro de una historia vuelve a la portada en vez de cerrar la página:
+// al entrar en una historia se añade una entrada al historial (sin cambiar la URL) y al volver se consume
+function pushStory(){try{if(!(history.state&&history.state.cc))history.pushState({cc:1},'')}catch(e){}}
+addEventListener('popstate',()=>{if($('home').hidden){$('dlg').hidden=true;$('mdlg').hidden=true;showHome()}});
+$('hm').onclick=()=>{if(history.state&&history.state.cc){try{history.back()}catch(e){}setTimeout(()=>{if($('home').hidden)showHome()},400)}else showHome()};
 // estrella fugaz de vez en cuando en el cielo de la portada
 (function shoot(){setTimeout(()=>{const g=$('hshoot');if(g&&!$('home').hidden&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&g.animate){
     const L=28+Math.random()*22,a=18+Math.random()*22,x=40+Math.random()*250,y=8+Math.random()*45,d=70+Math.random()*60,r=a*Math.PI/180,

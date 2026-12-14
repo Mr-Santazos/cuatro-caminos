@@ -332,6 +332,7 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 31. **Sonidos de la noche más realistas:** vuelve una brisa muy ligera con rachas; grillos con chirridos de varios golpes, armónico y volumen variable, más grillos lejanos y un trino de fondo; ladridos con formantes, temblor y ritmo irregular.
 32. **Pantalla de entrada:** al abrir el juego aparece primero una pantalla con la ilustración de la portada arriba y abajo solo el título y el botón «Iniciar» (`#splash`, `.sgo`). Al pulsarlo se funde y deja ver la portada con la lista de historias, y ese toque arranca también el sonido de la noche (los navegadores no dejan arrancar el audio sin un gesto, ni con scroll). Mientras está, la portada queda `inert`. Solo sale al cargar, no al volver de una historia.
 33. **Menos grillos:** se quitan los tres grillos cercanos de la portada; quedan dos lejanos y el trino continuo de fondo.
+34. **Botón «atrás» del móvil:** dentro de una historia vuelve a la portada en vez de cerrar la página. Al entrar en una historia se añade una entrada al historial con `history.pushState({cc:1},'')` (sin cambiar la URL) y `popstate` cierra los diálogos y llama a `showHome()`; el botón Inicio consume esa entrada con `history.back()` (con `showHome()` de respaldo a los 400 ms).
 
 ## Pendiente o ideas
 
