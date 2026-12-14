@@ -57,6 +57,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--bf);ove
 @keyframes flk{50%{opacity:.6}}
 .beam{animation:sweep 5s ease-in-out infinite;transform-box:fill-box}
 @keyframes sweep{50%{opacity:.35}}
+.xbolt{animation:xbolt 11s steps(1) infinite;opacity:0}@keyframes xbolt{0%,100%{opacity:0}62%{opacity:.9}63%{opacity:0}64.5%{opacity:.7}66%{opacity:0}}
+.xbird{animation:xbird 26s linear infinite}@keyframes xbird{from{transform:translateX(-40px)}to{transform:translateX(450px)}}
+.xflap{animation:xflap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes xflap{to{transform:scaleY(-.5)}}
+.xrip{animation:xrip 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes xrip{from{transform:scale(.1);opacity:.8}to{transform:scale(1);opacity:0}}
+.xspark{animation:xspark 2.2s ease-out infinite;opacity:0}@keyframes xspark{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-46px);opacity:0}}
+.xblink{animation:xblink 5s infinite;transform-box:fill-box;transform-origin:center;transform:scaleY(0)}@keyframes xblink{0%,93%,100%{transform:scaleY(0)}95.5%{transform:scaleY(1)}}
+.xglint{animation:xglint 4s ease-in-out infinite;opacity:0}@keyframes xglint{0%,78%,100%{opacity:0}88%{opacity:1}}
+.xsplash{animation:xsplash 3.2s ease-out infinite;opacity:0}@keyframes xsplash{0%,55%{opacity:0;transform:translateY(0)}65%{opacity:.85}100%{opacity:0;transform:translateY(-22px)}}
+.xbob{animation:xbob 4s ease-in-out infinite alternate}@keyframes xbob{to{transform:translateY(2.5px) rotate(.6deg)}}
+.xpuff{animation:xpuff 5s ease-out infinite;opacity:0}@keyframes xpuff{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(-6px,-26px) scale(2.2);opacity:0}}
+.xleaf{animation:xleaf 7s linear infinite}@keyframes xleaf{from{transform:translate(0,0) rotate(0)}to{transform:translate(-90px,290px) rotate(720deg)}}
+.xpulse{animation:xpulse 3s ease-in-out infinite alternate}@keyframes xpulse{from{opacity:.25}to{opacity:.85}}
 .spin2{animation:spin2 2.8s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}
 .spin{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:translateX(-40px)}}
 .sweep{animation:swp 2.8s linear infinite}@keyframes swp{from{transform:translateX(-320px)}to{transform:translateX(320px)}}
@@ -173,6 +185,24 @@ const finish=(v=.55,g=.45)=>`<defs><radialGradient id="vg${v*100|0}" cx=".5" cy=
 function rain(o=.35){let l='',f='';for(let i=0;i<70;i++){const x=R(-10,420,i*3),y=R(0,260,i*7);l+=`<line x1="${x}" y1="${y}" x2="${x-5}" y2="${y+13}"/>`}
  for(let i=0;i<60;i++){const x=R(-10,420,i*5+2),y=R(0,260,i*11+3);f+=`<line x1="${x}" y1="${y}" x2="${x-3}" y2="${y+8}"/>`}
  return `<g stroke="rgba(190,215,255,${o*.6})" stroke-width=".6"><g class="rain2"><g>${f}</g><g transform="translate(0,-260)">${f}</g></g></g><g stroke="rgba(190,215,255,${o})" stroke-width="1"><g class="rain"><g>${l}</g><g transform="translate(0,-260)">${l}</g></g></g>`}
+// detalles animados que cada historia añade encima de sus escenas (STORY.det)
+const xD=(i,m=8)=>`animation-delay:-${R(0,m,i).toFixed(2)}s`;
+const xBolt=(x,y=0,s=1,i=0)=>`<g class="xbolt" style="${xD(x+i,9)}"><path d="M${x} ${y}l${-8*s} ${22*s}l${7*s} ${2*s}l${-10*s} ${26*s}l${18*s} ${-30*s}l${-7*s} ${-2*s}l${8*s} ${-18*s}z" fill="#eef4ff"/><rect width="400" height="260" fill="#cfe0ff" opacity=".1"/></g>`;
+const xBirds=(y,n=3,c='#0a0f16',dur=24,s=1)=>[...Array(n)].map((_,i)=>`<g class="xbird" style="animation-duration:${dur+i*3}s;${xD(i*5+y,dur)}"><g transform="translate(0 ${y+R(-10,10,i+y)}) scale(${s*(.7+R(0,.6,i))})"><path class="xflap" style="animation-duration:${(.35+R(0,.3,i)).toFixed(2)}s" d="M-7 0q3.5-5 7 0q3.5-5 7 0" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g>`).join('');
+const xRip=(pts,c='#9fb4c8',o=.6)=>pts.map(([x,y,r=8],i)=>`<ellipse class="xrip" style="${xD(x+y,2.4)}" cx="${x}" cy="${y}" rx="${r}" ry="${r*.3}" stroke="${c}" stroke-width=".8" fill="none" opacity="${o}"/>`).join('');
+const xSparks=(x,y,n=8,c='#ffb347',w=14)=>[...Array(n)].map((_,i)=>`<circle class="xspark" style="--dx:${R(-w,w,i+x).toFixed(1)}px;animation-duration:${(1.6+R(0,1.6,i)).toFixed(2)}s;${xD(i+x,3)}" cx="${x+R(-w/2,w/2,i*3+y)}" cy="${y}" r="${R(.6,1.5,i+2)}" fill="${c}"/>`).join('');
+const xMotes=(x,y,w,h,n=10,c='#ffe6b0',o=.6)=>[...Array(n)].map((_,i)=>`<circle class="mote" style="animation-duration:${(6+R(0,6,i)).toFixed(1)}s;${xD(i+x,9)}" cx="${x+R(0,w,i*7+y)}" cy="${y+R(0,h,i*5+x)}" r="${R(.5,1.3,i)}" fill="${c}" opacity="${o}"/>`).join('');
+const xDrips=(pts,c='#a9c4e0',o=.7)=>pts.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path class="drip" style="animation-duration:${(1.8+R(0,1.6,i+x)).toFixed(2)}s;${xD(x,3)}" d="M0 0q-1.2 2 0 3q1.2-1 0-3z" fill="${c}" opacity="${o}"/></g>`).join('');
+const xBlink=(eyes,skin,i=0)=>eyes.map(([x,y,rx,ry])=>`<ellipse class="xblink" style="${xD(i,5)}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${skin}"/>`).join('');
+const xMoth=(x,y,r=12,c='#e8dcc0',n=2)=>[...Array(n)].map((_,i)=>`<g transform="translate(${x} ${y})"><g class="spin2" style="animation-duration:${(2+i*1.3).toFixed(1)}s;${xD(i+x,3)}"><circle cx="${r*(1-i*.35)}" cy="${i*3}" r="1.2" fill="${c}" opacity=".8"/></g></g>`).join('');
+const xGlint=(pts,c='#fff6d8')=>pts.map(([x,y,s=3],i)=>`<path class="xglint" style="${xD(x*y+i,4)}" d="M${x-s} ${y}H${x+s}M${x} ${y-s}V${y+s}" stroke="${c}" stroke-width=".9"/>`).join('');
+const xSplash=(x,y,n=6,c='#dfeaf5',w=16)=>[...Array(n)].map((_,i)=>`<circle class="xsplash" style="animation-duration:${(2.6+R(0,1.5,i+x)).toFixed(2)}s;${xD(i*2+x,3)}" cx="${x+R(-w,w,i+y)}" cy="${y}" r="${R(.8,2,i)}" fill="${c}"/>`).join('');
+const xBob=(svg,i=0,d=4)=>`<g class="xbob" style="animation-duration:${d}s;${xD(i,d)}">${svg}</g>`;
+const xWinFl=(x,y,w,h,c='#ffc46b',o=.35)=>`<rect class="flick" style="${xD(x,2.4)}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${o}"/>`;
+const xPuff=(x,y,c='#cfd8e0',o=.25)=>`<g transform="translate(${x} ${y})"><ellipse class="xpuff" style="${xD(x,5)}" rx="6" ry="3" fill="${c}" opacity="${o}"/></g>`;
+const xEyes=(x,y,c='#ffd86b',gap=5)=>`<g class="xglint" style="${xD(x+y,6)};animation-duration:6s"><circle cx="${x}" cy="${y}" r="1.2" fill="${c}"/><circle cx="${x+gap}" cy="${y}" r="1.2" fill="${c}"/></g>`;
+const xFish=(y,n=3,c='#0a1a24',dur=30)=>[...Array(n)].map((_,i)=>`<g class="xbird" style="animation-duration:${dur+i*7}s;${xD(i*9+y,dur)}"><path transform="translate(0 ${y+R(-20,20,i+y)}) scale(${.8+R(0,.8,i)})" d="M0 0q8-5 16 0q-8 5-16 0zM16 0l5-4v8z" fill="${c}"/></g>`).join('');
+const xLeaves=(n=6,c='#3a4a2a')=>[...Array(n)].map((_,i)=>`<g transform="translate(${R(60,420,i*11)} ${R(-20,60,i*5)})"><path class="xleaf" style="animation-duration:${(6+R(0,5,i)).toFixed(1)}s;${xD(i*3,8)}" d="M0 0q3-3 6 0q-3 3-6 0z" fill="${c}"/></g>`).join('');
 const glow=`<radialGradient id="glow"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>`;
 const sky=(a,b,id='s')=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>${glow}</defs><rect width="400" height="260" fill="url(#${id})"/>`;
 /* nubes y niebla: elipses de borde difuso (degradado radial, sin filtros) que se desplazan */
@@ -674,7 +704,7 @@ const N_FARO={
  almacen_ver:{img:'almacen',t:`<p>Dentro hay un candil encendido y nadie. Ves cajas apiladas hasta el techo, barriles, rollos de cabo, y en la pared tablas pintadas con nombres de barcos.</p><p>Muchos nombres. Demasiados para una aldea tan pequeña.</p>`,
   o:[['Colarte por la ventana alta','almacen_dentro'],['Volver a la aldea','aldea'],['Ir al embarcadero','embarcadero'],['Volver por la orilla','playa2']]},
  almacen_dentro:{img:'almacen',t:()=>`<p>Trepas por los barriles y te dejas caer dentro. Huele a brea, a sal y a algo dulzón, como fruta podrida. En la pared, tablas con nombres de barcos arrancadas de sus popas: <i>Santa Isabel</i>, <i>Virgen del Mar</i>…</p><p>${has('martillo')?'El banco de trabajo está vacío.':'Sobre un banco de trabajo hay un <b>martillo</b> con restos de cristal brillando entre las vetas del mango.'}</p>`,
-  o:()=>[has('martillo')?['Registrar las cajas','almacen_cajas']:['Coger el martillo','martillo'],['Registrar las cajas','almacen_cajas'],['Salir por la ventana','aldea'],['Salir hacia el muelle','embarcadero_ver']]},
+  o:()=>[has('martillo')?['Volver a la aldea','aldea']:['Coger el martillo','martillo'],['Registrar las cajas','almacen_cajas'],['Salir por la ventana','aldea'],['Salir hacia el muelle','embarcadero_ver']]},
  martillo:{img:'objeto',on:()=>set('martillo'),t:`<p>Coges el martillo. Entre la cabeza y el mango hay incrustadas esquirlas de cristal tallado, curvas, con estrías. Cristal de lente de faro.</p><p>Esto es lo que rajó la lente de Tomás.</p>`,
   o:[['Registrar las cajas','almacen_cajas'],['Salir por la ventana','aldea'],['Salir hacia el muelle','embarcadero_ver'],['Ir hacia el faro','faro']]},
  almacen_cajas:{img:'almacen',t:`<p>Abres una caja haciendo palanca con un hierro: vajilla inglesa. Otra: botellas de coñac con la etiqueta de un barco francés. Otra: zapatos de niño, atados de dos en dos.</p><p>Te quedas mirando los zapatos más de lo que quisieras. Fuera se oyen pasos en la grava.</p>`,
@@ -800,7 +830,7 @@ const PL_FARO={marta:'Con Marta',playa:'La playa',faro:'Puerta del faro',cabana:
 function draw(name){
   const same=S.scene===name; S.scene=name; setAmb(name);
   const nw=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  nw.setAttribute('viewBox','0 0 400 260');nw.setAttribute('preserveAspectRatio','xMidYMid slice');nw.innerHTML=SC[name]();
+  nw.setAttribute('viewBox','0 0 400 260');nw.setAttribute('preserveAspectRatio','xMidYMid slice');let h=SC[name]();const dx=STORY&&STORY.det&&STORY.det[name];if(dx){const x=dx(),i=h.lastIndexOf('<defs><radialGradient id="vg');h=i<0?h+x:h.slice(0,i)+x+h.slice(i)}nw.innerHTML=h;
   const old=[...view.querySelectorAll('svg')];
   if(same){old.forEach(o=>o.remove());view.prepend(nw);return}
   nw.classList.add('out');view.prepend(nw);requestAnimationFrame(()=>requestAnimationFrame(()=>nw.classList.remove('out')));
@@ -3953,10 +3983,82 @@ const STORY_LOV={id:'valdecielo',key:'valdecielo',title:'La estrella de Valdecie
   meter:'Cordura',start:'inicio',N:N_LOV,SC:SC_LOV,ITEMS:ITEMS_LOV,SND:SND_LOV,AMB:AMB_LOV,OUT:OUT_LOV,PL:PL_LOV,MAXT:MAXT_LOV,map:MAP_LOV,
   timeout:id=>['ritual','tomas','tomas_vuelve','tomas_otro','tomas_medallon','recitar'].includes(id)?null:'final_locura',sound:SOUND_LOV,
   theme:{bg:'#070b0a',panel:'#0c1412',ink:'#d8e2d6',mute:'#7f9688',amb:'#b48cff',line:'#1e2e28',btn:'#101c18',btnh:'#1a2a24',btnb:'#3a5248',title:'#e6dcff',tf:'"Cinzel",serif',bf:'"EB Garamond",Georgia,serif',fl:'#f0e8ff'}};
+// El Faro: detalles animados por escena
+const DET_FARO={
+ playa:()=>xBolt(70,0,1.1)+xBirds(70,2,'#0a0f16',30,.8)+xSplash(205,138,7)+xSplash(250,128,5,'#dfeaf5',10)+xRip([[60,200,10],[300,214,8],[180,222,12]],'#8a8270',.5)+
+  `<g fill="#c9b8a0" opacity=".7"><path d="M44 230q4-5 8 0z"/><path d="M322 236q3-4 6 0z"/><circle cx="140" cy="240" r="1.6"/></g><g fill="#3a2a1d"><path d="M86 232l3-2 3 2-3 1z"/><path d="M96 238l3-2 3 2-3 1z"/><path d="M106 243l3-2 3 2-3 1z"/></g>`+
+  xBob(`<path d="M330 186l8-3 6 2-8 3z" fill="#4a3626"/>`,3,3)+`<g transform="translate(60 214)"><g class="xbird" style="animation-duration:60s"><path d="M0 0q3-3 6 0l-1 1h-4z" fill="#a0402a"/><path d="M0 0l-2-2M6 0l2-2" stroke="#a0402a" stroke-width=".6"/></g></g>`,
+ faro:()=>xBolt(330,0,1.2)+xBolt(60,10,.8,3)+xDrips([[190,120],[208,90],[200,150],[214,180]],'#bcd0e4')+xSplash(80,214,4)+xSplash(310,214,4)+xRip([[120,232,10],[260,236,12],[200,246,8]])+
+  `<g transform="translate(330 168)"><path d="M0 0q4-6 10-2q4-2 6 2l-3 2h-12z" fill="#d8dde2"/><circle cx="12" cy="-2" r=".8" fill="#111"/><path d="M14 -1l4 1-4 .5z" fill="#d89a3a"/></g>`,
+ cabana:()=>xDrips([[112,140],[140,124],[170,106],[230,106],[260,124],[288,140],[118,206],[282,206]])+xMoth(153,165,26)+xRip([[196,242,10],[230,226,8],[160,218,6],[110,232,8]])+xEyes(318,150)+xWinFl(136,152,34,26,'#ffd58a',.25)+
+  `<g stroke="#2a2018" stroke-width="1"><path d="M300 206l4-10 4 10M304 196v-6"/></g>`+xBolt(50,0,.9),
+ cabint:()=>(has('fuego')?xSparks(301,178,12,'#ffb347',18)+`<rect x="250" y="190" width="100" height="16" fill="#ff8a2a" opacity=".12" class="flick"/>`:'')+xMotes(205,120,60,60,10)+xMoth(232,146,10)+xDrips([[156,58],[168,60],[184,58],[198,60]],'#9ab6d6')+
+  `<path d="M2 2l26 0M2 2l0 26M2 2l20 20M2 14q8 0 12-12M2 22q14 0 20-20" stroke="#8a7a6a" stroke-width=".4" fill="none" opacity=".6"/><g transform="translate(360 200)"><g class="xbird" style="animation-duration:70s;animation-direction:reverse"><path d="M0 0q4-4 9 0z" fill="#1a120c"/><path d="M9 0q4 0 5 -3" stroke="#1a120c" fill="none" stroke-width=".6"/></g></g>`,
+ bosque:()=>xBolt(320,0,1)+xEyes(60,120)+xEyes(300,140,'#c8e070',4)+xDrips([[40,150],[90,130],[350,140],[300,120],[140,150]],'#9ab6c8')+xRip([[90,236,8],[300,232,10],[200,250,12]])+(has('anciana')?'':xMoth(146,192,14))+
+  `<g transform="translate(236 196)"><ellipse class="xpuff" style="animation-duration:7s" rx="16" ry="5" fill="#6a7a86" opacity=".2"/></g>`+xLeaves(5,'#3a4a2a'),
+ faroint:()=>xDrips([[100,30],[260,40],[330,20],[150,50]],'#8aa0b4')+xMotes(120,40,200,160,14,'#d0d8e0',.35)+xRip([[300,250,10],[140,252,8]],'#8aa0b4',.4)+xEyes(330,236,'#e0d080',3),
+ escalera:()=>xMotes(150,20,140,200,18,'#cfe0ff',.45)+xDrips([[180,30],[240,50],[300,40]],'#9ab6c8')+`<rect x="0" y="0" width="400" height="260" fill="#cfe0ff" opacity=".03" class="xpulse"/>`,
+ amanecer:()=>xBirds(70,4,'#5a3a3a',34,.9)+xGlint([[120,170],[200,178,4],[260,166],[320,182],[90,190,2],[160,196]],'#fff4d0')+xRip([[60,228,12],[310,236,10]],'#f2d0a0',.5)+
+  `<g transform="translate(330 232)"><g class="xbird" style="animation-duration:80s;animation-direction:reverse"><path d="M0 0q3-3 6 0l-1 1h-4z" fill="#8a3a2a"/></g></g>`,
+ naufragio:()=>xBolt(330,0,1.3)+xBolt(80,0,.9,4)+xSplash(190,180,9,'#e8f0f8',30)+xSplash(260,176,6)+xBob(`<path d="M80 200l14-3 2 3-14 3z" fill="#3a2a1d"/>`,1,3)+xBob(`<rect x="320" y="196" width="10" height="7" fill="#4a3626"/>`,2,2.5)+xBob(`<circle cx="130" cy="212" r="3" fill="#d84a2a"/>`,4,2),
+ ahogado:()=>xFish(120,4,'#0c2030',40)+xMotes(0,0,400,260,26,'#bfe6ff',.3)+`<g class="xpulse" style="animation-duration:5s">${[120,200,280].map(x=>`<path d="M${x} 0L${x-30} 260H${x+10}Z" fill="#9fd6ff" opacity=".05"/>`).join('')}</g>`,
+ aldea:()=>xBolt(320,0,1)+xBirds(60,2,'#0a0f16',36,.7)+[[103,156],[143,152],[180,154],[226,156],[262,156]].map(([x,y])=>xWinFl(x,y,5,5,'#ffc46b',.45)).join('')+
+  [[110,128],[150,126],[230,128]].map(([x,y],i)=>`<path class="smoke" style="${xD(i,6)}" d="M${x} ${y}q-4-8 2-14q6-6 0-14" stroke="#7a8696" stroke-width="2.4" fill="none" opacity=".2"/>`).join('')+xRip([[300,200,10],[330,190,8]]),
+ embarcadero:()=>xBolt(60,0,1)+xMoth(170,130,10)+xMoth(250,130,10)+xRip([[100,214,12],[240,222,10],[330,216,10],[60,226,8]])+xSplash(120,200,4)+xDrips([[60,190],[180,190],[280,190]]),
+ anselmo:()=>xBlink([[182,118,6,4],[218,118,6,4]],'#b88566')+xDrips([[140,80],[262,82],[200,64]],'#bcd0e4')+xPuff(200,176,'#cfd8e0',.2)+`<g class="xglint" style="animation-duration:7s"><circle cx="190" cy="130" r="1" fill="#fff"/></g>`,
+ capilla:()=>xBolt(80,0,1)+xBirds(50,2,'#05080c',40,.8)+xRip([[150,236,10],[260,240,12],[330,232,8]])+xDrips([[150,100],[250,100],[200,190]])+`<g transform="translate(212 32)"><path d="M0 0l3-2 4 1 2 2-3 1h-5z" fill="#05080c"/><path d="M7 1l2 1" stroke="#05080c"/></g>`,
+ tumba:()=>xBolt(330,0,1.2)+`<g transform="translate(198 124)"><path d="M0 0l4-3 5 1 3 3-4 1h-6z" fill="#05080c"/><path d="M10 1l3 1" stroke="#05080c"/></g>`+xRip([[170,236,10],[260,240,12],[90,234,8]])+
+  `<g transform="translate(200 208)"><ellipse class="xpuff" style="animation-duration:9s" rx="30" ry="6" fill="#8aa0b4" opacity=".18"/></g><g class="sway" style="transform-origin:212px 210px"><circle cx="210" cy="200" r="2" fill="#c06a8a"/><circle cx="216" cy="198" r="1.6" fill="#e0a0c0"/></g>`,
+ punta:()=>xBolt(80,0,1)+xMoth(226,128,12)+xSplash(110,212,6)+xSplash(330,206,6)+xRip([[180,232,10],[250,236,8]])+xBirds(90,2,'#05080c',30,.7),
+ guardia:()=>xMotes(180,150,80,60,10)+xMoth(218,170,10)+xDrips([[110,140],[120,150]],'#9ab6d6')+`<g transform="translate(40 252)"><g class="xbird" style="animation-duration:50s"><path d="M0 0q4-4 9 0z" fill="#120c08"/><path d="M9 0q4 0 5-3" stroke="#120c08" fill="none" stroke-width=".6"/></g></g>`,
+ galeria:()=>xBolt(80,0,1.2)+xSplash(100,230,8)+xSplash(300,232,8)+xDrips([[80,170],[160,170],[260,170],[340,170]]),
+ lampara:()=>xMotes(150,40,100,180,16,has('encendido')?'#fff0c0':'#cfe0ff',.5)+(has('encendido')?xGlint([[188,170],[214,160],[230,186],[176,200]],'#ffffff')+`<circle cx="203" cy="170" r="60" fill="#ffd58a" opacity=".08" class="xpulse"/>`:'')+xBolt(60,0,.8),
+ marta:()=>xBlink([[182,120,5.5,4.5],[218,120,5.5,4.5]],'#d2a283',2)+xMoth(90,170,16)+xDrips([[150,70],[250,72],[200,60]])+xPuff(200,176,'#cfd8e0',.18),
+ cueva:()=>xDrips([[180,80],[220,90],[150,110],[260,110],[200,70]],'#9ab6c8',.8)+xRip([[180,226,10],[220,232,8],[150,238,12],[260,234,10]])+xGlint([[100,230],[300,236],[200,244]],'#bfe0ff')+(has('luzcueva')?xMotes(60,120,100,100,10):'')+
+  `<g transform="translate(0 40)"><g class="xbird" style="animation-duration:14s;animation-delay:-4s"><path class="xflap" style="animation-duration:.2s" d="M-5 0q2-3 5 0q3-3 5 0" stroke="#05080c" stroke-width="1.4" fill="none"/></g></g>`,
+ objeto:()=>xMotes(60,40,280,180,14,'#ffe6b0',.4),
+ almacen:()=>xBolt(330,0,1.1)+xDrips([[130,140],[200,120],[270,140],[110,150],[290,150]])+xRip([[150,236,10],[250,240,12],[330,232,8]])+xEyes(130,232,'#e0d080',3)+xWinFl(268,148,16,10,'#405060',.3),
+};
+// El Faro: atrezo añadido (estático)
+const FX2_FARO={
+ playa:`<g><path d="M20 200q10-10 24-4q8 4 6 10h-30z" fill="#2c2a26"/>${[24,30,36,42].map((x,i)=>`<circle cx="${x}" cy="${198+i%2*3}" r="1" fill="#8a8678"/>`).join('')}<path d="M352 222q8-8 22-4q10 4 8 10h-30z" fill="#2a2824"/>
+  <g transform="translate(270 232) rotate(-20)"><rect width="14" height="5" rx="2" fill="#2e5a3a" opacity=".8"/><rect x="13" y="1.5" width="4" height="2" fill="#2e5a3a"/></g>
+  <g fill="none" stroke="#7a6a4a" stroke-width="1.4"><ellipse cx="180" cy="244" rx="10" ry="3"/><ellipse cx="180" cy="243" rx="6" ry="2"/><path d="M190 244q10 2 16-2"/></g>
+  <path d="M8 222q6-4 10 2q4-6 9 0" stroke="#2f3a24" stroke-width="2" fill="none"/></g>`,
+ faro:`<g><rect x="168" y="196" width="10" height="7" fill="#7a6a4a" stroke="#3a2e22" stroke-width=".6"/><path d="M170 199h6M170 201h5" stroke="#3a2e22" stroke-width=".5"/>
+  ${[[60,226],[90,232],[300,228],[340,234]].map(([x,y])=>`<path d="M${x} ${y}q6-8 14-2q6-4 8 2z" fill="#262c34"/>`).join('')}<path d="M150 222l-6 -4m6 4l-3-6" stroke="#2a3a24" stroke-width="1.4"/></g>`,
+ cabana:`<g><g fill="#5a4030" stroke="#2a1d13" stroke-width=".6">${[0,1,2].map(r=>[0,1,2,3].map(c=>`<circle cx="${296+c*7+r%2*3}" cy="${200-r*6}" r="3.2"/>`).join('')).join('')}</g>
+  <path d="M40 210v-18M60 210v-18M80 210v-18M36 198h48M36 204h48" stroke="#3a2c20" stroke-width="2"/><path d="M270 206l2-10h8l2 10z" fill="#3a3a3a"/><path d="M270 196q6-6 12 0" stroke="#666" fill="none"/>
+  <g transform="translate(206 140)"><path d="M0 0v6" stroke="#222"/><rect x="-3" y="6" width="6" height="8" fill="#ffc46b" class="flick"/></g></g>`,
+ cabint:`<g><rect x="20" y="120" width="44" height="4" fill="#5a4230"/>${[24,32,40,50,58].map((x,i)=>`<rect x="${x}" y="${108+i%2*2}" width="6" height="${12-i%2*2}" rx="1.5" fill="${['#6a8a5a','#8a5a3a','#c0a070','#5a6a8a','#8a7a5a'][i]}"/>`).join('')}
+  <ellipse cx="200" cy="232" rx="90" ry="10" fill="#6a2a22" opacity=".55"/><ellipse cx="200" cy="232" rx="70" ry="6" fill="none" stroke="#a0603a" stroke-width="1.4" opacity=".5"/>
+  <g transform="translate(60 150)"><path d="M0 0v56M22 0v56M0 26h22" stroke="#4a3426" stroke-width="3"/><path d="M-2 0h26" stroke="#5a4230" stroke-width="3"/></g>
+  <g transform="translate(300 60)"><path d="M0 0v10" stroke="#333"/><path d="M-6 10h12l-2 7h-8z" fill="#2a2a2a"/></g><g transform="translate(316 64)"><path d="M0 0v8" stroke="#333"/><circle cy="12" r="4" fill="#3a3a3a"/></g></g>`,
+ bosque:`<g>${[[50,228],[300,232],[360,226]].map(([x,y])=>`<path d="M${x} ${y}q-6-14-14-16M${x} ${y}q2-16-4-22M${x} ${y}q8-12 16-14" stroke="#1f3a26" stroke-width="2" fill="none"/>`).join('')}
+  ${[[96,236],[104,238],[320,240]].map(([x,y])=>`<path d="M${x-4} ${y}q4-7 8 0z" fill="#b8603a"/><rect x="${x-.8}" y="${y}" width="1.6" height="3" fill="#d8c8a8"/>`).join('')}
+  <path d="M320 246l60-10l2 6l-60 10z" fill="#2a1d14"/><circle cx="321" cy="249" r="3.4" fill="#3a2a1d" stroke="#1a120c"/></g>`,
+ faroint:`<g><g fill="#3a3530" stroke="#1a1816"><rect x="40" y="226" width="30" height="20"/><path d="M40 236h30M55 226v20" stroke-width=".6"/><rect x="72" y="234" width="22" height="12"/></g>
+  <g fill="none" stroke="#7a6a4a" stroke-width="1.6"><ellipse cx="120" cy="244" rx="12" ry="4"/><ellipse cx="120" cy="242" rx="8" ry="3"/></g>
+  <g stroke="#5a5a5a" stroke-width="2"><path d="M330 100v30M340 100l6 26M352 100v24"/></g><path d="M326 98h30" stroke="#3a3a3a" stroke-width="3"/><path d="M346 126l-4 4h8z" fill="#666"/></g>`,
+ escalera:`<g opacity=".5">${[...Array(12)].map((_,i)=>`<path d="M${i%2?20:40} ${20+i*20}h40M${i%2?300:320} ${20+i*20}h40" stroke="#2a2e34" stroke-width="1"/>`).join('')}</g>`,
+ amanecer:`<g>${[[80,240],[240,236],[300,246]].map(([x,y])=>`<path d="M${x} ${y}q3-5 6 0z" fill="#f2e0d0"/>`).join('')}<path d="M130 232l30-4l2 3l-30 4z" fill="#6a4a30"/><path d="M40 222q20-4 40 0" stroke="#fff" stroke-width="1" fill="none" opacity=".5"/></g>`,
+ aldea:`<g><g stroke="#3a3028" stroke-width="1"><path d="M60 214v-16M90 214v-16"/><path d="M60 200q15 8 30 0M60 204q15 8 30 0M60 208q15 6 30 0" stroke="#5a5040" stroke-dasharray="2 2" fill="none"/></g>
+  <path d="M20 222q20 6 44 0l-4 6h-36z" fill="#4a3626"/><path d="M110 228q18 6 40 0l-4 6h-32z" fill="#5a3a2a"/></g>`,
+ embarcadero:`<g><path d="M30 186l6 10h-12z" fill="#4a3626"/><g fill="none" stroke="#7a6a4a" stroke-width="1.4"><ellipse cx="330" cy="188" rx="9" ry="3"/><ellipse cx="330" cy="187" rx="5" ry="2"/></g><rect x="350" y="180" width="14" height="10" fill="#3a2a1d" stroke="#1a120c"/></g>`,
+ capilla:`<g>${[[130,236],[150,244],[170,252],[230,252],[250,244],[270,236]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="2.4" fill="#3a3e44"/>`).join('')}<g transform="translate(232 196)"><path d="M0 0v-14" stroke="#222"/><rect x="-3" y="-20" width="6" height="7" fill="#ffc46b" class="flick" opacity=".8"/></g></g>`,
+ tumba:`<g stroke="#4a525c" stroke-width="1.4">${[...Array(16)].map((_,i)=>`<path d="M${40+i*20} 226v-16"/><circle cx="${40+i*20}" cy="209" r="1.2" fill="#4a525c"/>`).join('')}<path d="M30 214h330M30 222h330"/></g>`,
+ guardia:`<g><rect x="60" y="120" width="40" height="28" fill="#d8ccaa" opacity=".8"/><path d="M64 126q10 6 16 0t14 4M66 138q8-4 14 2" stroke="#7a6a4a" fill="none" stroke-width=".8"/><circle cx="86" cy="132" r="2" fill="none" stroke="#a04030" stroke-width=".6"/>
+  <g transform="translate(250 120)"><circle r="9" fill="#3a2a1d" stroke="#8a6a3a" stroke-width="1.4"/><circle r="6" fill="#e0d8c0"/><path d="M0 0l3-4" stroke="#222"/></g>
+  <path d="M350 130v20M346 132h8" stroke="#4a3426" stroke-width="2"/><path d="M344 134q6 22 12 0z" fill="#2a3a5a"/></g>`,
+ cueva:`<g><rect x="60" y="200" width="22" height="16" fill="#3a2a1d" stroke="#1a120c"/><path d="M60 208h22" stroke="#1a120c"/><ellipse cx="320" cy="212" rx="10" ry="4" fill="#3a2a1d"/><rect x="310" y="196" width="20" height="16" fill="#3a2a1d"/><path d="M310 200h20M310 208h20" stroke="#6a5a3a"/></g>`,
+ almacen:`<g><path d="M60 236l4-30M70 236l4-30" stroke="#5a4030" stroke-width="2.4"/><ellipse cx="66" cy="204" rx="3" ry="6" fill="#5a4030"/><g stroke="#5a5040" stroke-width=".6" opacity=".7">${[0,1,2,3,4,5].map(i=>`<path d="M300 ${200+i*5}h40M${300+i*8} 200v26"/>`).join('')}</g></g>`,
+ objeto:`<g opacity=".25" stroke="#1a120c" fill="none">${[...Array(8)].map((_,i)=>`<path d="M0 ${30+i*30}q100 ${i%2?6:-6} 200 0t200 0"/>`).join('')}</g>`,
+};
+Object.keys(FX2_FARO).forEach(k=>{const f=DET_FARO[k]||(()=>'');DET_FARO[k]=()=>FX2_FARO[k]+f()});
 const STORIES=[
  {id:'faro',key:'faro',title:'El Faro de Punta Gris',blurb:'Naufragas en plena tormenta. Un faro apagado y un barco rumbo al arrecife.',meter:'Barco',start:'inicio',
   N:N_FARO,SC:SC_FARO,ITEMS:ITEMS_FARO,SND:SND_FARO,AMB:AMB_FARO,OUT:OUT_FARO,PL:PL_FARO,MAXT:MAXT_FARO,map:MAP_FARO,
-  timeout:()=>has('encendido')?null:'naufragio',sound:SOUND_FARO},
+  timeout:()=>has('encendido')?null:'naufragio',sound:SOUND_FARO,det:DET_FARO},
  STORY_VAL,
  STORY_NOIR,
  STORY_EUR,
