@@ -4195,6 +4195,36 @@ const DET_BODA={
  objeto:()=>xGlint([[214,118,5],[190,150,3],[240,160,3]],'#fff')+xMotes(80,40,240,180,12,'#ffd98a',.4),
 };
 STORY_BODA.det=DET_BODA;
+// La paga de Tabernas: detalles animados
+const wsTumble=(y,i=0,d=16)=>`<g class="xbird" style="animation-duration:${d}s;${xD(i*7,d)}"><g transform="translate(0 ${y})"><g class="spin2" style="animation-duration:1.2s"><circle r="6" fill="none" stroke="#8a6a3a" stroke-width="1.2"/><path d="M-5 -2L5 3M-3 4L4 -4M0 -6V6M-6 1H6" stroke="#7a5a2a" stroke-width=".8"/></g></g></g>`;
+const wsVult=(x,y,r=26,n=2)=>[...Array(n)].map((_,i)=>`<g transform="translate(${x} ${y})"><g class="spin2" style="animation-duration:${9+i*4}s;${xD(i+x,9)}"><path transform="translate(${r-i*8} 0)" d="M-6 0q3-3 6 0q3-3 6 0" stroke="#2a1a10" stroke-width="1.4" fill="none"/></g></g>`).join('');
+const wsHeat=(y)=>`<rect class="xpulse" style="animation-duration:2s" x="0" y="${y}" width="400" height="14" fill="#fff4d8" opacity=".08"/>`;
+const wsDust=(x,y,n=6)=>xSplash(x,y,n,'#d8b07a',14);
+const wsLid=(sk,sq,i)=>xBlink([[180,124,8,sq?3.2:5.4],[220,124,8,sq?3.2:5.4]],sk,i);
+const wsTail=(x,y,i=0)=>`<g transform="translate(${x} ${y})"><g class="swing" style="animation-duration:1.6s;${xD(i,2)}"><path d="M0 0q-3 10 -1 18" stroke="#2a1a10" stroke-width="2.4" fill="none"/></g></g>`;
+const DET_WEST={
+ poblado:()=>wsTumble(222,0,18)+wsTumble(240,2,24)+wsVult(320,70)+wsHeat(196)+wsDust(206,240,4)+xBob(`<g class="swing" style="transform-origin:125px 120px;animation-duration:3s"><path d="M110 120h30" stroke="#5a3a20"/></g>`,0,3)+
+  `<g transform="translate(374 192)"><g class="swing" style="animation-duration:2.4s"><rect x="-1" y="0" width="2" height="10" fill="#5a3a20"/></g></g>`+xLeaves(4,'#c8a070'),
+ saloon:()=>nSmoke(228,120)+[0,1,2].map(i=>bdNote(60+i*18,150,i)).join('')+xMotes(160,40,120,140,16,'#ffe6b0',.4)+`<g transform="translate(214 30)"><g class="spin2" style="animation-duration:2.2s"><path d="M-26 0H26M0 -4V4" stroke="#3a2010" stroke-width="4"/></g></g>`+xGlint([[164,124],[184,124],[244,124]],'#fff'),
+ oficina:()=>xMotes(140,60,100,120,14,'#fff4d8',.45)+`<g transform="translate(316 30)"><g class="spin2" style="animation-duration:2s"><path d="M-22 0H22M0 -3V3" stroke="#4a3a2a" stroke-width="3"/></g></g>`+xMoth(270,140,10,'#222',1),
+ cuadras:()=>wsTail(54,194,0)+wsTail(138,196,1)+wsTail(298,206,2)+xMoth(300,180,14,'#222',2)+wsVult(150,50,30)+wsDust(300,236,5)+wsHeat(180),
+ rambla:()=>wsVult(200,60,36,3)+wsHeat(150)+wsTumble(200,1,20)+xLeaves(5,'#c8a070')+`<g transform="translate(70 240)"><g class="xbird" style="animation-duration:50s"><path d="M0 0q6-3 12 0q4-1 6 1" stroke="#6a4a2a" stroke-width="1.4" fill="none"/></g></g>`,
+ atrezo:()=>xMotes(140,30,160,160,18,'#ffe6b0',.45)+xEyes(370,236,'#e0d080',3)+xMoth(160,72,10,'#222',1)+xMoth(268,72,10,'#222',1),
+ torre:()=>wsVult(320,60,24)+wsHeat(186)+wsDust(240,200,4)+xBirds(90,2,'#2a1a10',40,.7),
+ campamento:()=>xSparks(224,230,10,'#ffb347',10)+nSmoke(224,220,.25)+wsTumble(236,3,22)+wsHeat(186)+xLeaves(3,'#c8a070')+`<g transform="translate(360 162)"><g class="swing" style="animation-duration:3s"><rect width="2" height="20" fill="#5a3a20"/></g></g>`,
+ carretera:()=>wsDust(310,200,8)+wsDust(160,206,6)+wsHeat(178)+wsVult(80,60,24)+wsTumble(250,4,14),
+ bastiani:()=>(has('telex_visto')?wsLid('#e0b090',0,1):'')+nSmoke(262,184,.35)+xMotes(40,40,320,200,10,'#fff4d8',.3),
+ gino:()=>wsLid('#c8946a',1,2)+xMoth(300,90,16,'#222',1),
+ duke:()=>wsLid('#e8b890',!has('duke_sobrio'),3),
+ carmela:()=>wsLid('#c8946a',0,4),
+ frasquito:()=>wsLid('#a87a5a',1,1)+xMoth(110,140,14,'#222',1),
+ morandi:()=>xGlint([[195,124],[236,124]],'#fff'),
+ paquita:()=>wsLid('#ecc4a0',0,5),
+ ortuno:()=>wsLid('#d8a880',0,2),
+ pepillo:()=>wsLid('#b8845a',0,3)+xMoth(120,120,14,'#222',1),
+ objeto:()=>xMotes(60,40,280,180,12,'#ffe6b0',.4),
+};
+STORY_WEST.det=DET_WEST;
 const STORIES=[
  {id:'faro',key:'faro',title:'El Faro de Punta Gris',blurb:'Naufragas en plena tormenta. Un faro apagado y un barco rumbo al arrecife.',meter:'Barco',start:'inicio',
   N:N_FARO,SC:SC_FARO,ITEMS:ITEMS_FARO,SND:SND_FARO,AMB:AMB_FARO,OUT:OUT_FARO,PL:PL_FARO,MAXT:MAXT_FARO,map:MAP_FARO,
