@@ -4055,6 +4055,45 @@ const FX2_FARO={
  objeto:`<g opacity=".25" stroke="#1a120c" fill="none">${[...Array(8)].map((_,i)=>`<path d="M0 ${30+i*30}q100 ${i%2?6:-6} 200 0t200 0"/>`).join('')}</g>`,
 };
 Object.keys(FX2_FARO).forEach(k=>{const f=DET_FARO[k]||(()=>'');DET_FARO[k]=()=>FX2_FARO[k]+f()});
+// Valdeluz: detalles animados y atrezo
+const vCrow=(x,y,s=1,f=1)=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><path d="M0 0q4-5 9-3l4-2-1 3q2 3-2 5h-8z" fill="#07090c"/><path d="M3 2l-1 4M6 2l1 4" stroke="#07090c" stroke-width=".7"/></g>`;
+const vBulb=(x,y)=>`<circle class="nflk" style="${xD(x,7)}" cx="${x}" cy="${y}" r="16" fill="#ffe8b0" opacity=".12"/>`;
+const DET_VAL={
+ cruceiro:()=>vCrow(197,96,.9)+vCrow(212,112,.7,-1)+xSparks(186,208,4,'#ffd58a',4)+xSparks(232,208,4,'#ffd58a',4)+xPuff(170,188,'#e8eef4',.35)+xMoth(92,186,8)+
+  [[268,94],[284,94],[300,94],[316,94],[332,94]].map(([x,y],i)=>xWinFl(x,y,4,5,'#ffd58a',i%2?.5:0)).join('')+xLeaves(8,'#eef4ff')+
+  `<g fill="#8a96a6" opacity=".6">${[0,1,2,3,4,5].map(i=>`<ellipse cx="${120+i*12}" cy="${236-i*4}" rx="2.4" ry="1.2"/>`).join('')}</g>`,
+ camino:()=>[[100,90],[120,90],[140,90],[250,90],[270,90],[290,90],[310,90]].map(([x,y],i)=>xWinFl(x,y,6,8,'#ffd58a',[.4,0,.3,0,.5,0,.3][i])).join('')+
+  [[150,50],[260,50]].map(([x,y],i)=>`<path class="smoke" style="${xD(i,6)}" d="M${x} ${y}q-4-8 2-14q6-6 0-14" stroke="#c0c8d4" stroke-width="2.4" fill="none" opacity=".25"/>`).join('')+
+  vCrow(152,146,.8)+vCrow(268,148,.7,-1)+xBirds(40,3,'#07090c',40,.7)+xLeaves(8,'#eef4ff'),
+ vestibulo:()=>vBulb(200,36)+xMotes(150,40,100,120,12,'#fff0c0',.45)+
+  `<g fill="#d8ceb0" opacity=".8"><rect x="66" y="96" width="12" height="16"/><rect x="80" y="100" width="10" height="13"/></g><path d="M66 100h10M66 104h8M80 104h8" stroke="#7a6a5a" stroke-width=".5"/>
+  <g transform="translate(330 236)"><path d="M0 0h18l-2 8h-14z" fill="#3a3028"/><path d="M4 0q5-14 10 0" stroke="#3a5a2a" stroke-width="2" fill="none"/><path d="M9 0q-6-10-12-12M9 0q6-12 12-10" stroke="#3a5a2a" stroke-width="1.4" fill="none"/></g>`,
+ pasillo:()=>[24,62,92].map(y=>vBulb(200,y)).join('')+xMotes(170,30,60,120,12,'#fff0c0',.4)+`<g class="xglint" style="animation-duration:13s"><path d="M196 152q4-16 8 0v10h-8z" fill="#e8eef4" opacity=".35"/></g>`+
+  `<g transform="translate(250 210)" stroke="#3a3e44" stroke-width="2" fill="none"><circle cx="0" cy="12" r="10"/><path d="M-8 -14v18h18v-18M10 4l6 8"/></g>`,
+ pabellon:()=>vBulb(160,36)+vBulb(240,36)+xMotes(120,40,160,120,14,'#fff0c0',.35)+xPuff(100,200,'#e8eef4',.25)+xPuff(300,196,'#e8eef4',.2)+
+  xBob(`<path d="M80 208q20-6 40 0" stroke="#d8dce0" stroke-width="2" fill="none"/>`,1,3.5)+xBob(`<path d="M260 210q20-6 40 0" stroke="#d8dce0" stroke-width="2" fill="none"/>`,2,4.2)+
+  `<g stroke="#8a9096" stroke-width="1.2"><path d="M330 150v70M322 220h16M326 150h8"/></g><rect x="328" y="156" width="6" height="10" rx="2" fill="#cfe0e8" opacity=".6"/>`,
+ infantil:()=>vBulb(200,36)+xMoth(280,150,10)+xMotes(250,120,60,60,8)+`<g class="sway" style="transform-origin:150px 86px"><path d="M150 86v14" stroke="#555"/></g>`+
+  `<g transform="translate(90 232)"><g class="xbob" style="animation-duration:2.6s"><path d="M0 0q16 8 32 0" stroke="#6a4a30" stroke-width="2" fill="none"/><path d="M6 -2v-10h20v10M8 -12q-4-8 2-10l4 2" stroke="#8a5a3a" stroke-width="3" fill="none"/></g></g>
+  <g transform="translate(330 236)"><rect width="12" height="10" fill="#6a3a3a"/><rect x="2" y="-6" width="8" height="6" fill="#d8c8a0"/></g>`,
+ galeria:()=>xLeaves(10,'#eef4ff')+xGlint([[60,110],[110,140],[150,120]],'#ffffff')+xMotes(40,60,120,120,10,'#e8f0ff',.4)+vBulb(200,30),
+ cocina:()=>xPuff(200,120,'#e8e8e8',.35)+xPuff(206,116,'#e8e8e8',.3)+xSparks(214,166,10,'#ffb347',14)+xEyes(330,240,'#c8e070',4)+
+  `<g stroke="#6a6a6a" stroke-width="1.6" fill="none">${[110,124,138].map((x,i)=>`<path d="M${x} 70v${14+i*3}"/><circle cx="${x}" cy="${88+i*3}" r="${3+i}" fill="#4a4a4a"/>`).join('')}</g><path d="M100 70h50" stroke="#3a2a1d" stroke-width="3"/>`,
+ capilla:()=>xSparks(176,160,4,'#ffd58a',3)+xSparks(234,160,4,'#ffd58a',3)+xMotes(150,60,110,120,14,'#fff0c0',.45)+`<rect x="186" y="44" width="40" height="160" fill="#ffd58a" opacity=".06" class="xpulse"/>`+
+  `<g>${[0,1,2,3,4].map(i=>`<rect x="${300+i*7}" y="${212-i%2*2}" width="3" height="${8+i%2*2}" fill="#f0e8d0"/><circle cx="${301.5+i*7}" cy="${210-i%2*2}" r="1.6" fill="#ffc46b" class="flick" style="${xD(i,2)}"/>`).join('')}<rect x="296" y="222" width="40" height="4" fill="#3a2a1d"/></g>`,
+ despacho:()=>xMoth(276,172,12)+xMotes(240,140,100,60,10)+`<g transform="translate(160 214)"><rect width="10" height="8" fill="#1a1a2a"/><path d="M5 0l6-14" stroke="#e8e0d0" stroke-width="1"/></g>
+  <g transform="translate(372 70)"><circle r="10" fill="#3a2a1d"/><circle r="7" fill="#e8e0c8"/><path d="M0 0v-5M0 0l3 2" stroke="#222"/></g>`,
+ celda:()=>vBulb(200,30)+xDrips([[140,70],[260,80]])+xPuff(350,160,'#e8eef4',.25)+xMotes(160,60,80,100,10,'#e8f0ff',.35)+`<g class="xglint" style="animation-duration:9s"><path d="M180 248l4-2 4 2-4 1z" fill="#2a3a4a"/></g>`,
+ deposito:()=>vBulb(200,30)+xMotes(100,60,200,140,18,'#e8f4ff',.45)+xPuff(150,200,'#e8f4ff',.2)+xPuff(260,200,'#e8f4ff',.2)+xDrips([[140,64],[260,64],[200,64]],'#cfe0f0')+xGlint([[120,150],[300,140],[200,120]],'#ffffff'),
+ ines:()=>xMotes(60,60,280,180,14,has('tres')?'#cfe0ff':'#fff0c0',.35)+xPuff(200,184,'#e8eef4',.15),
+ ramiro:()=>xBlink([[182,126,7,5],[218,126,7,5]],'#d0ad96',1)+xMotes(60,40,280,180,10,'#fff0c0',.3),
+ lucia:()=>xBlink([[184,126,8,9],[216,126,8,9]],'#e9d4c1',3)+xMotes(260,160,100,80,10,'#ffe8a0',.5),
+ rosalia:()=>xBlink([[185,129,7,5],[215,129,7,5]],'#c98e68',2)+xMotes(60,40,280,180,10,'#ffc08a',.35)+xSparks(330,240,5,'#ff9a5a',10),
+ objeto:()=>S.node==='cruceiro_ver'?xSparks(106,252,4,'#ffd58a',3)+xSparks(181,248,4,'#ffd58a',3)+xSparks(268,252,4,'#ffd58a',3):xMotes(60,40,280,180,12,'#fff0c0',.35),
+ nieve:()=>xLeaves(14,'#eef4ff')+xPuff(220,230,'#eef4ff',.3),
+ alba:()=>xBirds(70,4,'#3a3040',40,.8)+xGlint([[80,220],[160,240],[260,230],[330,236],[120,250]],'#ffffff')+`<path class="smoke" d="M306 96q-4-8 2-14q6-6 0-14" stroke="#e8d8d8" stroke-width="2" fill="none" opacity=".4"/>`,
+};
+STORY_VAL.det=DET_VAL;
 const STORIES=[
  {id:'faro',key:'faro',title:'El Faro de Punta Gris',blurb:'Naufragas en plena tormenta. Un faro apagado y un barco rumbo al arrecife.',meter:'Barco',start:'inicio',
   N:N_FARO,SC:SC_FARO,ITEMS:ITEMS_FARO,SND:SND_FARO,AMB:AMB_FARO,OUT:OUT_FARO,PL:PL_FARO,MAXT:MAXT_FARO,map:MAP_FARO,
