@@ -915,15 +915,14 @@ function setAmb(sc,now){if(!A.ctx||!sc)return;const home=sc==='home',t=A.ctx.cur
   const cur=STORY;storyLayers(cur);const p=val(AMB&&AMB[sc])||cur.sound.def;
   Object.entries(A.L||{}).forEach(([id,L])=>L.forEach((g,i)=>g.gain.setTargetAtTime(id===cur.id?p[i]||0:0,t,k)));
   A.muff.frequency.setTargetAtTime(p[p.length-1],t,k*.6)}
-/* ---- noche de la portada: brisa, grillos, algún ladrido y algún aullido lejanos ---- */
+/* ---- noche de la portada: grillos, algún ladrido y algún aullido lejanos ---- */
 function nightAmb(on,now){const c=A.ctx,t=c.currentTime;
   if(!A.night){A.night=c.createGain();A.night.gain.value=0;A.night.connect(A.out);
     // eco del valle: lo lejano llega con una cola que se repite
     A.nEcho=c.createDelay();A.nEcho.delayTime.value=.42;const fb=c.createGain();fb.gain.value=.3;const ef=c.createBiquadFilter();ef.type='lowpass';ef.frequency.value=900;
     A.nEcho.connect(ef).connect(fb).connect(A.nEcho);ef.connect(A.night);
     A.nFar=c.createBiquadFilter();A.nFar.type='lowpass';A.nFar.frequency.value=1300;A.nFar.connect(A.night);A.nFar.connect(A.nEcho);
-    const br=layer(A.brown,'lowpass',380,.7,.16,.05,.07);br.disconnect();br.connect(A.night);br.gain.value=1;
-    const hi=layer(A.white,'bandpass',2400,.6,.012,.03,.008);hi.disconnect();hi.connect(A.night);hi.gain.value=1;
+    // sin ruido de fondo: el viento y la lluvia son de las historias; aquí solo hay grillos y animales lejanos
     nightLoop(()=>nightCrickets(),900,900);nightLoop(()=>nightBark(),9000,26000);nightLoop(()=>nightHowl(),22000,50000)}
   A.night.gain.cancelScheduledValues(t);A.night.gain.setTargetAtTime(on?1:0,t,on?(now?.3:1):.12)}
 function nightLoop(f,a,b){setTimeout(()=>{try{if(A.on&&!$('home').hidden)f()}catch(e){}nightLoop(f,a,b)},a+Math.random()*(b-a))}
@@ -932,7 +931,7 @@ function nPan(x){const c=A.ctx;if(!c.createStereoPanner)return A.night;const p=c
 function nightCrickets(){const c=A.ctx,now=c.currentTime,end=now+1.1;A.nCr=A.nCr||[{f:4300,pan:-.6,gap:.62,n:3},{f:4750,pan:.5,gap:.81,n:2},{f:5150,pan:.1,gap:1.3,n:4}];
   A.nCr.forEach(k=>{if(!k.out)k.out=nPan(k.pan);if(!k.next||k.next<now)k.next=now+.05+Math.random()*k.gap;
     for(;k.next<end;k.next+=k.gap*(.94+Math.random()*.12)){if(Math.random()<.03)k.next+=2+Math.random()*5;else for(let i=0;i<k.n;i++)cricketPulse(k.next+i*.045,k.f,.022,k.out)}});
-  for(let i=0;i<3;i++)if(Math.random()<.5){const t=now+.05+Math.random()*.8;for(let j=0;j<3;j++)cricketPulse(t+j*.04,3900+Math.random()*1200,.006,A.nFar)}}
+  for(let i=0;i<5;i++)if(Math.random()<.6){const t=now+.05+Math.random()*.8;for(let j=0;j<3;j++)cricketPulse(t+j*.04,3900+Math.random()*1200,.006,A.nFar)}}
 function cricketPulse(t,f,peak,dest){const c=A.ctx,o=c.createOscillator();o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.985,t+.03);
   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.004);g.gain.linearRampToValueAtTime(0,t+.03);o.connect(g).connect(dest);o.start(t);o.stop(t+.04)}
 // un perro lejano: dos o tres ladridos, a veces contestados por otro más lejos
