@@ -106,6 +106,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--bf);ove
 .splash h1{margin:0;font:clamp(44px,11vw,68px)/1.05 "IM Fell English SC",serif;color:#f3e6c8;text-wrap:balance}
 .sgo{min-height:50px;padding:10px 38px;font:600 18px Spectral,serif;letter-spacing:.04em;color:#f3e6c8;background:transparent;border:1px solid var(--amb);border-radius:28px;cursor:pointer;animation:sgl 2.8s ease-in-out infinite alternate}
 .sgo:hover,.sgo:focus-visible{background:color-mix(in srgb,var(--amb) 18%,transparent);outline:none}@keyframes sgl{from{box-shadow:0 0 0 rgba(255,200,120,0)}to{box-shadow:0 0 22px rgba(255,200,120,.28)}}@keyframes sin{from{opacity:0;transform:translateY(8px)}}
+.hsnd{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;color:#f3e6c8;background:rgba(8,14,26,.55);border:1px solid rgba(223,230,240,.28);cursor:pointer;backdrop-filter:blur(2px)}.hsnd:hover,.hsnd:focus-visible{border-color:var(--amb);color:var(--amb);outline:none}
 .hbody h1{margin:0;font:clamp(38px,9vw,52px)/1.05 "IM Fell English SC",serif;color:#f3e6c8;text-wrap:balance}
 .hbody .lead{margin:4px 0 16px;color:var(--mute);font-style:italic}
 .card{display:grid;gap:6px;margin-bottom:12px}
@@ -245,7 +246,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--bf);ove
 <circle cx="300" cy="216" r=".9" fill="#a89c7c" class="hdust" style="animation-delay:-5.1s"/>
 <circle cx="200" cy="240" r=".9" fill="#a89c7c" class="hdust" style="animation-delay:-6.8s"/>
 <!-- luciérnagas --><g transform="translate(62 196)"><g class="hff hfa" style="animation-duration:13s;animation-delay:0s"><g class="hfl" style="animation-duration:4.1s;animation-delay:0.0s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(150 186)"><g class="hff hfb" style="animation-duration:17s;animation-delay:-5s"><g class="hfl" style="animation-duration:3.3s;animation-delay:-2.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(238 206)"><g class="hff hfc" style="animation-duration:15s;animation-delay:-9s"><g class="hfl" style="animation-duration:4.7s;animation-delay:-4.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(322 188)"><g class="hff hfa" style="animation-duration:19s;animation-delay:-3s"><g class="hfl" style="animation-duration:3.7s;animation-delay:-1.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(372 212)"><g class="hff hfb" style="animation-duration:14s;animation-delay:-11s"><g class="hfl" style="animation-duration:5.3s;animation-delay:-5.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(28 170)"><g class="hff hfc" style="animation-duration:21s;animation-delay:-7s"><g class="hfl" style="animation-duration:3.9s;animation-delay:-3.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g></svg></div>
-<div class="hbody"><h1>Cuatro Caminos</h1><p class="lead">Historias ilustradas donde cada decisión abre un camino distinto.</p><button class="cont inst" id="inst" hidden>Instalar el juego</button><div id="list"></div></div>
+<button class="hsnd" id="hsnd" aria-pressed="true"></button><div class="hbody"><h1>Cuatro Caminos</h1><p class="lead">Historias ilustradas donde cada decisión abre un camino distinto.</p><button class="cont inst" id="inst" hidden>Instalar el juego</button><div id="list"></div></div>
 </section>
 <main class="app">
 <section class="view" id="view" aria-label="Lo que ves">
@@ -1122,7 +1123,11 @@ $('mdlg').onclick=e=>{if(e.target.id==='mdlg')closeMap()};
 $('dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};
 
 /* ---------- sonido on/off ---------- */
-function sndUI(){$('snd').textContent='Sonido: '+(A.on?'sí':'no');$('snd').setAttribute('aria-pressed',A.on)}
+// el sonido se activa o se quita con el botón de la barra de la historia o con el altavoz de la portada
+const SPK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".25"/>';
+function sndUI(){$('snd').textContent='Sonido: '+(A.on?'sí':'no');$('snd').setAttribute('aria-pressed',A.on);const h=$('hsnd');h.setAttribute('aria-pressed',A.on);h.setAttribute('aria-label',A.on?'Quitar el sonido':'Activar el sonido');h.title=A.on?'Sonido: sí':'Sonido: no';
+  h.innerHTML=SPK+(A.on?'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>')+'</svg>'}
+$('hsnd').onclick=()=>$('snd').click();
 $('snd').onclick=()=>{A.on=!A.on;try{localStorage.setItem('faro-sonido',A.on?'1':'0')}catch(e){}sndUI();initAudio();if(A.ctx)A.out.gain.setTargetAtTime(A.on?.9:0,A.ctx.currentTime,.2)};
 sndUI();
 // el navegador sólo permite sonar tras un gesto del usuario
