@@ -3865,7 +3865,7 @@ const N_LOV={
  abrir_obs:{img:'observatorio',on:()=>set('obs_abierto'),t:`<p>La llave gira con dificultad. La puerta se abre hacia dentro y sale un aire frío, quieto, que huele a papel y a metal.</p>`,o:()=>N.observatorio.o()},
  /* ---- la cúpula ---- */
  cupula:{img:'cupula',on:lvHub('cupula'),t:()=>`<p>La cúpula. El gran telescopio apunta por la ranura abierta directamente a la estrella. ${has('telescopio_listo')?'En su ocular brilla la lente negra.':'Le falta la montura del objetivo.'} El escritorio de tu tío está cubierto de papeles. No hay nadie. Pero la silla está caliente.</p>`,
-  o:()=>[has('diario')||has('diario_completo')?['Mirar por el telescopio','telescopio_ir']:['Revisar el escritorio','escritorio'],has('montura_rota')||has('montura')||has('lente_montada')||has('telescopio_listo')?['Revisar el escritorio','escritorio']:['Examinar el telescopio','telescopio_ex'],lvInv,['Bajar y salir','observatorio']]},
+  o:()=>[has('diario')||has('diario_completo')?['Mirar por el telescopio','telescopio_ir']:['Revisar el escritorio','escritorio'],has('montura_rota')||has('montura')||has('lente_montada')||has('telescopio_listo')?(has('diario')||has('diario_completo')?['Revisar el escritorio','escritorio']:['Mirar por el telescopio','telescopio_ir']):['Examinar el telescopio','telescopio_ex'],lvInv,['Bajar y salir','observatorio']]},
  escritorio:{img:'cupula',on:()=>{if(!has('diario_completo'))set('diario');lvMiedo(1)()},t:()=>`<p>En el escritorio: cálculos que se van volviendo dibujos, dibujos que se van volviendo garabatos, y en el centro el <b>diario</b> de tu tío${has('diario_completo')?', que ya llevas tú':''}. Al final, una fecha: 31 de octubre. Mañana. No: esta noche, a medianoche.</p>`,o:()=>N.cupula.o()},
  telescopio_ex:{img:'cupula',on:()=>{set('montura_rota');S.f.ver='montura_rota'},t:`<p>El telescopio de tu tío, un refractor alemán. La montura del objetivo está rota por la mitad, como si algo hubiera empujado desde fuera. Te llevas la <b>montura rota</b>.</p>`,o:()=>N.cupula.o()},
  lente_sin:{img:'cupula',t:`<p>La lente no encaja sin montura. Se te resbala de los dedos y la coges al vuelo, por poco.</p>`,o:()=>N.cupula.o()},
@@ -4225,6 +4225,34 @@ const DET_WEST={
  objeto:()=>xMotes(60,40,280,180,12,'#ffe6b0',.4),
 };
 STORY_WEST.det=DET_WEST;
+// La estrella de Valdecielo: detalles animados
+const lvGlyph=(x,y,i=0)=>`<g transform="translate(${x} ${y})"><g class="xpuff" style="animation-duration:6s;${xD(i+x,6)}"><path d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z" fill="${LVV}" opacity=".8"/></g></g>`;
+const lvLant=(x,y,i=0)=>`<g class="xbird" style="animation-duration:${40+i*6}s;${xD(i*11,40)}"><g transform="translate(0 ${y})"><g class="xbob" style="animation-duration:1.4s"><circle r="5" fill="#ffd58a" opacity=".25"/><circle r="1.6" fill="#ffd58a"/></g></g></g>`;
+const lvLid=(sk,i)=>xBlink([[180,124,8.5,7.5],[220,124,8.5,7.5]],sk,i);
+const lvFog=(y,o=.12)=>[0,1].map(i=>`<ellipse class="drift" style="animation-duration:${60+i*40}s" cx="${200+i*160}" cy="${y+i*10}" rx="200" ry="14" fill="#9ab0a0" opacity="${o}"/>`).join('');
+const DET_LOV={
+ plaza:()=>xBirds(50,2,'#05080a',40,.7)+[[38,150],[234,160]].map(([x,y],i)=>xWinFl(x,y,10,10,'#ffc46b',.3)).join('')+`<path class="smoke" d="M80 100q-4-8 2-14q6-6 0-14" stroke="#7a8a80" stroke-width="2.4" fill="none" opacity=".2"/>`+lvFog(200)+xLeaves(5,'#4a3a2a')+(lvK()>.4?lvGlyph(300,60,1)+lvGlyph(320,80,2):''),
+ fonda:()=>xSparks(44,172,8,'#ffb347',8)+xMotes(150,60,120,100,12,'#ffe6b0',.4)+xMoth(214,70,14)+nSmoke(300,150,.12)+`<g transform="translate(70 50)"><g class="swing" style="animation-duration:1s"><path d="M0 0v20" stroke="#8a7a5a" stroke-width="1.2"/><circle cy="22" r="3" fill="#c8a040"/></g></g>`,
+ cuarto:()=>xMotes(240,60,60,60,8,'#d8c8ff',.4)+xSparks(214,140,3,'#ffd58a',2)+xDrips([[230,70],[250,72]],'#9ab6c8')+`<rect x="226" y="60" width="66" height="60" fill="${LVV}" opacity=".06" class="xpulse"/>`,
+ iglesia:()=>xSparks(250,116,3,'#ff5a3a',3)+xMotes(150,40,120,140,14,'#ffe6b0',.4)+`<rect x="190" y="40" width="40" height="170" fill="#ffd58a" opacity=".05" class="xpulse"/>`,
+ cripta:()=>has('candil_encendido')?xMotes(80,80,240,140,16,'#ffe6b0',.4)+xDrips([[120,40],[280,40],[200,30]],'#9ab6c8')+[[100,100],[300,120],[180,90]].map(([x,y],i)=>lvGlyph(x,y,i)).join(''):`<g class="xglint" style="animation-duration:9s">${xEyes(200,140,LVV,8)}</g>`,
+ herreria:()=>xSparks(276,166,16,'#ffb347',22)+xSparks(276,166,6,'#ffe08a',10)+`<circle cx="276" cy="166" r="50" fill="#ff8a2a" opacity=".1" class="xpulse"/>`+nSmoke(276,130,.2),
+ valle:()=>xBirds(70,2,'#05080a',40,.7)+lvFog(190,.15)+lvLant(200,1)+lvLant(206,2)+lvLant(212,3)+`<path class="smoke" d="M258 112q-4-8 2-14q6-6 0-14" stroke="#7a8a80" stroke-width="2" fill="none" opacity=".2"/>`,
+ observatorio:()=>xBirds(60,0)+lvFog(214,.15)+xLeaves(6,'#4a3a2a')+`<g transform="translate(250 106)"><g class="swing" style="animation-duration:4s"><path d="M0 0l8 2" stroke="#9a9a9a" stroke-width="1"/></g></g>`+xGlint([[268,124,3]],'#e8e0ff'),
+ cupula:()=>xMotes(150,40,160,180,18,'#d8c8ff',.45)+`<g transform="translate(60 150)">${[0,1,2].map(i=>`<g class="xbob" style="animation-duration:${2+i}s"><rect x="${i*12}" y="-12" width="8" height="10" fill="#e8e0c8" transform="rotate(${-8+i*6})"/></g>`).join('')}</g>`+(has('telescopio_listo')?`<circle cx="302" cy="40" r="10" fill="${LVV}" opacity=".2" class="xpulse"/>`:'')+(S.node==='ritual'||S.node==='recitar'?[0,1,2,3,4].map(i=>lvGlyph(80+i*60,140,i)).join(''):''),
+ robledal:()=>lvLant(150,0)+lvLant(160,2)+lvLant(140,4)+lvFog(220,.18)+xEyes(80,150,'#c8e070',4)+xLeaves(8,'#4a3a2a')+`<circle cx="200" cy="160" r="26" fill="${LVV}" opacity=".1" class="xpulse"/>`+(lvK()>.3?lvGlyph(200,140,3):''),
+ mina:()=>has('candil_encendido')?xDrips([[150,60],[260,70],[200,50]],'#9ab6c8')+xMotes(120,80,180,140,12,'#ffe6b0',.35)+(has('mina_abierta')?[0,1,2].map(i=>lvGlyph(196+i*8,150-i*10,i)).join(''):''):xEyes(200,150,LVV,6)+xDrips([[200,80]],'#9ab6c8'),
+ curandera:()=>xPuff(200,134,'#d8d8c8',.3)+xPuff(206,130,'#d8d8c8',.25)+xSparks(200,148,6,'#ffb347',8)+xMoth(200,110,16)+xGlint([[278,120,4]],'#ffffff'),
+ abismo:()=>[0,1,2,3,4,5].map(i=>lvGlyph(60+i*56,200-i%2*60,i)).join('')+`<ellipse class="xblink" style="animation-duration:7s" cx="198" cy="129" rx="40" ry="22" fill="#0a0410"/>`+xMotes(0,0,400,260,20,'#d8c8ff',.4),
+ benigna:()=>(S.node==='final_culto'||S.node==='benigna_acusa'?'':lvLid('#d8b898',1))+xSparks(330,240,4,'#ffb347',10),
+ ezequiel:()=>xSparks(330,200,3,'#ffd58a',3)+xGlint([[186,124],[226,124]],'#fff'),
+ fermin:()=>lvLid('#b08060',2)+xSparks(350,240,8,'#ffb347',16),
+ ausenda:()=>lvLid('#c8a080',3)+xPuff(330,220,'#d8d8c8',.25),
+ telmo:()=>lvLid('#e0c0a0',4)+xLeaves(5,'#4a3a2a'),
+ tomas:()=>(has('tomas_salvado')?lvLid('#b8c0c8',1):'')+[0,1,2].map(i=>lvGlyph(80+i*120,220-i%2*40,i)).join('')+xMotes(0,0,400,260,16,'#d8c8ff',.4),
+ objeto:()=>xMotes(60,40,280,180,12,'#d8c8ff',.35),
+};
+STORY_LOV.det=DET_LOV;
 const STORIES=[
  {id:'faro',key:'faro',title:'El Faro de Punta Gris',blurb:'Naufragas en plena tormenta. Un faro apagado y un barco rumbo al arrecife.',meter:'Barco',start:'inicio',
   N:N_FARO,SC:SC_FARO,ITEMS:ITEMS_FARO,SND:SND_FARO,AMB:AMB_FARO,OUT:OUT_FARO,PL:PL_FARO,MAXT:MAXT_FARO,map:MAP_FARO,
