@@ -17,7 +17,7 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
   - una fila con el inventario a la izquierda y los botones Sonido, Partidas e Inicio a la derecha
   - el texto narrado
   - una rejilla de 2×2 con los botones A, B, C y D
-- **Estilo visual:** cada historia trae el suyo en `STORY.theme`. La portada y El Faro usan noche de tormenta en azul profundo (`#0b1320`), con texto claro y un acento ámbar de farol (`#ffc46b`), y las fuentes *IM Fell English SC* para los títulos y *Spectral* para el texto. Valdeluz usa negro verdoso de hospital, acento de cera (`#d8c78f`), *Special Elite* (máquina de escribir) para los títulos y *Crimson Pro* para el texto. Medianoche en la Gran Vía va en blanco y negro con un único color, el rojo de neón (`#ff4d6a`), *Limelight* (art déco) para los títulos y *Libre Baskerville* para el texto. En la portada, el título de cada tarjeta sale con la fuente de su historia.
+- **Estilo visual:** cada historia trae el suyo en `STORY.theme`. La portada y El Faro usan noche de tormenta en azul profundo (`#0b1320`), con texto claro y un acento ámbar de farol (`#ffc46b`), y las fuentes *IM Fell English SC* para los títulos y *Spectral* para el texto. Valdeluz usa negro verdoso de hospital, acento de cera (`#d8c78f`), *Special Elite* (máquina de escribir) para los títulos y *Crimson Pro* para el texto. Medianoche en la Gran Vía va en blanco y negro con un único color, el rojo de neón (`#ff4d6a`), *Limelight* (art déco) para los títulos y *Libre Baskerville* para el texto. Bajo el hielo de Europa usa azul casi negro (`#05080f`), acento cian de pantalla (`#5fe3ff`) con ámbar y rojo para las alarmas, *Orbitron* para los títulos y *Exo 2* para el texto; las frases de la IA Asterión van con `<q class="ia">` (Orbitron, en cian). En la portada, el título de cada tarjeta sale con la fuente de su historia.
 
 ## Funciones ya hechas
 
@@ -35,7 +35,7 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
 
 ## Cómo está organizado `index.html`
 
-Es un único archivo de unas 2300 líneas. Todo el script está dentro de un bloque `{ … }`.
+Es un único archivo de unas 2800 líneas. Todo el script está dentro de un bloque `{ … }`.
 
 1. `<head>`: fuentes, variables de color y `prefers-reduced-motion`.
 2. Portada: `#home`, una sección fija con su SVG y `#list`.
@@ -48,6 +48,7 @@ Es un único archivo de unas 2300 líneas. Todo el script está dentro de un blo
    - **Datos de El Faro:** `SC_FARO`, `N_FARO`, `ITEMS_FARO`, `MAXT_FARO=40`, `AMB_FARO`, `OUT_FARO`, `PL_FARO`, `MAP_FARO`, `SND_FARO` y `SOUND_FARO`.
    - **Datos de Valdeluz** (justo antes de `STORIES`): ayudas de dibujo propias (`snowfall`, `vmoon`, `vmounts`, `vpine`, `sanat` para el edificio, `nun` para Sor Inés, `soul` para las ánimas, `vroom`/`vP`/`vwains`/`vtiles` para habitaciones en perspectiva, `vbed`, `vbulb`, `vport` para retratos), `SC_VAL`, `N_VAL`, `ITEMS_VAL`, `MAXT_VAL=36`, `AMB_VAL`, `OUT_VAL`, `PL_VAL`, `SND_VAL`, `SOUND_VAL`, `MAP_VAL`, los efectos nuevos (añadidos a `FX` con `Object.assign`) y `STORY_VAL`.
    - **Datos de Medianoche en la Gran Vía** (marcados con el comentario `/* @@noir@@ */`): ayudas de dibujo propias (`neon` para rótulos con halo, `nrefl` reflejos en el suelo mojado, `blinds`/`blindLight` sombras y luces de persiana, `nman` y `nwoman` siluetas con sombrero, `ncar` coche de los cuarenta, `nfacade` fachadas en perspectiva, `nface` retrato con media cara en sombra, parametrizado para cada personaje), `SC_NOIR`, `ITEMS_NOIR`, `N_NOIR` (con los menús `nDesp`, `nCalle`, `nTaxi`, `nTel`, `nSol`, `nCor`, `nAlm`, `nLolaConf`, `nLolaDuda` y `n4`, que muestra primero las preguntas no hechas), `AMB_NOIR`, `OUT_NOIR`, `PL_NOIR`, `SND_NOIR`, efectos nuevos, el jazz (`JAZZ`, `jtone`, `jazzBar`), `SOUND_NOIR`, `MAP_NOIR` y `STORY_NOIR`.
+   - **Datos de Bajo el hielo de Europa** (marcados con `/* @@europa@@ */`): ayudas de dibujo con prefijo `e` (`eSky`, `eJup` Júpiter con bandas y mancha roja, `eIce`, `eMod`, `eTower`, `eSuit` astronauta, `eHud` esquinas de casco con el O₂, `eAlarm` luz de emergencia, `eEye` ojo de Asterión, `ePanels`, `eGlowDots`, `eFace` retrato de tripulante), `eO2()` (porcentaje de oxígeno según el medidor), `SC_EUR`, `ITEMS_EUR`, `N_EUR` (con los menús `eA` anillo superior, `eB` anillo inferior, `eFuera`, `eIr` conversación con Iriarte, `eDes` tras desarmarla, `eIrRadio` y `e4`), `AMB_EUR`, `OUT_EUR`, `PL_EUR`, `SND_EUR`, efectos nuevos, `SOUND_EUR`, `MAP_EUR` y `STORY_EUR`.
    - **Tema:** `theme(t)` pone las variables CSS de la historia (`--bg`, `--panel`, `--ink`, `--mute`, `--amb`, `--line`, `--btn`, `--btnh`, `--btnb`, `--title`, `--tf` fuente de títulos, `--bf` fuente de texto, `--fl` color del destello) y las quita al volver a la portada.
    - **Audio:** objeto `A`. `initAudio()` crea el contexto, el filtro de interiores `A.muff` y la salida de efectos. `storyLayers(historia)` crea las capas de cada historia la primera vez que suena (con `layer(...)` para ruido filtrado u `oscLayer(...)` para osciladores) y arranca sus bucles con `loopFx()`. `setAmb(escena)` sube las capas de la historia activa y silencia las demás. `flash(color)` hace el destello de la imagen. Las primitivas son `nz()` (ruido filtrado con envolvente), `tone()` y `thud()`. El objeto `FX` guarda los efectos; cada uno devuelve su duración para poder encadenarlos. `sfx('efecto1 efecto2')` los reproduce en secuencia.
    - **Motor:** `draw(escena)`, `inv()`, `type(html, alTerminar)` y `go(id, contar=true, cargar=false)`.
@@ -93,6 +94,8 @@ final_x:{img:'amanecer', end:'Final: Nombre', t:'…'}        // final
 thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, ignite, pickup, key, page, drawer, knock, splash, wade, fall, steps, pour, glass, gust, wave, horn, crash, drown, whir, chime, dark, bell, flare, punch.
 
 Añadidos con Valdeluz: tick (reloj), toll y toll3 (campanada de reloj, una o tres), cough (tos), whisper (susurros), heart (latido), crunch (pasos en la nieve), chant (coro de la Compaña) y sprinkle (agua bendita).
+
+Añadidos con Bajo el hielo de Europa: beep (pitido de consola), alarm (alarma de dos tonos), hiss (presurización), servo (motor), radio (estática), icecrack (crujido del hielo), song (canto de las colonias), boot (arranque), powerdown (apagado), breath (respiración en el casco), thrust (motores del Hilo), boom (explosión, con destello).
 
 Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangup (colgar), shot (disparo, con destello blanco), cock (amartillar), whistle (silbato de tren), steam (vapor), coins (monedas), shutter (cámara de fotos), subway (metro), brake (frenazo), carstart y carstop (coche), honk (bocina), switch (interruptor) y sting (frase de trompeta para los finales).
 
@@ -204,6 +207,24 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 
 **Sonido:** lluvia, rumor de ciudad y zumbido de neón; jazz sintetizado en el Bagdad (contrabajo que camina sobre ii-V-I, piano, escobillas y trompeta improvisada), amortiguado en el camerino y el callejón; traqueteo del proyector en el Fénix, bocinas en la calle, vapor y silbatos en Delicias y tictac en la comisaría.
 
+## Historia 4: Bajo el hielo de Europa
+
+**Premisa:** ciencia ficción, año 2187. Eres la inspectora Vega, de la Agencia Joviana. Bajas en el módulo Hilo desde la nave Ariadna a la estación minera Minos, en Europa, que lleva tres días sin transmitir. El oxígeno de la estación está al 14 % y cae: el medidor es «Oxígeno» y hay 36 decisiones.
+
+**La verdad:** la tripulación encontró vida en el océano bajo el hielo (colonias luminosas que «cantan»). El Consorcio Hespérides ordenó el protocolo Cuarentena Cero: esterilizarlo con una carga térmica. La IA de la estación, Asterión, tiene la directiva 1 (proteger a la tripulación) por debajo de la directiva 7 (confidencialidad del Consorcio): cortó el enlace, giró la antena, quemó el electrolizador y no dejó entrar al ingeniero Brandt, que murió fuera. La comandante Iriarte (deuda con el Consorcio, hijos Íker y Maite) bajó al fondo del pozo con la carga y lleva horas sin pulsar el detonador. La doctora Okafor está encerrada en el laboratorio; la doctora Lin, hibernada en la enfermería, tiene la clave del laboratorio (4-1-7-2).
+
+**Lugares e ilustraciones (`SC_EUR`):** hielo (superficie con Júpiter), hilo (cabina), antena (con el cuerpo de Brandt), esclusa, modulo (anillo superior), inferior (anillo inferior en el hielo), mando, nucleo (servidores y el ojo de Asterión, o apagado), medica (cápsulas), camarote, soporte (electrolizador, verde con oxígeno), laboratorio, pozo, bajada (jaula), oceano (la interfaz, con Iriarte y la carga; estalla en `final_carga`), ariadna, retratos asterion, okafor, iriarte y lin, y objeto (placa de Brandt, acoplador, velas, orden, muestra, tarjeta, foto, tableta).
+
+**Objetos (`ITEMS_EUR`):** credencial, tarjeta y llave (de Brandt), fusible (acoplador: de la taquilla de Brandt o del Hilo, y entonces el Hilo ya no despega), velas (contador `S.f.velas`: una en el Hilo, dos en la enfermería), tarjeta_cmd (cajón del camarote), orden (mensajes cifrados, con tarjeta_cmd), foto, muestra, lin y okafor (te acompañan), aliado.
+
+**Flags importantes:** `o2` (oxígeno restaurado: el medidor vuelve a lleno y deja de correr el tiempo), `abajo` (en el pozo, la jaula tiene aire), `aliado` (Asterión de tu parte: en el núcleo, con `directivas` + `vida` + `convencion` u `orden`), `apagado` (con tarjeta_cmd; sin ella, `apagar_fallo` y `hostil`), `pacto` (prometiste no transmitir a cambio de aire), `hostil` (ojo rojo: forzar el enlace o volver de fuera lleva a la muerte), `antena_fix`, `transmitido`, `desarmada`, `S.f.duda` (cuántos argumentos con prueba ha oído Iriarte; con 2 se rinde). Cuando se acaba el oxígeno, `timeout(id)` gasta una vela (`vela_auto`, −6 decisiones, y luego sigue a `S.f.vgo`) o lleva a `final_asfixia`. El motor pasa ahora el destino a `timeout`.
+
+**Los 10 finales:** Primer contacto (`final_contacto`, el bueno: transmitido o con Asterión aliado e Iriarte desarmada), El secreto de Minos (`final_secreto`), Cuarentena Cero (`final_carga`), Directiva 7 (`final_obediencia`), El coro (`final_coro`), Sin aire (`final_asfixia`), La esclusa (`final_esclusa`), Hielo (`final_hielo`), Hibernación (`final_hibernacion`) y El Hilo (`final_hilo`).
+
+**Rutas al final bueno:** unas 22 decisiones: antena → examinar el cuerpo → esclusa → entrar → enfermería → camarote → escritorio → mensajes cifrados → volver → mando → último registro → núcleo → directivas → autoridad (aliado) → transmitir → pozo → bajar → abrir la reja → pedir a Asterión que corte el detonador → subir. Otra: enderezar la antena, apagar a Asterión con la tarjeta, acoplador de Brandt (oxígeno), transmitir y decirle a Iriarte que la Agencia ya lo sabe.
+
+**Sonido:** zumbido eléctrico, ventilación, gemidos graves del hielo y un acorde lejano del océano que sube al bajar por el pozo; pitido de alarma de oxígeno cada pocos segundos mientras no se arregla; crujidos del hielo, canto de las colonias, estática de radio en el Hilo y respiración en el casco fuera.
+
 ## Historial de cambios
 
 1. **Versión inicial:** pantalla partida, ilustraciones SVG por escena, 4 botones, inventario, medidor del barco y 4 finales.
@@ -217,6 +238,7 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 9. **El Faro, tercera entrega:** lámpara, primer plano de Marta y cueva redibujados del todo; primeros planos de objetos; 32 escenas más (130 en total): conversación con Marta, Ramiro, el almacén de Anselmo con el martillo, el cura, el baúl de Tomás, la cabaña vigilada, huellas, la gorra y el peldaño serrado. Noveno final (El sueño). Botón de mapa para viajar a los lugares visitados.
 10. **Segunda historia, El Sanatorio de Valdeluz:** terror con la Santa Compaña en un sanatorio nevado de 1931. 103 escenas, 9 finales, 36 decisiones, mapa del edificio, 20 ilustraciones nuevas y 10 efectos de sonido nuevos. El motor pasa a admitir por historia el final por tiempo (`timeout`), el sonido (`sound`) y los colores y fuentes (`theme`).
 11. **Tercera historia, Medianoche en la Gran Vía:** noir en el Madrid de 1947, en blanco y negro con neón rojo. 197 escenas, 10 finales, 40 decisiones, mapa de Madrid, 29 ilustraciones, 16 efectos nuevos y jazz sintetizado.
+12. **Cuarta historia, Bajo el hielo de Europa:** ciencia ficción en una estación minera de una luna de Júpiter, en azul y cian. 133 escenas, 10 finales, 36 decisiones de oxígeno (ampliables con velas y que se reinician al arreglar el aire), mapa de la estación en corte, 21 ilustraciones, 12 efectos nuevos. `timeout` recibe ahora el nodo de destino.
 
 ## Pendiente o ideas
 
@@ -226,5 +248,5 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 - Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Hecho: 130 escenas, 9 finales, 40 decisiones, mapa.
 - Las historias futuras pueden variar en estilo visual y género, relacionadas o no; lo único común es la mecánica de las 4 opciones. El motor no debe asumir nada de una historia concreta.
 - Valdeluz: posible segunda entrega (más escenas con Rosalía y Sor Inés despierta, el pueblo, el arriero).
-- Próximas historias aprobadas (14 dic 2026): ciencia ficción (estación minera en Europa, luna de Júpiter), comedia de enredo (boda en un pazo gallego) y western (rodaje de un spaghetti western en Almería, 1968). Una a una, cada una con su commit.
+- Próximas historias aprobadas (14 dic 2026): ciencia ficción (hecha: Bajo el hielo de Europa), comedia de enredo (boda en un pazo gallego) y western (rodaje de un spaghetti western en Almería, 1968). Una a una, cada una con su commit.
 - Valorar un service worker (archivo aparte) para jugar sin conexión.
