@@ -926,29 +926,48 @@ function nightAmb(on,now){const c=A.ctx,t=c.currentTime;
     // eco del valle: lo lejano llega con una cola que se repite
     A.nEcho=c.createDelay();A.nEcho.delayTime.value=.42;const fb=c.createGain();fb.gain.value=.3;const ef=c.createBiquadFilter();ef.type='lowpass';ef.frequency.value=900;
     A.nEcho.connect(ef).connect(fb).connect(A.nEcho);ef.connect(A.night);
-    A.nFar=c.createBiquadFilter();A.nFar.type='lowpass';A.nFar.frequency.value=1300;A.nFar.connect(A.night);A.nFar.connect(A.nEcho);
-    // sin ruido de fondo: el viento y la lluvia son de las historias; aquí solo hay grillos y animales lejanos
-    nightLoop(()=>nightCrickets(),900,900);nightLoop(()=>nightBark(),9000,26000);nightLoop(()=>nightHowl(),22000,50000)}
+    A.nFar=c.createBiquadFilter();A.nFar.type='lowpass';A.nFar.frequency.value=1800;A.nFar.connect(A.night);A.nFar.connect(A.nEcho);
+    // los grillos lejanos pierden brillo pero conservan su tono
+    A.nDist=c.createBiquadFilter();A.nDist.type='lowpass';A.nDist.frequency.value=5200;A.nDist.connect(A.night);
+    // brisa muy ligera, con rachas suaves que suben y bajan (el viento fuerte es de las historias)
+    const bs=c.createBufferSource();bs.buffer=A.white;bs.loop=true;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=350;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;A.nBz=c.createGain();A.nBz.gain.value=.012;bs.connect(hp).connect(lp).connect(A.nBz).connect(A.night);bs.start();A.nBzF=lp;
+    // trino continuo de grillos de árbol, muy lejos, que se hincha y se apaga despacio
+    const tg=c.createGain();tg.gain.value=0;const am=c.createGain();am.gain.value=.5;const amo=c.createOscillator();amo.frequency.value=41;const amg=c.createGain();amg.gain.value=.5;amo.connect(amg).connect(am.gain);amo.start();
+    [3480,3512].forEach(f=>{const o=c.createOscillator();o.frequency.value=f;o.connect(am);o.start()});am.connect(tg).connect(A.nDist);A.nTr=tg;
+    nightLoop(()=>nightCrickets(),900,900);nightLoop(()=>nightBark(),10000,28000);nightLoop(()=>nightHowl(),24000,55000)}
   A.night.gain.cancelScheduledValues(t);A.night.gain.setTargetAtTime(on?1:0,t,on?(now?.3:1):.12)}
 function nightLoop(f,a,b){setTimeout(()=>{try{if(A.on&&!$('home').hidden)f()}catch(e){}nightLoop(f,a,b)},a+Math.random()*(b-a))}
-function nPan(x){const c=A.ctx;if(!c.createStereoPanner)return A.night;const p=c.createStereoPanner();p.pan.value=x;p.connect(A.night);return p}
-// tres grillos cerca, cada uno con su tono, su ritmo y su sitio; y un coro lejano
-function nightCrickets(){const c=A.ctx,now=c.currentTime,end=now+1.1;A.nCr=A.nCr||[{f:4300,pan:-.6,gap:.62,n:3},{f:4750,pan:.5,gap:.81,n:2},{f:5150,pan:.1,gap:1.3,n:4}];
+function nPan(x,dest){const c=A.ctx;if(!c.createStereoPanner)return dest||A.night;const p=c.createStereoPanner();p.pan.value=x;p.connect(dest||A.night);return p}
+// cada segundo: rachas de la brisa, el trino lejano, tres grillos cerca (cada uno con su tono, su ritmo y su sitio) y otros más lejos
+function nightCrickets(){const c=A.ctx,now=c.currentTime,end=now+1.1;
+  if(Math.random()<.35){const r=Math.random();A.nBz.gain.setTargetAtTime(.008+r*r*.03,now,1.4);A.nBzF.frequency.setTargetAtTime(900+r*900,now,1.4)}
+  if(Math.random()<.2)A.nTr.gain.setTargetAtTime(Math.random()<.3?0:.003+Math.random()*.005,now,3);
+  A.nCr=A.nCr||[{f:4350,pan:-.55,gap:.58,n:4,v:.045},{f:4720,pan:.5,gap:.74,n:3,v:.035},{f:5050,pan:.1,gap:1.05,n:5,v:.024}];
   A.nCr.forEach(k=>{if(!k.out)k.out=nPan(k.pan);if(!k.next||k.next<now)k.next=now+.05+Math.random()*k.gap;
-    for(;k.next<end;k.next+=k.gap*(.94+Math.random()*.12)){if(Math.random()<.03)k.next+=2+Math.random()*5;else for(let i=0;i<k.n;i++)cricketPulse(k.next+i*.045,k.f,.022,k.out)}});
-  for(let i=0;i<5;i++)if(Math.random()<.6){const t=now+.05+Math.random()*.8;for(let j=0;j<3;j++)cricketPulse(t+j*.04,3900+Math.random()*1200,.006,A.nFar)}}
-function cricketPulse(t,f,peak,dest){const c=A.ctx,o=c.createOscillator();o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.985,t+.03);
-  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.004);g.gain.linearRampToValueAtTime(0,t+.03);o.connect(g).connect(dest);o.start(t);o.stop(t+.04)}
-// un perro lejano: dos o tres ladridos, a veces contestados por otro más lejos
-function nightBark(){const c=A.ctx,t=c.currentTime+.1,n=1+Math.floor(Math.random()*3),f=380+Math.random()*160,pan=Math.random()*1.6-.8;
-  for(let i=0;i<n;i++)bark(t+i*(.32+Math.random()*.12),f*(1+Math.random()*.06),.07,pan);
-  if(Math.random()<.3){const f2=f*(.8+Math.random()*.4);for(let i=0;i<2;i++)bark(t+2.2+Math.random()+i*.38,f2,.035,-pan)}}
-function bark(t,f,peak,pan){const c=A.ctx,out=c.createGain();out.gain.value=1;out.connect(A.nFar);
-  if(c.createStereoPanner){out.disconnect();const p=c.createStereoPanner();p.pan.value=pan;out.connect(p).connect(A.nFar)}
-  const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.85,t);o.frequency.linearRampToValueAtTime(f*1.15,t+.03);o.frequency.exponentialRampToValueAtTime(f*.6,t+.14);
-  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2.2;bp.Q.value=1.4;const g=c.createGain();
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(bp).connect(g).connect(out);o.start(t);o.stop(t+.2);
-  nz(t,.08,{type:'bandpass',f:f*3,q:1.5,peak:peak*.45,a:.006,dest:out})}
+    for(;k.next<end;k.next+=k.gap*(.96+Math.random()*.08)){if(Math.random()<.025){k.next+=2+Math.random()*6;continue}
+      chirp(k.next,k.f*(1+(Math.random()-.5)*.006),k.n,k.v*(.75+Math.random()*.25),k.out)}});
+  A.nFc=A.nFc||[-.9,-.3,.35,.85].map(p=>({pan:p,f:3900+Math.random()*1300,gap:.5+Math.random()*.6}));
+  A.nFc.forEach(k=>{if(!k.out)k.out=nPan(k.pan,A.nDist);if(!k.next||k.next<now)k.next=now+Math.random()*k.gap;
+    for(;k.next<end;k.next+=k.gap*(.95+Math.random()*.1))if(Math.random()<.85)chirp(k.next,k.f,3,.009+Math.random()*.007,k.out)})}
+// un chirrido de grillo: 3 a 5 golpes de unos 16 ms con la nota cayendo un poco y un armónico débil
+function chirp(t,f,n,peak,dest){const c=A.ctx,o=c.createOscillator(),h=c.createOscillator(),g=c.createGain(),hg=c.createGain(),syl=.016,gap=.021,dur=n*(syl+gap);
+  o.frequency.setValueAtTime(f,t);h.frequency.setValueAtTime(f*2,t);hg.gain.value=.12;g.gain.setValueAtTime(0,t);
+  for(let i=0;i<n;i++){const s=t+i*(syl+gap),p=peak*(i===0?.7:i===n-1?.8:1);o.frequency.setValueAtTime(f,s);o.frequency.linearRampToValueAtTime(f*.975,s+syl);h.frequency.setValueAtTime(f*2,s);h.frequency.linearRampToValueAtTime(f*1.95,s+syl);
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(p,s+.003);g.gain.linearRampToValueAtTime(p*.6,s+syl-.003);g.gain.linearRampToValueAtTime(0,s+syl)}
+  o.connect(g);h.connect(hg).connect(g);g.connect(dest);o.start(t);h.start(t);o.stop(t+dur+.02);h.stop(t+dur+.02)}
+// un perro lejano: una tanda irregular de ladridos, a veces contestada por otro más lejos
+function nightBark(){const c=A.ctx,f=210+Math.random()*120,pan=Math.random()*1.6-.8;let t=c.currentTime+.1;const n=2+Math.floor(Math.random()*4);
+  for(let i=0;i<n;i++){bark(t,f*(1+(Math.random()-.5)*.08),.05*(.8+Math.random()*.3),pan);t+=Math.random()<.3?.22+Math.random()*.08:.45+Math.random()*.5}
+  if(Math.random()<.35){const f2=f*(.75+Math.random()*.5);t+=.8+Math.random()*1.5;for(let i=0;i<2+Math.floor(Math.random()*2);i++){bark(t,f2,.022,-pan*.8);t+=.5+Math.random()*.4}}}
+// ladrido: cuerdas vocales (diente de sierra con temblor) por tres formantes, golpe de aire al empezar y cola corta
+function bark(t,f,peak,pan){const c=A.ctx,out=nPan(pan,A.nFar),d=.15+Math.random()*.07,mix=c.createGain();mix.gain.value=1;
+  const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.9,t);o.frequency.linearRampToValueAtTime(f*1.25,t+.035);o.frequency.exponentialRampToValueAtTime(f*.7,t+d);
+  const j=c.createOscillator();j.frequency.value=33+Math.random()*20;const jg=c.createGain();jg.gain.value=f*.06;j.connect(jg).connect(o.frequency);
+  o.connect(mix);const nb=c.createBufferSource();nb.buffer=A.white;const ng=c.createGain();ng.gain.value=.35;nb.connect(ng).connect(mix);
+  const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.012);g.gain.setValueAtTime(peak,t+.04);g.gain.exponentialRampToValueAtTime(peak*.35,t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  g.connect(out);[[550,3,1],[1150,5,.7],[2300,6,.3]].forEach(([fr,q,v])=>{const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(fr*.85,t);bp.frequency.linearRampToValueAtTime(fr,t+.04);bp.Q.value=q;const bg=c.createGain();bg.gain.value=v*3;mix.connect(bp).connect(bg).connect(g)});
+  o.start(t);j.start(t);nb.start(t,Math.random()*3);o.stop(t+d+.05);j.stop(t+d+.05);nb.stop(t+d+.05)}
 // un aullido lejano que sube, se sostiene y cae; a veces se le une otro
 function nightHowl(){const t=A.ctx.currentTime+.1,f=300+Math.random()*80,pan=Math.random()*1.4-.7;howl(t,f,2.6+Math.random()*1.4,.05,pan);
   if(Math.random()<.4)howl(t+1.2+Math.random()*.8,f*1.26,2.2+Math.random(),.03,-pan*.6)}
