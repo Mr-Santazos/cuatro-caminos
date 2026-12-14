@@ -1,6 +1,6 @@
 # Contexto Cuatro Caminos
 
-Contexto acumulado del desarrollo hasta el 8 de diciembre de 2026.
+Contexto acumulado del desarrollo hasta el 14 de diciembre de 2026.
 
 ## Dónde está
 
@@ -17,13 +17,13 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
   - una fila con el inventario a la izquierda y los botones Sonido, Partidas e Inicio a la derecha
   - el texto narrado
   - una rejilla de 2×2 con los botones A, B, C y D
-- **Estilo visual:** noche de tormenta en azul profundo (`#0b1320`), con texto claro y un acento ámbar de farol (`#ffc46b`). Las fuentes son *IM Fell English SC* para los títulos y *Spectral* para el texto.
+- **Estilo visual:** cada historia trae el suyo en `STORY.theme`. La portada y El Faro usan noche de tormenta en azul profundo (`#0b1320`), con texto claro y un acento ámbar de farol (`#ffc46b`), y las fuentes *IM Fell English SC* para los títulos y *Spectral* para el texto. Valdeluz usa negro verdoso de hospital, acento de cera (`#d8c78f`), *Special Elite* (máquina de escribir) para los títulos y *Crimson Pro* para el texto. En la portada, el título de cada tarjeta sale con la fuente de su historia.
 
 ## Funciones ya hechas
 
 - **Escritura del texto:** se escribe letra a letra a 36 ms, con 320 ms de pausa en `. ! ? …` y 160 ms en `, ; :`. Al tocar el texto se completa. Los botones aparecen al terminar.
 - **Ilustraciones:** cambian con un fundido cuando cambia la escena. Si la escena es la misma pero ha cambiado su estado, se redibujan sin fundido.
-- **Ambiente sonoro:** lluvia, viento y mar, cada uno con su propio volumen según el lugar, más un filtro para los interiores. Hay truenos aleatorios cada 9–31 s, con destello en la imagen cuando estás fuera. En la cueva hay goteo.
+- **Ambiente sonoro:** cada historia define sus capas y sus sonidos periódicos en `STORY.sound` (ver el esquema). El Faro: lluvia, viento y mar, truenos cada 9–31 s con destello fuera y goteo en la cueva. Valdeluz: viento que silba en la nieve, rumor grave, zumbido del generador y un coro lejano que sube a partir de las tres; tictac del reloj en el vestíbulo, toses en el pabellón y apagones breves de la luz (destello negro) en interiores. La portada suena con el viento de la primera historia.
 - **Efectos de sonido:** unos 30, todos sintetizados.
 - **Sonido sí/no:** el botón guarda la preferencia. El audio arranca con el primer toque, porque los navegadores lo exigen.
 - **Partidas:** 3 ranuras manuales más una automática, que se guarda tras cada decisión real y no al cargar la página. No se puede guardar en un final.
@@ -35,7 +35,7 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
 
 ## Cómo está organizado `index.html`
 
-Es un único archivo de unas 500 líneas. Todo el script está dentro de un bloque `{ … }`.
+Es un único archivo de unas 1500 líneas. Todo el script está dentro de un bloque `{ … }`.
 
 1. `<head>`: fuentes, variables de color y `prefers-reduced-motion`.
 2. Portada: `#home`, una sección fija con su SVG y `#list`.
@@ -45,8 +45,10 @@ Es un único archivo de unas 500 líneas. Todo el script está dentro de un bloq
    - **Estado:** `S={f:{}, t:0, scene, node}`, donde `f` son los flags y objetos y `t` las decisiones. Variables de la historia activa: `let N,SC,ITEMS,SND,AMB,OUT,PL,MAXT,STORY`. Ayudas `has(k)` y `set(...k)`.
    - **Ayudas de dibujo:** `sky(a,b,id)` crea el cielo con degradado y define `#glow`. `clouds(color,y,…)` y `fog(y,…)` dibujan nubes y niebla de borde difuso que se desplazan. `waves(y,color,opacidad,clase,amplitud)` y `foam(y,…)` hacen olas y espuma animadas (clases `wv1`/`wv2`). `rain(opacidad)` dibuja dos capas de lluvia. También están `ship(x,y,escala,inclinación)` (el *Tomás II*, un pesquero de vapor con humo), `tower(x,base,altura,encendido)` (el faro con sillares, balcón, linterna y cúpula) y `pine(x,base,altura,color,balanceo)`. `finish(viñeta,grano)` añade la viñeta y un grano de papel que se genera una vez en un canvas (`makeGrain`). `shipPos()` devuelve un valor de 0 a 1 según `S.t/MAXT`. 
    - **Zona segura de las ilustraciones:** el SVG se recorta con `slice`; en móvil vertical solo se ve x≈75–325 y en escritorio ancho y≈45–215. Lo importante de cada escena va ahí dentro.
-   - **Datos de El Faro:** `SC_FARO`, `N_FARO`, `ITEMS_FARO`, `MAXT_FARO=40`, `AMB_FARO`, `OUT_FARO`, `PL_FARO`, `MAP_FARO` y `SND_FARO`.
-   - **Audio:** objeto `A`. `initAudio()` crea las capas lluvia, viento y mar con `layer(...)`. Además están `setAmb(escena)`, `thunderLoop()` y `dripLoop()`, y las primitivas `nz()` (ruido filtrado con envolvente), `tone()` y `thud()`. El objeto `FX` guarda los efectos; cada uno devuelve su duración para poder encadenarlos. `sfx('efecto1 efecto2')` los reproduce en secuencia.
+   - **Datos de El Faro:** `SC_FARO`, `N_FARO`, `ITEMS_FARO`, `MAXT_FARO=40`, `AMB_FARO`, `OUT_FARO`, `PL_FARO`, `MAP_FARO`, `SND_FARO` y `SOUND_FARO`.
+   - **Datos de Valdeluz** (justo antes de `STORIES`): ayudas de dibujo propias (`snowfall`, `vmoon`, `vmounts`, `vpine`, `sanat` para el edificio, `nun` para Sor Inés, `soul` para las ánimas, `vroom`/`vP`/`vwains`/`vtiles` para habitaciones en perspectiva, `vbed`, `vbulb`, `vport` para retratos), `SC_VAL`, `N_VAL`, `ITEMS_VAL`, `MAXT_VAL=36`, `AMB_VAL`, `OUT_VAL`, `PL_VAL`, `SND_VAL`, `SOUND_VAL`, `MAP_VAL`, los efectos nuevos (añadidos a `FX` con `Object.assign`) y `STORY_VAL`.
+   - **Tema:** `theme(t)` pone las variables CSS de la historia (`--bg`, `--panel`, `--ink`, `--mute`, `--amb`, `--line`, `--btn`, `--btnh`, `--btnb`, `--title`, `--tf` fuente de títulos, `--bf` fuente de texto, `--fl` color del destello) y las quita al volver a la portada.
+   - **Audio:** objeto `A`. `initAudio()` crea el contexto, el filtro de interiores `A.muff` y la salida de efectos. `storyLayers(historia)` crea las capas de cada historia la primera vez que suena (con `layer(...)` para ruido filtrado u `oscLayer(...)` para osciladores) y arranca sus bucles con `loopFx()`. `setAmb(escena)` sube las capas de la historia activa y silencia las demás. `flash(color)` hace el destello de la imagen. Las primitivas son `nz()` (ruido filtrado con envolvente), `tone()` y `thud()`. El objeto `FX` guarda los efectos; cada uno devuelve su duración para poder encadenarlos. `sfx('efecto1 efecto2')` los reproduce en secuencia.
    - **Motor:** `draw(escena)`, `inv()`, `type(html, alTerminar)` y `go(id, contar=true, cargar=false)`.
    - **Partidas:** `readSaves()`, `save(ranura)`, `slotsUI()` y `toast()`.
    - **Historias:** `STORIES[]`, `useStory(s)`, `homeUI()` y `showHome()`.
@@ -56,16 +58,20 @@ Es un único archivo de unas 500 líneas. Todo el script está dentro de un bloq
 ```js
 {id:'faro', key:'faro', title:'El Faro de Punta Gris',
  blurb:'Naufragas en plena tormenta…', meter:'Barco', start:'inicio',
- N, SC, ITEMS, SND, AMB, OUT, PL, MAXT, map}
+ N, SC, ITEMS, SND, AMB, OUT, PL, MAXT, map, timeout, sound, theme}
 ```
+
+- `timeout()`: se llama cuando se agotan las decisiones (`MAXT`) y devuelve el nodo del final forzado, o `null` si no hay que cortar. El Faro: `naufragio` salvo con la lámpara encendida. Valdeluz: `tarde` salvo que ya hayan dado las tres (`tres`).
+- `sound`: `{layers(), loops:[{every:[minMs,maxMs], when(), play(t)}], home:[…], def:[…]}`. `layers()` crea las capas (cada una empieza en silencio); `loops` son sonidos que se repiten mientras `when()` sea verdadero y la historia esté activa; `home` y `def` son los volúmenes de la portada y de una escena sin entrada en `AMB`.
+- `theme` (opcional): colores y fuentes; sin él se usan los de la portada.
 
 - `key`: prefijo de localStorage (`key-partidas`, `key-finales`).
 - `meter`: etiqueta del medidor de tiempo.
 - `map` (opcional): `{places:[{id,label,node,img:[escenas],x,y}], free:[escenas], block(), why(), travel(lugar), bg()}`. `bg()` dibuja el fondo del mapa en un SVG de 400×260.
-- `MAXT`: número de decisiones. Al llegar a él se fuerza un final (en El Faro, `naufragio`, salvo que la lámpara ya esté encendida). Para otra historia, ese «final forzado» hay que generalizarlo, por ejemplo con `STORY.timeout`.
+- `MAXT`: número de decisiones. Al llegar a él se llama a `timeout()`.
 - `ITEMS`: `{flag: 'Nombre visible'}`. Solo los flags que aparecen aquí se muestran en el inventario.
-- `AMB`: `{escena: [lluvia, viento, mar, corteFiltroHz]}`. Valores de 0 a 1,3; filtro de 14000 en exteriores y de 450 a 700 en interiores.
-- `OUT`: escenas exteriores, donde el trueno provoca un destello.
+- `AMB`: `{escena: [volumen de cada capa de sound.layers, en orden…, corteFiltroHz]}`, o una función que devuelva ese array (así cambia según los flags). En El Faro las capas son lluvia, viento y mar; en Valdeluz, viento, rumor, zumbido y coro. Valores de 0 a 1,3; filtro de 14000 en exteriores y de 450 a 700 en interiores.
+- `OUT`: escenas exteriores (en El Faro, donde el trueno provoca un destello; en Valdeluz, donde no hay apagones).
 - `PL`: `{escena: 'Nombre del lugar'}`, que se muestra en las ranuras de guardado.
 - `SND`: `{nodo: 'efecto1 efecto2'}` o `{nodo: anterior => '…'}` para que el sonido dependa de la escena de la que vienes.
 
@@ -83,7 +89,9 @@ final_x:{img:'amanecer', end:'Final: Nombre', t:'…'}        // final
 
 ### Efectos de sonido disponibles (`FX`)
 
-thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, ignite, pickup, key, page, drawer, knock, splash, wade, fall, steps, pour, glass, gust, wave, horn, crash, drown, whir, chime, dark.
+thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, ignite, pickup, key, page, drawer, knock, splash, wade, fall, steps, pour, glass, gust, wave, horn, crash, drown, whir, chime, dark, bell, flare, punch.
+
+Añadidos con Valdeluz: tick (reloj), toll y toll3 (campanada de reloj, una o tres), cough (tos), whisper (susurros), heart (latido), crunch (pasos en la nieve), chant (coro de la Compaña) y sprinkle (agua bendita).
 
 ## Historia 1: El Faro de Punta Gris
 
@@ -155,6 +163,26 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 
 **Ruta a La verdad**, de unas 30 decisiones: la del final bueno, más subir → sala de guardia → leer el registro → abrir el armario → volver a la escalera, y al subir Anselmo, enseñarle el registro. **Ruta óptima al final bueno**, de unas 25 decisiones: cabaña → entrar → cerillas → mirar por la ventana → bosque → acercarse a Marta → pedirle que te acompañe → cueva → encender una cerilla → coger la lente → faro, con la llave o forzando con el cuchillo → coger el aceite → subir pegado a la pared → llenar, cambiar la lente y encender → gritarle a Marta → al subir Anselmo, plantarle cara y tenderle la mano (o disparar la bengala).
 
+## Historia 2: El Sanatorio de Valdeluz
+
+**Premisa:** terror rural gallego, invierno de 1931. Llegas de noche a un sanatorio antituberculoso de la sierra para cubrir la enfermería de noche. La nieve lo aísla. En siete noches han muerto seis enfermos, todos a las tres. Esta noche le toca a Lucía, una niña de 11 años. Tienes 36 decisiones, de las once a las tres (el reloj del vestíbulo da la hora según `S.t`, con `vHoraTxt()`). Comparte universo con El Faro: Ramiro, el raquero joven de Punta Gris, está ingresado.
+
+**El misterio:** hace ocho días llegó un arriero helado con una cruz de madera negra que no podía soltar. Murió a las tres en brazos de Sor Inés y le pasó la cruz. Desde entonces ella guía cada noche, sonámbula, a la Santa Compaña por la galería, y cada noche muere alguien. El director, don Fermín Ulloa, la siguió y murió en la nieve; Rosalía lo escondió en el depósito. Reglas (las cuenta Rosalía): la cruz no se tira ni se rompe, solo se pasa a otro; se puede dejar al pie de un cruceiro de cuatro caminos («aquí se deja lo que no es de uno»), bajando delante de la Compaña antes de que cante el gallo; el círculo de sal guarda al que está dentro pero se llevan a otro; el agua bendita despierta al guía; nunca hay que contestar si te llaman.
+
+**Personajes:** Sor Inés (monja enfermera, la guía), Lucía (la niña, dibuja la procesión), Ramiro (puede ayudarte, flag `ramiro`), Rosalía (la cocinera, sabe las reglas y da el capote), el carretero (al principio; da el farol y el aviso) y don Fermín (muerto, con una nota).
+
+**Lugares e ilustraciones (`SC_VAL`):** cruceiro (con la carreta al principio y las ánimas al final), camino (verja y fachada; al bajar con la cruz, la verja abierta y la procesión), vestibulo (reloj con la hora real, Sor Inés al llegar), pasillo, pabellon (Ramiro), infantil (Lucía, círculo de sal, oscuridad a las tres, la procesión en `quieta`, cama vacía en `tarde`, luz de amanecer en `final_circulo`), galeria (luces en el valle, la procesión en `compania`, amanecer en `final_alba`), cocina, capilla, despacho, celda, deposito (el director destapado, la vela azul en la mano), retratos ines (en trance a partir de las tres), ramiro, lucia y rosalia, objeto (inscripción del cruceiro, dibujos, cuaderno, libro de difuntos, la cruz en las manos), nieve y alba.
+
+**Objetos (`ITEMS_VAL`):** farol (carretero o cajones del despacho), llaves (al llegar o por la escalera de hierro), abrigo (Rosalía), sal (cocina), agua (capilla), dibujo (Lucía), nota (bolsillo del director), cruz (al cogerla).
+
+**Flags:** `solo` (se fue la carreta), `dentro`, `inscripcion`, `sueno` (dibujo de Lucía), `regla` (Rosalía), `nota`, `sabe_ines`, `sabe_lucia`, `origen`, `llamado` (resististe la voz), `frio`, `luces`, `circulo`, `tres` (dieron las tres: empieza el clímax, se apaga el mapa y deja de correr el tiempo), `cruz`. `vKnow()` es verdadero si sabes que la cruz se deja en el cruceiro (`regla`, `nota`, `sueno` o `inscripcion`).
+
+**Clímax:** desde Lucía o el pabellón infantil, «Quedarte con ella a esperar las tres» (`espera`). Luego `compania` (galería), `quieta`, `esconder` u `ofrece`. Al coger la cruz (`guia`), si `vKnow()` puedes bajar al cruceiro (`bajada` → `bajada2`); hacen falta el abrigo y el farol, o mueres en la nieve.
+
+**Los 9 finales:** El cruceiro (`final_cruceiro`, el bueno: dejas la cruz al pie del cruceiro), Hasta mañana (`final_alba`: agua bendita, Lucía vive pero la cruz se queda), El círculo de sal (`final_circulo`: Lucía vive y se llevan a Ramiro o a otro enfermo), Las tres (`tarde`: tiempo agotado o no haces nada), Tu nombre (`final_nombre`: contestas a la voz), La vela (`final_vela`: coges una vela del depósito o miras a las ánimas), La nieve (`final_nieve`), La guía (`final_guia`: te quedas con la cruz) y El relevo (`final_relevo`: se la das a Ramiro).
+
+**Ruta al final bueno**, unas 18 decisiones: preguntar al carretero (farol) → subir → tocar la campana → empezar la ronda → cocina → Rosalía → cómo pararlo → abrigo → volver → subir al vestíbulo → pabellones → infantil → hablar con la niña → esperar las tres → salir a la galería → coger la cruz → bajar al cruceiro → seguir bajando → dejar la cruz.
+
 ## Historial de cambios
 
 1. **Versión inicial:** pantalla partida, ilustraciones SVG por escena, 4 botones, inventario, medidor del barco y 4 finales.
@@ -166,14 +194,14 @@ thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, igni
 7. **El Faro, primera entrega de la ampliación:** ilustraciones más detalladas (nubes y niebla en movimiento, olas con espuma, pinos que se balancean, faro y barco con más detalle, grano y viñeta, arrecife visible, Marta en la planta baja cuando te acompaña) y textos más narrativos en las 60 escenas, con las mismas opciones, flags e identificadores. En móvil, el inventario pasa a su propia fila.
 8. **El Faro, segunda entrega:** trama de los raqueros, Anselmo y la muerte de Tomás. 38 escenas nuevas (98 en total), 8 lugares ilustrados nuevos, 4 finales nuevos (8 en total), efectos `bell`, `flare` y `punch`, y límite de 40 decisiones. Algunas opciones de escenas antiguas cambian de destino para abrir la aldea, la punta, la sala de guardia y la puerta atrancada.
 9. **El Faro, tercera entrega:** lámpara, primer plano de Marta y cueva redibujados del todo; primeros planos de objetos; 32 escenas más (130 en total): conversación con Marta, Ramiro, el almacén de Anselmo con el martillo, el cura, el baúl de Tomás, la cabaña vigilada, huellas, la gorra y el peldaño serrado. Noveno final (El sueño). Botón de mapa para viajar a los lugares visitados.
+10. **Segunda historia, El Sanatorio de Valdeluz:** terror con la Santa Compaña en un sanatorio nevado de 1931. 103 escenas, 9 finales, 36 decisiones, mapa del edificio, 20 ilustraciones nuevas y 10 efectos de sonido nuevos. El motor pasa a admitir por historia el final por tiempo (`timeout`), el sonido (`sound`) y los colores y fuentes (`theme`).
 
 ## Pendiente o ideas
 
 
 
-- Escribir la segunda historia; el tema está sin elegir.
-- Generalizar el final por tiempo agotado para cada historia (`STORY.timeout`) y el sonido de ambiente de cada historia (ahora todas usan lluvia, viento y mar).
 - Activar GitHub Pages. Hace falta para poder instalar el juego, porque dentro del artifact no se puede.
 - Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Hecho: 130 escenas, 9 finales, 40 decisiones, mapa.
 - Las historias futuras pueden variar en estilo visual y género, relacionadas o no; lo único común es la mecánica de las 4 opciones. El motor no debe asumir nada de una historia concreta.
+- Valdeluz: posible segunda entrega (más escenas con Rosalía y Sor Inés despierta, el pueblo, el arriero).
 - Valorar un service worker (archivo aparte) para jugar sin conexión.
