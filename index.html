@@ -887,7 +887,9 @@ function initAudio(){
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   try{A.ctx=new C()}catch(e){return}
   const c=A.ctx;A.white=noiseBuf(false);A.brown=noiseBuf(true);
-  A.master=c.createGain();A.master.gain.value=A.on?.9:0;A.master.connect(c.destination);
+  A.out=c.createGain();A.out.gain.value=A.on?.9:0;A.out.connect(c.destination);
+  // A.master es el bus de las historias: se silencia en la portada, que tiene su propio bus (A.night)
+  A.master=c.createGain();A.master.gain.value=0;A.master.connect(A.out);
   A.muff=c.createBiquadFilter();A.muff.type='lowpass';A.muff.frequency.value=14000;A.muff.connect(A.master);
   A.fx=c.createGain();A.fx.gain.value=.9;A.fx.connect(A.master);
   setAmb(S.scene,true);
@@ -899,11 +901,52 @@ function storyLayers(s){if(!A.ctx||!s||!s.sound)return null;A.L=A.L||{};if(A.L[s
   const L=A.L[s.id]=s.sound.layers();(s.sound.loops||[]).forEach(l=>loopFx(s,l));return L}
 function loopFx(s,l){setTimeout(()=>{try{if(A.on&&STORY===s&&$('home').hidden&&l.when())l.play(A.ctx.currentTime)}catch(e){}loopFx(s,l)},l.every[0]+Math.random()*(l.every[1]-l.every[0]))}
 function flash(c){const f=$('flash');f.style.background=c||'';f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
-// la portada suena con el viento de la primera historia
-function setAmb(sc,now){if(!A.ctx||!sc)return;const home=sc==='home',cur=home||!STORY?STORIES[0]:STORY;storyLayers(cur);
-  const p=home?cur.sound.home:val(AMB&&AMB[sc])||cur.sound.def,t=A.ctx.currentTime,k=now?.05:1.2;
+// la portada tiene su propio ambiente nocturno; al volver a ella se silencian todas las historias
+function setAmb(sc,now){if(!A.ctx||!sc)return;const home=sc==='home',t=A.ctx.currentTime,k=now?.05:1.2;
+  nightAmb(home,now);A.master.gain.cancelScheduledValues(t);A.master.gain.setTargetAtTime(home?0:1,t,home?.12:.05);
+  if(home||!STORY){Object.values(A.L||{}).forEach(L=>L.forEach(g=>g.gain.setTargetAtTime(0,t,.12)));return}
+  const cur=STORY;storyLayers(cur);const p=val(AMB&&AMB[sc])||cur.sound.def;
   Object.entries(A.L||{}).forEach(([id,L])=>L.forEach((g,i)=>g.gain.setTargetAtTime(id===cur.id?p[i]||0:0,t,k)));
   A.muff.frequency.setTargetAtTime(p[p.length-1],t,k*.6)}
+/* ---- noche de la portada: brisa, grillos, algún ladrido y algún aullido lejanos ---- */
+function nightAmb(on,now){const c=A.ctx,t=c.currentTime;
+  if(!A.night){A.night=c.createGain();A.night.gain.value=0;A.night.connect(A.out);
+    // eco del valle: lo lejano llega con una cola que se repite
+    A.nEcho=c.createDelay();A.nEcho.delayTime.value=.42;const fb=c.createGain();fb.gain.value=.3;const ef=c.createBiquadFilter();ef.type='lowpass';ef.frequency.value=900;
+    A.nEcho.connect(ef).connect(fb).connect(A.nEcho);ef.connect(A.night);
+    A.nFar=c.createBiquadFilter();A.nFar.type='lowpass';A.nFar.frequency.value=1300;A.nFar.connect(A.night);A.nFar.connect(A.nEcho);
+    const br=layer(A.brown,'lowpass',380,.7,.16,.05,.07);br.disconnect();br.connect(A.night);br.gain.value=1;
+    const hi=layer(A.white,'bandpass',2400,.6,.012,.03,.008);hi.disconnect();hi.connect(A.night);hi.gain.value=1;
+    nightLoop(()=>nightCrickets(),900,900);nightLoop(()=>nightBark(),9000,26000);nightLoop(()=>nightHowl(),22000,50000)}
+  A.night.gain.cancelScheduledValues(t);A.night.gain.setTargetAtTime(on?1:0,t,on?(now?.3:1):.12)}
+function nightLoop(f,a,b){setTimeout(()=>{try{if(A.on&&!$('home').hidden)f()}catch(e){}nightLoop(f,a,b)},a+Math.random()*(b-a))}
+function nPan(x){const c=A.ctx;if(!c.createStereoPanner)return A.night;const p=c.createStereoPanner();p.pan.value=x;p.connect(A.night);return p}
+// tres grillos cerca, cada uno con su tono, su ritmo y su sitio; y un coro lejano
+function nightCrickets(){const c=A.ctx,now=c.currentTime,end=now+1.1;A.nCr=A.nCr||[{f:4300,pan:-.6,gap:.62,n:3},{f:4750,pan:.5,gap:.81,n:2},{f:5150,pan:.1,gap:1.3,n:4}];
+  A.nCr.forEach(k=>{if(!k.out)k.out=nPan(k.pan);if(!k.next||k.next<now)k.next=now+.05+Math.random()*k.gap;
+    for(;k.next<end;k.next+=k.gap*(.94+Math.random()*.12)){if(Math.random()<.03)k.next+=2+Math.random()*5;else for(let i=0;i<k.n;i++)cricketPulse(k.next+i*.045,k.f,.022,k.out)}});
+  for(let i=0;i<3;i++)if(Math.random()<.5){const t=now+.05+Math.random()*.8;for(let j=0;j<3;j++)cricketPulse(t+j*.04,3900+Math.random()*1200,.006,A.nFar)}}
+function cricketPulse(t,f,peak,dest){const c=A.ctx,o=c.createOscillator();o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.985,t+.03);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.004);g.gain.linearRampToValueAtTime(0,t+.03);o.connect(g).connect(dest);o.start(t);o.stop(t+.04)}
+// un perro lejano: dos o tres ladridos, a veces contestados por otro más lejos
+function nightBark(){const c=A.ctx,t=c.currentTime+.1,n=1+Math.floor(Math.random()*3),f=380+Math.random()*160,pan=Math.random()*1.6-.8;
+  for(let i=0;i<n;i++)bark(t+i*(.32+Math.random()*.12),f*(1+Math.random()*.06),.07,pan);
+  if(Math.random()<.3){const f2=f*(.8+Math.random()*.4);for(let i=0;i<2;i++)bark(t+2.2+Math.random()+i*.38,f2,.035,-pan)}}
+function bark(t,f,peak,pan){const c=A.ctx,out=c.createGain();out.gain.value=1;out.connect(A.nFar);
+  if(c.createStereoPanner){out.disconnect();const p=c.createStereoPanner();p.pan.value=pan;out.connect(p).connect(A.nFar)}
+  const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.85,t);o.frequency.linearRampToValueAtTime(f*1.15,t+.03);o.frequency.exponentialRampToValueAtTime(f*.6,t+.14);
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2.2;bp.Q.value=1.4;const g=c.createGain();
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(bp).connect(g).connect(out);o.start(t);o.stop(t+.2);
+  nz(t,.08,{type:'bandpass',f:f*3,q:1.5,peak:peak*.45,a:.006,dest:out})}
+// un aullido lejano que sube, se sostiene y cae; a veces se le une otro
+function nightHowl(){const t=A.ctx.currentTime+.1,f=300+Math.random()*80,pan=Math.random()*1.4-.7;howl(t,f,2.6+Math.random()*1.4,.05,pan);
+  if(Math.random()<.4)howl(t+1.2+Math.random()*.8,f*1.26,2.2+Math.random(),.03,-pan*.6)}
+function howl(t,f,d,peak,pan){const c=A.ctx,o=c.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f*.75,t);
+  o.frequency.exponentialRampToValueAtTime(f*1.7,t+d*.3);o.frequency.setValueAtTime(f*1.7,t+d*.3);o.frequency.linearRampToValueAtTime(f*1.62,t+d*.75);o.frequency.exponentialRampToValueAtTime(f*1.05,t+d);
+  const v=c.createOscillator();v.frequency.value=5.2;const vg=c.createGain();vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.025,t+d*.6);v.connect(vg).connect(o.frequency);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+d*.25);
+  g.gain.setValueAtTime(peak,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d);let out=A.nFar;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;p.connect(A.nFar);out=p}
+  o.connect(lp).connect(g).connect(out);o.start(t);v.start(t);o.stop(t+d+.1);v.stop(t+d+.1)}
 
 function env(g,t,a,peak,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
 function nz(t,dur,{type='bandpass',f=1000,q=1,f2,peak=.4,a=.005,buf='white',dest}={}){const c=A.ctx,s=c.createBufferSource();s.buffer=A[buf];const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+a+dur);fl.Q.value=q;const g=c.createGain();env(g,t,a,peak,dur);s.connect(fl).connect(g).connect(dest||A.fx);s.start(t,Math.random()*3);s.stop(t+a+dur+.1)}
@@ -1047,7 +1090,7 @@ $('dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};
 
 /* ---------- sonido on/off ---------- */
 function sndUI(){$('snd').textContent='Sonido: '+(A.on?'sí':'no');$('snd').setAttribute('aria-pressed',A.on)}
-$('snd').onclick=()=>{A.on=!A.on;try{localStorage.setItem('faro-sonido',A.on?'1':'0')}catch(e){}sndUI();initAudio();if(A.ctx)A.master.gain.setTargetAtTime(A.on?.9:0,A.ctx.currentTime,.2)};
+$('snd').onclick=()=>{A.on=!A.on;try{localStorage.setItem('faro-sonido',A.on?'1':'0')}catch(e){}sndUI();initAudio();if(A.ctx)A.out.gain.setTargetAtTime(A.on?.9:0,A.ctx.currentTime,.2)};
 sndUI();
 // el navegador sólo permite sonar tras un gesto del usuario
 addEventListener('pointerdown',initAudio,{once:true});
@@ -1071,7 +1114,7 @@ const MAP_FARO={
   <g transform="translate(46 44)"><circle r="16" fill="none" stroke="#5a4630"/><path d="M0 -20L4 0L0 20L-4 0Z" fill="#5a4630"/><text y="-24" text-anchor="middle" font-family="serif" font-size="10" fill="#5a4630">N</text></g>
   <text x="330" y="236" font-family="IM Fell English SC,serif" font-size="14" fill="#5a4630" text-anchor="middle">Punta Gris</text>`};
 // sonido de El Faro: lluvia, viento y mar; truenos con destello fuera y goteo en la cueva
-const SOUND_FARO={home:[0,.45,.15,3000],def:[.5,.5,.5,8000],
+const SOUND_FARO={def:[.5,.5,.5,8000],
  layers:()=>[layer(A.white,'highpass',900,.7,.11,0,0),layer(A.white,'bandpass',480,1.3,.26,.07,.13,[.13,240]),layer(A.brown,'lowpass',480,.7,.5,.11,.36)],
  loops:[{every:[9000,31000],when:()=>((AMB[S.scene]||[0])[0]>0)&&!(S.node&&N[S.node].end&&S.scene==='amanecer'),
    play:t=>{const far=Math.random()<.5;if(OUT.includes(S.scene)||S.scene==='lampara')flash();FX.thunder(t+(far?1.4:.35),far?.35:.7)}},
@@ -1634,7 +1677,7 @@ function oscLayer(fs,type,ftype,f,q,base,lfoF,lfoAmt){const c=A.ctx,fl=c.createB
  if(lfoF){const o=c.createOscillator();o.frequency.value=lfoF;const og=c.createGain();og.gain.value=lfoAmt;o.connect(og).connect(g.gain);o.start()}
  fl.connect(g).connect(k).connect(A.muff);return k}
 // sonido de Valdeluz: viento que silba en la nieve, rumor grave, zumbido del generador y el coro de la Compaña
-const SOUND_VAL={home:[0,0,0,0,3000],def:[.3,.3,.5,0,700],
+const SOUND_VAL={def:[.3,.3,.5,0,700],
  layers:()=>[layer(A.white,'bandpass',760,7,.16,.05,.12,[.09,380]),layer(A.brown,'lowpass',170,.7,.45,.06,.25),oscLayer([50,50.4,100.2],'sine','lowpass',300,.7,.09,.13,.03),oscLayer([110,110.7,164.8,220.4,277.2],'sawtooth','bandpass',720,3,.05,.17,.03)],
  loops:[{every:[1000,1000],when:()=>S.scene==='vestibulo',play:t=>FX.tick(t)},
   {every:[5000,14000],when:()=>['pabellon','ramiro'].includes(S.scene)&&!has('tres'),play:t=>FX.cough(t)},
@@ -2395,7 +2438,7 @@ function jazzBar(t){const sc=S.scene,vol={bagdad:1,camerino:.55,callejon:.4,bren
  for(let k=0;k<4;k++){nz(t+k*q,.18,{type:'bandpass',f:5200,q:.8,peak:.05,a:.04,dest:A.jz});nz(t+k*q+q*.66,.06,{type:'highpass',f:6000,peak:.04,dest:A.jz})}
  if(A.jzi%2===0){let d=Math.random()*.4;for(let n=0;n<4+Math.random()*3|0;n++){const f=JAZZ.scale[Math.random()*JAZZ.scale.length|0];const L=[.27,.27,.55][Math.random()*3|0];jtone(t+d,f,L*.95,.045,'sawtooth',[5,3]);d+=L}}}
 // sonido del noir: lluvia, rumor de ciudad y zumbido de neón; jazz en el Bagdad, proyector en el Fénix, bocinas y silbatos
-const SOUND_NOIR={home:[0,0,0,3000],def:[.3,.3,.1,900],
+const SOUND_NOIR={def:[.3,.3,.1,900],
  layers:()=>{const c=A.ctx;A.jz=c.createBiquadFilter();A.jz.type='lowpass';A.jz.frequency.value=4200;A.jzg=c.createGain();A.jzg.gain.value=0;A.jz.connect(A.jzg).connect(A.master);
   return [layer(A.white,'highpass',1100,.7,.1,0,0),layer(A.brown,'lowpass',230,.7,.42,.05,.15),oscLayer([100,100.6,150.3,200.8],'sawtooth','bandpass',320,2,.022,.31,.01)]},
  loops:[{every:[2200,2200],when:()=>['bagdad','camerino','callejon','brenner'].includes(S.scene)&&!(S.node&&N[S.node].end),play:t=>jazzBar(t)},
@@ -2895,7 +2938,7 @@ Object.assign(FX,{
 });
 const eInside=()=>!['hielo','antena','bajada','oceano','iriarte','ariadna'].includes(S.scene);
 // sonido de Europa: zumbido eléctrico, ventilación, crujidos del hielo, la alarma de oxígeno y el canto del océano
-const SOUND_EUR={home:[0,0,0,0,3000],def:[.5,.4,.3,0,2000],
+const SOUND_EUR={def:[.5,.4,.3,0,2000],
  layers:()=>[oscLayer([60,120.4,180.2,240.6],'sawtooth','lowpass',300,.7,.05,.13,.012),layer(A.white,'bandpass',900,.6,.07,.08,.02),layer(A.brown,'lowpass',160,.8,.35,.04,.2,[.05,90]),
   oscLayer([65.4,98.1,130.6,196.3],'triangle','lowpass',700,.6,.06,.09,.05)],
  loops:[{every:[6000,18000],when:()=>['hielo','antena','inferior','pozo','bajada','soporte'].includes(S.scene)&&!(S.node&&N[S.node].end),play:t=>FX.icecrack(t)},
@@ -3399,7 +3442,7 @@ function gaitaBar(t){const n=S.node,sc=S.scene,vol=(n==='ceremonia'||n==='ceremo
  [0,3,6,9].forEach(k=>{nz(t+k*e,.08,{type:'bandpass',f:4500,q:1,peak:.07,dest:A.gt});if(k%6===0)nz(t+k*e,.12,{type:'lowpass',f:180,peak:.25,buf:'brown',dest:A.gt})})}
 const bdFin=()=>S.node&&N[S.node].end&&!['final_vivan','final_gaita','final_guerra','final_caramelo'].includes(S.node);
 // sonido de la boda: murmullo, grillos y brisa; la gaita de Iria, el pavo real y las bombas de palenque
-const SOUND_BODA={home:[0,0,0,3000],def:[.4,.3,.2,5000],
+const SOUND_BODA={def:[.4,.3,.2,5000],
  layers:()=>{const c=A.ctx;A.gt=c.createBiquadFilter();A.gt.type='lowpass';A.gt.frequency.value=3200;A.gtg=c.createGain();A.gtg.gain.value=0;A.gt.connect(A.gtg).connect(A.master);
   return [layer(A.brown,'bandpass',520,.8,.22,.18,.06,[.3,120]),oscLayer([4400,4460],'sine','highpass',3000,.5,0,14,.03),layer(A.white,'lowpass',700,.5,.06,.07,.04)]},
  loops:[{every:[2400,2400],when:()=>!bdFin(),play:t=>gaitaBar(t)},
@@ -3766,7 +3809,7 @@ function oesteBar(t){const sc=S.scene,vol={poblado:.9,rambla:.8,carretera:.7,tor
  if(A.wi%2===1){let d=0;OESTE.m[i].forEach(([f,l])=>{if(f)wtone(t+d,f,l*.92,.05,'sine',[5.5,7],.06);d+=l})}else{wtone(t,55,3.2,.06,'triangle')}}
 const wsFin=()=>S.node&&N[S.node].end&&!['final_paga','final_gino'].includes(S.node);
 // sonido del western: viento, chicharras y el rumor del rodaje; guitarra y silbido, caballos y espuelas
-const SOUND_WEST={home:[0,0,0,3000],def:[.4,.4,.3,9000],
+const SOUND_WEST={def:[.4,.4,.3,9000],
  layers:()=>{const c=A.ctx;A.ws=c.createBiquadFilter();A.ws.type='lowpass';A.ws.frequency.value=5000;A.wsg=c.createGain();A.wsg.gain.value=0;A.ws.connect(A.wsg).connect(A.master);
   A.wd=c.createDelay();A.wd.delayTime.value=.32;const fb=c.createGain();fb.gain.value=.35;A.wd.connect(fb).connect(A.wd);A.wd.connect(A.ws);
   return [layer(A.white,'bandpass',500,.7,.12,.09,.08,[.06,200]),oscLayer([5200,5230],'sine','highpass',4000,.5,0,11,.02),layer(A.brown,'lowpass',400,.7,.12,.05,.03)]},
@@ -4170,7 +4213,7 @@ Object.assign(FX,{
  tinnitus(t){tone(t,6200,2.2,{peak:.025,a:.6});tone(t,6230,2.2,{peak:.02,a:.6});return 2.4},
 });
 // sonido de Valdecielo: viento de montaña, un zumbido que desafina y un canto de cuatro notas que llega de lejos
-const SOUND_LOV={home:[0,0,0,3000],def:[.5,.1,.1,9000],
+const SOUND_LOV={def:[.5,.1,.1,9000],
  layers:()=>[layer(A.white,'bandpass',650,.8,.15,.07,.1,[.07,300]),oscLayer([55,55.6,82.1,110.9,164.2],'sawtooth','lowpass',260,.9,.08,.17,.05),oscLayer([220,261.6,330.4,293.2],'triangle','bandpass',600,1.5,.05,.09,.04)],
  loops:[{every:[14000,32000],when:()=>!(S.node&&N[S.node].end),play:t=>{const r=Math.random();if(r<lvK())FX.whisper(t);else if(['robledal','plaza','valle','observatorio'].includes(S.scene))FX.choir(t);else FX.drip(t)}},
   {every:[18000,40000],when:()=>lvK()>.45&&!(S.node&&N[S.node].end),play:t=>{FX.heart(t);if(Math.random()<.4)FX.tinnitus(t+1)}},
@@ -4490,6 +4533,8 @@ function homeUI(){
 }
 function showHome(first){clearTimeout(typing);theme(null);$('home').hidden=false;S.scene='home';setAmb('home');homeUI();if(first!==true)$('list').querySelector('button').focus()}
 $('hm').onclick=()=>showHome();
+// la noche de la portada empieza a sonar con el primer toque, porque el navegador lo exige
+['pointerdown','keydown'].forEach(e=>$('home').addEventListener(e,()=>initAudio()));
 showHome(true);
 }
 </script>
