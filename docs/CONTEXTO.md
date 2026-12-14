@@ -327,6 +327,7 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 26. **Sonido de la portada:** al volver al inicio se corta todo el sonido de la historia (antes seguían la música, los efectos programados y, en El Faro, el viento y el mar). La portada tiene ahora su propia noche: grillos y, de vez en cuando, un perro que ladra y un aullido a lo lejos. Se quita el campo `sound.home` de las historias.
 27. **Cielo de la portada:** solo titilan cinco estrellas, con un destello ocasional (`htw`, cada una con su ritmo); una estrella fugaz cruza el cielo cada 7–23 s (`#hshoot`, creada desde JS con Web Animations y degradado `hshg`); seis luciérnagas vuelan cerca de los pinos y los caminos con trayectorias distintas (`hff` con `hfa`/`hfb`/`hfc`) y se encienden y apagan (`hfl`). Todo se para con `prefers-reduced-motion`.
 28. **Noche de la portada sin brisa:** se quita el ruido de brisa de la portada, que se confundía con el viento de las historias; quedan los grillos (con un coro lejano más denso), los ladridos y los aullidos.
+29. **Farol del poste como lámpara de aceite:** halo con parpadeo irregular y algo de pulso (`hoil`), un segundo halo anaranjado más cercano a otro ritmo (`hoil2`) y una mancha de luz cálida sobre el poste y las tablas; llama de dos capas con base azul que se cimbrea (`hsway`), cristal que cambia de tono con la llama (`hglass`) y un hilo de humo que sube del farol (`hsmk`).
 
 ## Pendiente o ideas
 
