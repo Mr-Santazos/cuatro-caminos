@@ -214,6 +214,16 @@ const fog=(y,o=.35,c='#8fa3b8',seed=3)=>clouds(c,y,o,5,seed,'drift2',.22);
 const waves=(y,c,o=1,cls='wv1',a=6)=>{let d=`M-100 ${y}`;for(let x=-100;x<500;x+=50)d+=`Q${x+25} ${y-a} ${x+50} ${y}`;return `<path class="${cls}" d="${d}V270H-100Z" fill="${c}" opacity="${o}"/>`};
 const foam=(y,o=.5,cls='wv1')=>{let d='';for(let x=-100;x<500;x+=50)d+=`M${x+12} ${y-3}Q${x+25} ${y-7} ${x+38} ${y-3}`;return `<path class="${cls}" d="${d}" stroke="#d9e6f2" stroke-width="1.4" fill="none" opacity="${o}" stroke-linecap="round"/>`};
 /* el Tomás II: un pesquero de vapor */
+// figura de El Faro: pescador con chubasquero, a contraluz o con color
+function fPeople(x,b,s,{c='#06080b',rim='#3a4a5a',hat='sw',d=1,lamp=false,beard=false,arm=0}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})">
+ <path d="M-4.5 0V-17M4.5 0V-17" stroke="${c}" stroke-width="4.4"/><path d="M-9 0h6M3 0h6" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+ <path d="M-9.5 -14l1.5-24q8-6 16 0l1.5 24q-9.5 3-19 0z" fill="${c}"/><path d="M8 -38l1.5 24" stroke="${rim}" stroke-width=".9" opacity=".8"/><path d="M-8 -38q8-6 16 0" stroke="${rim}" stroke-width=".7" fill="none" opacity=".7"/>
+ <path d="M-1 -38v24" stroke="${rim}" stroke-width=".5" opacity=".5"/>${[-33,-27,-21].map(y=>`<circle cx="1" cy="${y}" r=".6" fill="${rim}" opacity=".7"/>`).join('')}
+ <path d="M-8 -36Q-13 -27 ${arm?'-14 -42':'-11 -20'}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M8 -36Q13 -27 11 -20" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M10 -34Q14 -27 12 -21" stroke="${rim}" stroke-width=".6" fill="none" opacity=".7"/>
+ ${lamp?`<path d="M11 -20v4" stroke="${c}"/><rect x="9" y="-16" width="5" height="7" rx="1" fill="#ffd27a" stroke="${c}" stroke-width=".8" class="flick"/><circle cx="11.5" cy="-12" r="10" fill="url(#glow)" opacity=".6" class="flick"/>`:''}
+ <rect x="-2" y="-42" width="4" height="4" fill="${c}"/><circle cx="0" cy="-45" r="5" fill="${c}"/><path d="M4 -48Q5.6 -44 3.6 -40" stroke="${rim}" stroke-width=".7" fill="none" opacity=".8"/>
+ ${beard?`<path d="M-3.6 -43q3.6 6 7.2 0" fill="${c}" stroke="${rim}" stroke-width=".4"/>`:''}
+ ${hat==='sw'?`<path d="M-8 -47q8-8 16 0l3 3h-22z" fill="${c}"/><path d="M-11 -44h22" stroke="${rim}" stroke-width=".7" opacity=".8"/>`:hat==='cap'?`<path d="M-5.4 -48q5.4-6 10.8 0z" fill="${c}"/><path d="M4.6 -48l5 1" stroke="${c}" stroke-width="1.6"/>`:`<path d="M-6.4 -46q6.4-11 12.8 0q-1 6-1 9h-10.8q0-3-1-9z" fill="${c}"/><path d="M6.4 -46q-1 6-1 9" stroke="${rim}" stroke-width=".6" fill="none" opacity=".7"/>`}</g>`}
 function ship(x,y,s,tilt=0){return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${s})">
  <path d="M-22 -26q-10-8-26-8q-12-1-22-8" stroke="#3a4556" stroke-width="6" fill="none" opacity=".45" stroke-linecap="round" class="smoke"/>
  <path d="M-42 -5H40L31 10H-33Z" fill="#05080e"/><path d="M-42 -5H40" stroke="#26313f" stroke-width="1.2"/><path d="M-36 3H34" stroke="#121a25" stroke-width=".8"/>
@@ -314,7 +324,10 @@ const SC_FARO={
   <path d="M182 222Q190 168 236 164Q282 168 292 222Z" fill="#020403"/><path d="M196 150q-10 18-6 40M270 152q12 16 8 40M236 146q4 20-4 34" stroke="#1d150f" stroke-width="3" fill="none"/>
   <path d="M176 168l-10 6M300 170l12 4" stroke="#1d150f" stroke-width="2"/><circle cx="236" cy="196" r="30" fill="#0a1420" opacity=".5"/>
   ${m?`<circle cx="128" cy="184" r="42" fill="url(#glow)" class="flick"/><path d="M110 222L118 180Q126 172 134 180L144 222Z" fill="#050806"/><path d="M118 180Q126 170 134 180L130 186H122Z" fill="#0b0d10"/><circle cx="127" cy="172" r="8" fill="#050806"/><path d="M119 170q8-10 16 0" stroke="#0b0d10" stroke-width="4" fill="none"/>
-   <path d="M136 186l10 2" stroke="#050806" stroke-width="3"/><rect x="144" y="186" width="8" height="12" rx="1" fill="#ffd27a" stroke="#2a2420" stroke-width="1.5" class="flick"/><path d="M146 186q2-4 4 0" stroke="#2a2420" fill="none"/>`:''}
+   <path d="M136 186l10 2" stroke="#050806" stroke-width="3"/><rect x="144" y="186" width="8" height="12" rx="1" fill="#ffd27a" stroke="#2a2420" stroke-width="1.5" class="flick"/><path d="M146 186q2-4 4 0" stroke="#2a2420" fill="none"/>
+   <path d="M120 170q7-6 14 0" stroke="#5a4a3a" stroke-width="1.2" fill="none" opacity=".8"/><ellipse cx="129" cy="175" rx="4" ry="4.6" fill="#b89070" opacity=".85"/><path d="M127 174h1.4M130.4 174h1.4" stroke="#2a1a12" stroke-width=".8"/><path d="M127.6 177.6q1.6.8 3 0" stroke="#5a3a2a" stroke-width=".5" fill="none"/>
+   <path d="M126 170q3-2 7 0" stroke="#d8d4cc" stroke-width="1.2" fill="none"/><path d="M134 182L142 220" stroke="#3a3a30" stroke-width="1" opacity=".7"/><path d="M118 190q-2 14 0 30M124 186q-1 18 0 34" stroke="#121412" stroke-width=".8" fill="none"/>
+   <circle cx="142" cy="188" r="2.2" fill="#b89070"/><path d="M112 221h8M130 221h9" stroke="#1a1410" stroke-width="2"/>`:''}
   <path d="M0 218Q200 208 400 220V270H0Z" fill="#0c1410"/>${[60,110,150,300,340,280].map((x,i)=>`<path class="sway" style="transform-origin:${x}px 222px" d="M${x} 222q-10-10-18-8M${x} 222q8-12 18-10M${x} 222q-2-14 4-20" stroke="#1d3626" stroke-width="2" fill="none"/>`).join('')}
   <path d="M236 222Q220 238 200 246Q182 256 176 270" stroke="#151d18" stroke-width="14" fill="none"/>`+
   rain(.22)+finish(.65)},
@@ -345,7 +358,7 @@ const SC_FARO={
   `<path d="M100 132h60" stroke="#fff4d6" stroke-width="2" opacity=".7" stroke-dasharray="8 6" class="wv1"/>`+ship(190,128,.8)+waves(140,'#3f6c88',1,'wv1',4)+foam(140,.35)+
   `<path d="M232 152L246 118Q262 104 292 106L332 98L400 102V170H232Z" fill="#3a3436"/><path d="M246 118Q262 104 292 106L332 98" stroke="#a08070" stroke-width="2" fill="none"/>`+tower(292,106,56,true)+
   waves(160,'#2f5670',1,'wv2',5)+foam(160,.5,'wv2')+`<path d="M0 182Q150 172 400 186V270H0Z" fill="#cbb58e"/><path d="M0 182Q150 172 400 186" stroke="#e8d6b0" stroke-width="2" fill="none"/><path d="M0 200Q200 192 400 204V270H0Z" fill="#b39c76"/>
-  <g fill="#3a2e2a"><path d="M196 200l3-14h6l3 14z"/><circle cx="202" cy="183" r="3.5"/><path d="M214 200l2-12h5l2 12z"/><circle cx="218.5" cy="185" r="3"/></g>
+  ${fPeople(202,200,.4,{c:'#3a2e2a',rim:'#f2b080',hat:'hood'})}${fPeople(218.5,200,.36,{c:'#2e2626',rim:'#f2b080',hat:'cap',d:-1,beard:true})}
   ${[[150,90],[170,84],[260,70]].map(([x,y])=>`<path d="M${x} ${y}q5-4 10 0q5-4 10 0" stroke="#5a4a4a" stroke-width="1.4" fill="none"/>`).join('')}`+finish(.3,.3)},
  naufragio(){return sky('#08101e','#1d2838')+clouds('#04080f',36,.95,7,14)+clouds('#2a3648',70,.4,5,15,'drift2')+
   waves(136,'#132233',1,'wv2',4)+`<path d="M110 152L150 132L180 140L220 128L280 150Z" fill="#05080c"/>`+ship(200,128,1.2,24)+
@@ -366,14 +379,14 @@ const SC_FARO={
   `<path d="M262 190H330V196H262Z" fill="#3a2b1e"/>${[268,286,304,322].map(x=>`<rect x="${x}" y="196" width="3" height="16" fill="#2a1d13"/>`).join('')}
   <g fill="#05080c"><path d="M276 200h24l-4 6h-16z"/><path d="M306 202h20l-3 5h-14z"/></g>
   ${[270,318].map(x=>`<circle cx="${x}" cy="184" r="16" fill="url(#glow)" class="flick"/><rect x="${x-2}" y="180" width="4" height="6" fill="#ffd27a"/><path d="M${x} 180v-8" stroke="#2a1d13" stroke-width="1.5"/>`).join('')}
-  ${[284,296,310].map((x,i)=>`<path d="M${x-4} 190l2-12h4l2 12z" fill="#05080c"/><circle cx="${x}" cy="${175-i%2}" r="3" fill="#05080c"/>`).join('')}`+
+  ${[284,296,310].map((x,i)=>fPeople(x,190,.36,{hat:['sw','hood','cap'][i],rim:'#8a7050',d:i%2?-1:1,lamp:i===1})).join('')}`+
   waves(204,'#22374d',1,'wv1',4)+foam(204,.4)+`<path d="M0 206Q90 196 200 210L240 260H0Z" fill="#5d5546"/><path d="M0 206Q90 196 200 210" stroke="#7a705c" stroke-width="2" fill="none"/>`+
   rain(.34)+finish()},
  embarcadero(){return sky('#0c1626','#26323f')+clouds('#050a12',30,.9,6,23)+waves(140,'#16263a',1,'wv2',3)+waves(154,'#1d3248',1,'wv1',4)+
   `<path d="M40 196L60 150H400V196Z" fill="#1a1612"/><path d="M60 150H400" stroke="#4a3a2a" stroke-width="3"/>${[80,130,180,230,280,330,380].map(x=>`<rect x="${x}" y="150" width="5" height="60" fill="#120d09"/><path d="M${x-20} 150v44" stroke="#2a2018" stroke-width=".8"/>`).join('')}
   <g transform="translate(118 176) rotate(-3)"><path d="M-40 0H44L34 14H-30Z" fill="#3a2b1e"/><path d="M-40 0H44" stroke="#5a412d" stroke-width="2"/><path d="M-6 0V-6M10 0V-6" stroke="#3a2b1e" stroke-width="2"/></g>
   ${[[170,0],[250,1]].map(([x,i])=>`<circle cx="${x}" cy="120" r="34" fill="url(#glow)" class="flick" style="animation-delay:-${i}s"/><path d="M${x} 150V112" stroke="#2a1d13" stroke-width="2.5"/><rect x="${x-4}" y="112" width="8" height="12" rx="1" fill="#ffd27a" stroke="#2a2420"/>`).join('')}
-  ${[[150,1.1],[200,1.25],[232,1],[285,1.15]].map(([x,s],i)=>`<g transform="translate(${x} 150) scale(${s})"><path d="M-11 0l3-30q8-6 16 0l3 30z" fill="#06080b"/><circle cx="0" cy="-36" r="6.5" fill="#06080b"/>${i==1?'<path d="M-12 -38h24l-4-5h-16z" fill="#06080b"/><path d="M-9 -43q9-8 18 0" fill="#06080b"/>':''}<path d="M${i%2?8:-8} -24l${i%2?10:-10} 10" stroke="#06080b" stroke-width="4"/></g>`).join('')}
+  ${[[150,1.1],[200,1.25],[232,1],[285,1.15]].map(([x,s],i)=>fPeople(x,150,s*1.05,{hat:['hood','sw','cap','hood'][i],d:i%2?-1:1,beard:i%2===1,arm:i===2,rim:'#4a5a6a'})).join('')}
   <path d="M0 200Q200 190 400 204V270H0Z" fill="#0c1218"/>`+waves(214,'#1a2c40',.9,'wv2',4)+rain(.36)+finish(.6)},
  anselmo(){const lamp=has('encendido')&&S.node&&!['embarcadero','anselmo_tomas','trato'].includes(S.node);
   const bg=lamp?`<defs>${glow}</defs><rect width="400" height="260" fill="#1a1408"/><circle cx="330" cy="60" r="180" fill="url(#glow)" opacity=".5"/>${[0,1,2].map(i=>`<rect x="${i*140}" y="0" width="10" height="260" fill="#0c0a06"/>`).join('')}`
@@ -985,19 +998,23 @@ function sanat(x,b,w,o={}){const h=w*.26,L=x-w/2,c=w*.13;let s='';
 // figura de monja: hábito negro, toca blanca; o.cross la lleva alzada, o.blind ojos en blanco
 function nun(x,b,s,o={}){const k=v=>v*s;return `<g transform="translate(${x} ${b}) scale(${s})">
  <ellipse cx="0" cy="0" rx="26" ry="4" fill="#000" opacity=".3"/>
- <path d="M-20 0L-14 -70Q0 -78 14 -70L20 0Z" fill="#101215"/><path d="M-6 -70V0" stroke="#1d2126" stroke-width="2"/>
- <path d="M-13 -96Q-16 -76 -20 -62L20 -62Q16 -76 13 -96Z" fill="#0b0d10"/>
- <path d="M-10 -72Q0 -64 10 -72L8 -60Q0 -56 -8 -60Z" fill="#e8e6de"/>
- <ellipse cx="0" cy="-86" rx="11" ry="12.5" fill="#f0eee6"/><ellipse cx="0" cy="-85" rx="7.5" ry="9" fill="#d8cbb8"/>
- ${o.blind?`<ellipse cx="-3" cy="-87" rx="1.8" ry="1.1" fill="#f4f4ef"/><ellipse cx="3" cy="-87" rx="1.8" ry="1.1" fill="#f4f4ef"/>`:`<path d="M-4.5 -87h3M1.5 -87h3" stroke="#3a2a22" stroke-width="1.1"/><path d="M-5 -85.5q2 1 3.5 0M1.5 -85.5q2 1 3.5 0" stroke="#8a6f68" stroke-width=".6" fill="none"/>`}
- <path d="M-1.5 -80h3" stroke="#8a5a50" stroke-width=".8"/>
- ${o.cross?`<path d="M-2 -118V-50M-11 -104H9" stroke="#1a120c" stroke-width="4.5"/><path d="M-2 -118V-50M-11 -104H9" stroke="#3a2a1c" stroke-width="1.2"/><path d="M-9 -66Q-2 -60 6 -66" stroke="#d8cbb8" stroke-width="5" fill="none" stroke-linecap="round"/>`:`<path d="M-9 -40Q0 -34 9 -40" stroke="#d8cbb8" stroke-width="4" fill="none" stroke-linecap="round"/>`}
+ <path d="M-20 0L-14 -70Q0 -78 14 -70L20 0Z" fill="#101215"/><path d="M-6 -70V0M-12 -40L-16 0M10 -50L15 0" stroke="#1d2126" stroke-width="1.6"/><path d="M14 -70L20 0" stroke="#3a4048" stroke-width="1.2" opacity=".6"/>
+ <path d="M-19 -1Q0 3 19 -1" stroke="#22262c" stroke-width="2" fill="none"/><ellipse cx="-6" cy="0" rx="4.5" ry="1.6" fill="#050608"/><ellipse cx="6" cy="0" rx="4.5" ry="1.6" fill="#050608"/>
+ <path d="M-13 -96Q-16 -76 -20 -62L20 -62Q16 -76 13 -96Z" fill="#0b0d10"/><path d="M13 -96Q16 -76 20 -62" stroke="#2c3238" stroke-width="1" fill="none"/>
+ <path d="M-10 -72Q0 -64 10 -72L8 -60Q0 -56 -8 -60Z" fill="#e8e6de"/><path d="M-7 -66Q0 -61 7 -66" stroke="#c8c6be" stroke-width=".6" fill="none"/>
+ <ellipse cx="0" cy="-86" rx="11" ry="12.5" fill="#f0eee6"/><path d="M-11 -88Q0 -100 11 -88" stroke="#d8d6ce" stroke-width=".8" fill="none"/><ellipse cx="0" cy="-85" rx="7.5" ry="9" fill="#d8cbb8"/>
+ <path d="M-7.5 -82Q0 -74 7.5 -82" fill="#c8b8a4" opacity=".5"/><ellipse cx="-4.5" cy="-82.5" rx="1.6" ry=".9" fill="#d89a8a" opacity=".45"/><ellipse cx="4.5" cy="-82.5" rx="1.6" ry=".9" fill="#d89a8a" opacity=".45"/>
+ ${o.blind?`<ellipse cx="-3" cy="-87" rx="1.8" ry="1.1" fill="#f4f4ef"/><ellipse cx="3" cy="-87" rx="1.8" ry="1.1" fill="#f4f4ef"/>`:`<path d="M-4.5 -87h3M1.5 -87h3" stroke="#3a2a22" stroke-width="1.1"/><path d="M-5 -85.5q2 1 3.5 0M1.5 -85.5q2 1 3.5 0" stroke="#8a6f68" stroke-width=".6" fill="none"/><path d="M-5 -89.5q2-1 3.5-.4M1.5 -89.9q2-.6 3.5.4" stroke="#8a7a70" stroke-width=".5" fill="none"/>`}
+ <path d="M0 -86v4l-1 1" stroke="#b8a490" stroke-width=".6" fill="none"/><path d="M-1.5 -80h3" stroke="#8a5a50" stroke-width=".8"/>
+ ${o.cross?`<path d="M-2 -118V-50M-11 -104H9" stroke="#1a120c" stroke-width="4.5"/><path d="M-2 -118V-50M-11 -104H9" stroke="#3a2a1c" stroke-width="1.2"/><path d="M-9 -66Q-2 -60 6 -66" stroke="#d8cbb8" stroke-width="5" fill="none" stroke-linecap="round"/>`:`<path d="M-14 -58Q-12 -44 -9 -40M14 -58Q12 -44 9 -40" stroke="#0b0d10" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-9 -40Q0 -34 9 -40" stroke="#d8cbb8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-2 -38q-2 10 1 22" stroke="#6a5a40" stroke-width=".8" stroke-dasharray="1 1.4" fill="none"/><path d="M-1 -16v6M-3 -13h4" stroke="#a89870" stroke-width="1"/>`}
  ${o.bare?`<ellipse cx="-6" cy="-1" rx="4" ry="1.6" fill="#d8cbb8"/><ellipse cx="6" cy="-1" rx="4" ry="1.6" fill="#d8cbb8"/>`:''}</g>`}
 // ánima de la Compaña: túnica clara, capucha vacía y vela de llama quieta
 function soul(x,b,s,op=.75){return `<g transform="translate(${x} ${b}) scale(${s})" opacity="${op}">
  <circle cx="7" cy="-52" r="22" fill="url(#vcand)"/>
  <path d="M-15 0Q-14 -50 -10 -70Q0 -84 10 -70Q14 -50 15 0Q8 -4 0 0Q-8 -4 -15 0Z" fill="#9aa4ad"/><path d="M-10 -70Q0 -84 10 -70Q8 -60 0 -58Q-8 -60 -10 -70Z" fill="#6f7983"/>
- <ellipse cx="0" cy="-67" rx="6" ry="7" fill="#07090b"/><path d="M-6 -40Q4 -36 8 -46" stroke="#7d8790" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M-6 -66Q-10 -40 -9 -2M5 -64Q8 -34 6 -2M0 -58V-2" stroke="#7d8790" stroke-width="1" fill="none" opacity=".6"/><path d="M-15 0Q-12 6 -8 2Q-4 7 0 2Q4 7 8 2Q12 6 15 0" fill="#9aa4ad" opacity=".55"/>
+ <ellipse cx="0" cy="-67" rx="6" ry="7" fill="#07090b"/><circle cx="-2" cy="-68" r=".7" fill="#cfe0ff" opacity=".5"/><circle cx="2" cy="-68" r=".7" fill="#cfe0ff" opacity=".5"/><path d="M-10 -70Q0 -84 10 -70" stroke="#b8c2ca" stroke-width="1" fill="none"/>
+ <path d="M-6 -40Q4 -36 8 -46" stroke="#7d8790" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-10 -52Q-12 -44 -6 -40" stroke="#8a949c" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="6" cy="-47" r="1.8" fill="#cfd4d8"/><path d="M-4 -38q-1 8 0 14" stroke="#5a646c" stroke-width=".8" stroke-dasharray="1 1.2" fill="none"/>
  <rect x="5.5" y="-58" width="3" height="10" fill="#efe6cf"/><path d="M7 -64Q9 -60 7 -58Q5 -60 7 -64Z" fill="#ffe7a6"/></g>`}
 const vcand=`<radialGradient id="vcand"><stop offset="0" stop-color="#ffe4a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe4a0" stop-opacity="0"/></radialGradient>`;
 // caja de habitación en perspectiva: b=[x1,y1,x2,y2] es la pared del fondo
@@ -1021,7 +1038,9 @@ const vbl=`<radialGradient id="vbl"><stop offset="0" stop-color="#f3dc9a" stop-o
 // cama de hierro de hospital vista de lado
 function vbed(x,y,s,o={}){const d=o.dir||1,L=70*s*(o.small?.75:1);let m=o.strip?`<rect x="${d>0?x:x-L}" y="${y-16*s}" width="${L}" height="${7*s}" fill="#8a8f86"/>${[...Array(6)].map((_,i)=>`<path d="M${(d>0?x:x-L)+i*L/6+2} ${y-16*s}v${7*s}" stroke="#6c7068" stroke-width="${1.5*s}"/>`).join('')}`
  :`<path d="M${x} ${y-14*s}H${x+d*L}V${y-9*s}H${x}Z" fill="#cfd4cc"/><path d="M${x} ${y-15*s}H${x+d*L}" stroke="#e8ebe4" stroke-width="${2*s}"/><path d="M${x+d*L*.08} ${y-19*s}h${d*14*s}v${5*s}h${-d*14*s}z" fill="#eceee8"/>`;
- if(o.lump)m+=`<path d="M${x+d*L*.22} ${y-15*s}Q${x+d*L*.5} ${y-24*s} ${x+d*L*.9} ${y-15*s}Z" fill="#c4c9c1"/><circle cx="${x+d*L*.15}" cy="${y-21*s}" r="${4*s}" fill="#3a2e26"/>`;
+ if(o.lump){const hx=x+d*L*.15,hy=y-21*s;m+=`<path d="M${x+d*L*.22} ${y-15*s}Q${x+d*L*.5} ${y-24*s} ${x+d*L*.9} ${y-15*s}Z" fill="#c4c9c1"/><path d="M${x+d*L*.4} ${y-19*s}q${d*6*s} ${2*s} ${d*12*s} 0M${x+d*L*.6} ${y-20*s}q${d*5*s} ${2*s} ${d*10*s} ${1*s}" stroke="#a4a9a1" stroke-width="${.8*s}" fill="none"/>
+ <path d="M${x+d*L*.2} ${y-17*s}q${d*8*s} ${-3*s} ${d*14*s} ${-1*s}" stroke="#c8a890" stroke-width="${2.2*s}" stroke-linecap="round" fill="none"/>
+ <circle cx="${hx}" cy="${hy}" r="${4*s}" fill="#d0b098"/><path d="M${hx-4*s} ${hy-1*s}a${4*s} ${4*s} 0 0 1 ${8*s} 0q${-4*s} ${-2*s} ${-8*s} 0z" fill="#3a2e26"/><path d="M${hx-2*s} ${hy+.6*s}h${1.4*s}M${hx+.6*s} ${hy+.6*s}h${1.4*s}" stroke="#5a3a2a" stroke-width="${.5*s}"/><circle cx="${hx}" cy="${hy+2.6*s}" r="${.6*s}" fill="#8a5a4a"/>`}
  return `<g stroke-linecap="round"><path d="M${x} ${y}V${y-34*s}M${x} ${y-30*s}H${x+d*2}M${x+d*L} ${y}V${y-22*s}" stroke="#2b2f2c" stroke-width="${2.2*s}"/>${[.3,.55,.8].map(f=>`<path d="M${x} ${y-14*s}V${y-34*s+f*4}" stroke="#2b2f2c" stroke-width="${1.2*s}" transform="translate(${d*f*0})"/>`).join('')}
  <path d="M${x} ${y-32*s}Q${x+d*5*s} ${y-36*s} ${x+d*6*s} ${y-30*s}V${y-14*s}" stroke="#2b2f2c" stroke-width="${1.6*s}" fill="none"/>${m}<path d="M${x} ${y-9*s}H${x+d*L}" stroke="#2b2f2c" stroke-width="${1.6*s}"/></g>`}
 // retrato: fondo, luz lateral y viñeta propia
@@ -1036,7 +1055,14 @@ const SC_VAL={
   <path d="M300 100Q270 130 240 150Q215 168 203 200" stroke="#8e98a4" stroke-width="5" fill="none" opacity=".8"/><path d="M-10 236Q100 214 200 206Q300 212 410 230" stroke="#9aa4b0" stroke-width="16" fill="none" opacity=".7"/><path d="M200 206Q190 236 176 270" stroke="#9aa4b0" stroke-width="20" fill="none" opacity=".7"/>`+
   [[40,170,70],[70,180,90],[352,176,80],[380,190,100],[20,214,120]].map(([x,b,h])=>vpine(x,b,h)).join('')+
   (cart?`<g transform="translate(92 214)"><ellipse cx="10" cy="2" rx="46" ry="5" fill="#5d6876" opacity=".5"/><path d="M-30 -22H22V-8H-30Z" fill="#2a1e15"/><path d="M-30 -22H22" stroke="#4a3626" stroke-width="2"/><circle cx="-6" cy="-4" r="10" fill="none" stroke="#1a120c" stroke-width="3"/><path d="M-6 -14V6M-16 -4H4" stroke="#1a120c" stroke-width="1.5"/><path d="M22 -14L48 -18" stroke="#2a1e15" stroke-width="3"/>
-   <path d="M44 -30Q60 -36 70 -28L72 -6H66L64 -18H52L50 -6H44Z" fill="#1d1714"/><path d="M68 -30L76 -42L78 -30Z" fill="#1d1714"/><path d="M-20 -22Q-22 -40 -12 -44Q-2 -40 -4 -22Z" fill="#14110f"/><circle cx="-12" cy="-46" r="5" fill="#14110f"/><path d="M-19 -48Q-12 -54 -5 -48" stroke="#14110f" stroke-width="3"/>
+   <path d="M44 -30Q60 -36 70 -28L72 -6H66L64 -18H52L50 -6H44Z" fill="#1d1714"/><path d="M68 -30L76 -42L78 -30Z" fill="#1d1714"/>
+   <path d="M46 -31Q58 -36 68 -31" stroke="#e8eef4" stroke-width="2" fill="none" opacity=".8"/><path d="M69 -32l3-6M71 -31l3-6M73 -30l2-5" stroke="#3a2a20" stroke-width="1.2"/><circle cx="74" cy="-35" r=".8" fill="#c8b890"/><path d="M76 -40l2 -4" stroke="#1d1714" stroke-width="1.4"/>
+   <path d="M50 -30v12M62 -32v12" stroke="#5a3a20" stroke-width="1.2" opacity=".8"/><path d="M48 -24h16" stroke="#8a2a20" stroke-width="1.6"/><circle cx="56" cy="-24" r="1.2" fill="#d8b860"/><path d="M44 -24q-6 4-4 12" stroke="#1d1714" stroke-width="1.6" fill="none"/>
+   <path d="M66 -6h6M44 -6h6" stroke="#0a0806" stroke-width="2"/><path d="M70 -27q10 2 26 6" stroke="#6a5a4a" stroke-width=".7" fill="none"/>
+   <path d="M-20 -22Q-22 -40 -12 -44Q-2 -40 -4 -22Z" fill="#14110f"/><path d="M-19 -36Q-12 -40 -5 -36" stroke="#e8eef4" stroke-width="2" fill="none" opacity=".75"/><path d="M-12 -40v18" stroke="#2a2420" stroke-width=".8"/>
+   <path d="M-6 -38Q2 -34 0 -28" stroke="#14110f" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="0" cy="-28" r="1.6" fill="#a88068"/><path d="M0 -28Q12 -24 22 -14" stroke="#4a3a2a" stroke-width=".7" fill="none"/>
+   <rect x="-14.4" y="-44" width="4.8" height="3" fill="#7a2a20"/><circle cx="-12" cy="-46" r="5" fill="#a88068"/><path d="M-12 -51a5 5 0 0 1 0 10" fill="#5a4030" opacity=".5"/><path d="M-14 -47h1.4M-11 -47h1.4" stroke="#1a120c" stroke-width=".7"/><path d="M-15.6 -44.5q3.6 4 7.2 0" fill="#3a3a3a"/>
+   <path d="M-19 -48Q-12 -54 -5 -48" stroke="#14110f" stroke-width="3"/><path d="M-16 -50Q-12 -56 -8 -50Z" fill="#14110f"/><path d="M-19 -49.6h14" stroke="#e8eef4" stroke-width="1" opacity=".8"/>
    ${has('farol')?'':`<circle cx="-2" cy="-30" r="12" fill="url(#glow)" class="flick"/><rect x="-4" y="-34" width="5" height="7" fill="#ffd58a"/>`}</g>`:'')+
   `<defs>${glow}${vcand}</defs><ellipse cx="200" cy="222" rx="44" ry="6" fill="#6f7a88" opacity=".6"/>
   <rect x="168" y="212" width="64" height="9" fill="#6c6a63"/><rect x="176" y="204" width="48" height="9" fill="#7b7971"/><rect x="184" y="196" width="32" height="9" fill="#8a877e"/>
@@ -1544,24 +1570,33 @@ function blindLight(x,y,w,h,{n=8,o=.16,sk=70}={}){let s='';for(let i=0;i<n;i++){
 // hombre con gabardina y sombrero
 function nman(x,b,s,{c='#0c0c0c',cig=false,face=false,gun=false,umb=false,d=1}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})">
  <ellipse cx="0" cy="0" rx="18" ry="3" fill="#000" opacity=".4"/>
- <path d="M-7 0V-18M7 0V-18" stroke="${c}" stroke-width="6"/><path d="M-11 0h7M4 0h8" stroke="${c}" stroke-width="3"/>
+ <path d="M-7 0V-18M7 0V-18" stroke="${c}" stroke-width="6"/><path d="M-7 -18V0" stroke="#3a3a3a" stroke-width=".8" opacity=".6"/><path d="M-11 0h7M4 0h8" stroke="${c}" stroke-width="3"/><path d="M-10 -1h5M5 -1h6" stroke="#6a6a6a" stroke-width=".6"/>
  <path d="M-17 -16L-18 -54Q-17 -66 -8 -69H8Q17 -66 18 -54L17 -16Q0 -12 -17 -16Z" fill="${c}"/>
- <path d="M-7 -69L-2 -52L0 -40M7 -69L2 -52" stroke="#2e2e2e" stroke-width="1.2" fill="none"/><path d="M-17 -38H17" stroke="#262626" stroke-width="2"/>
- <rect x="-4" y="-76" width="8" height="8" fill="${c}"/><ellipse cx="0" cy="-81" rx="7" ry="8" fill="${face?'#8d8d8d':c}"/>
- ${face?'<path d="M0 -81h6v8h-6z" fill="#000" opacity=".5"/>':''}
- <ellipse cx="0" cy="-86" rx="15" ry="3" fill="${c}"/><path d="M-9 -86Q-10 -97 0 -98Q10 -97 9 -86Z" fill="${c}"/><path d="M-9 -88H9" stroke="#2a2a2a" stroke-width="1.4"/>
+ <path d="M17 -54L17 -16" stroke="#5a5a5a" stroke-width="1" opacity=".55"/><path d="M-8 -69Q-17 -66 -18 -54" stroke="#4a4a4a" stroke-width=".8" fill="none" opacity=".5"/>
+ <path d="M-7 -69L-2 -52L0 -40M7 -69L2 -52" stroke="#2e2e2e" stroke-width="1.2" fill="none"/><path d="M-17 -38H17" stroke="#262626" stroke-width="2"/><path d="M-3 -58l3 2 3-2-3 12z" fill="#d8d8d8" opacity=".55"/><path d="M-1 -56v8" stroke="#1a1a1a" stroke-width="1.4"/>
+ ${[-46,-32,-24].map(y=>`<circle cx="2" cy="${y}" r=".9" fill="#3a3a3a"/>`).join('')}<path d="M9 -60l5 -1v3z" fill="#bdbdbd" opacity=".7"/><path d="M-14 -30h7M7 -30h7" stroke="#222" stroke-width="1"/>
+ <path d="M-17 -60Q-21 -44 -19 -28" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M17 -60Q21 -44 19 -28" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M19 -60Q23 -44 21 -30" stroke="#4a4a4a" stroke-width=".7" fill="none" opacity=".6"/>
+ <circle cx="-19" cy="-26" r="2.6" fill="#7a7a7a"/><circle cx="19" cy="-26" r="2.6" fill="#7a7a7a"/>
+ <rect x="-4" y="-76" width="8" height="8" fill="${c}"/><path d="M-4 -70h8" stroke="#cfcfcf" stroke-width="1.6"/><ellipse cx="0" cy="-81" rx="7" ry="8" fill="${face?'#8d8d8d':c}"/>
+ ${face?'<path d="M0 -81h6v8h-6z" fill="#000" opacity=".5"/><path d="M-4 -82h2.4M1.6 -82h2.4" stroke="#1a1a1a" stroke-width="1"/><path d="M0 -81l-1 4h2" stroke="#5a5a5a" stroke-width=".6" fill="none"/><path d="M-2 -75h4" stroke="#3a3a3a" stroke-width=".8"/>':`<path d="M7 -82Q8 -78 6 -74" stroke="#4a4a4a" stroke-width=".8" fill="none" opacity=".7"/>`}
+ <ellipse cx="0" cy="-86" rx="15" ry="3" fill="${c}"/><path d="M-15 -86Q0 -82 15 -86" stroke="#4a4a4a" stroke-width=".7" fill="none" opacity=".6"/><path d="M-9 -86Q-10 -97 0 -98Q10 -97 9 -86Z" fill="${c}"/><path d="M-3 -97q3 2 6 0" stroke="#2a2a2a" stroke-width=".8" fill="none"/><path d="M-9 -88H9" stroke="#3a3a3a" stroke-width="1.6"/>
  ${cig?`<circle cx="7" cy="-77" r="1.4" fill="${NEON}" class="flick"/><path d="M8 -79q4 -7 0 -13q-4 -6 1 -13" stroke="#c8c8c8" stroke-width=".8" fill="none" opacity=".5" class="smoke"/>`:''}
- ${gun?`<path d="M14 -46L30 -48" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M28 -50h10v4h-10z" fill="#1a1a1a"/>`:''}
- ${umb?`<path d="M0 -60V-112" stroke="#1a1a1a" stroke-width="1.4"/><path d="M-34 -104Q0 -132 34 -104Q24 -110 17 -104Q8 -112 0 -104Q-8 -112 -17 -104Q-24 -110 -34 -104Z" fill="#111"/>`:''}</g>`}
+ ${gun?`<path d="M14 -46L30 -48" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M28 -50h10v4h-10z" fill="#1a1a1a"/><path d="M29 -50h9" stroke="#6a6a6a" stroke-width=".5"/>`:''}
+ ${umb?`<path d="M0 -60V-112" stroke="#1a1a1a" stroke-width="1.4"/><path d="M-34 -104Q0 -132 34 -104Q24 -110 17 -104Q8 -112 0 -104Q-8 -112 -17 -104Q-24 -110 -34 -104Z" fill="#111"/><path d="M0 -118L-34 -104M0 -118L-17 -104M0 -118L17 -104M0 -118L34 -104" stroke="#2a2a2a" stroke-width=".6"/>`:''}</g>`}
 // mujer con abrigo entallado y sombrero pequeño
 function nwoman(x,b,s,{c='#151515',lips=true,d=1,umb=false,hat=true}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})">
  <ellipse cx="0" cy="0" rx="14" ry="2.6" fill="#000" opacity=".4"/>
- <path d="M-4 0V-20M4 0V-20" stroke="#8a8a8a" stroke-width="3"/><path d="M-7 0h5M3 0h5" stroke="#000" stroke-width="2.5"/>
- <path d="M-14 -20L-9 -52Q-12 -64 -6 -68H6Q12 -64 9 -52L14 -20Q0 -16 -14 -20Z" fill="${c}"/><path d="M-9 -52H9" stroke="#2a2a2a" stroke-width="2"/>
- <rect x="-3" y="-74" width="6" height="7" fill="#9a9a9a"/><ellipse cx="0" cy="-79" rx="6.5" ry="7.5" fill="#a8a8a8"/>
- <path d="M-8 -78Q-9 -90 0 -90Q9 -90 8 -78Q8 -70 10 -66Q4 -70 4 -80Q0 -84 -4 -80Q-4 -70 -10 -66Q-8 -70 -8 -78Z" fill="#111"/>
- ${hat?`<ellipse cx="2" cy="-88" rx="10" ry="2.4" fill="#0a0a0a" transform="rotate(-12 2 -88)"/><path d="M-3 -88Q0 -95 7 -92Z" fill="#0a0a0a"/>`:''}
- ${lips?`<path d="M-1 -74h3" stroke="${NEON}" stroke-width="1.4"/>`:''}
+ <path d="M-4 0V-20M4 0V-20" stroke="#8a8a8a" stroke-width="3"/><path d="M-4 -20V0" stroke="#5a5a5a" stroke-width=".6" opacity=".7"/><path d="M-7 0h5M3 0h5" stroke="#000" stroke-width="2.5"/><path d="M-3 0l1-4M7 0l1-4" stroke="#000" stroke-width="1"/>
+ <path d="M-14 -20L-9 -52Q-12 -64 -6 -68H6Q12 -64 9 -52L14 -20Q0 -16 -14 -20Z" fill="${c}"/><path d="M9 -52L14 -20" stroke="#5a5a5a" stroke-width=".9" opacity=".6"/><path d="M-9 -52H9" stroke="#3a3a3a" stroke-width="2.4"/><rect x="-2" y="-53.5" width="4" height="3" fill="#9a9a9a"/>
+ <path d="M-6 -68L0 -60L6 -68" stroke="#4a4a4a" stroke-width="1.6" fill="none"/>${[-46,-38,-30].map(y=>`<circle cx="0" cy="${y}" r=".9" fill="#4a4a4a"/>`).join('')}<path d="M-12 -30Q0 -26 12 -30" stroke="#2a2a2a" stroke-width=".8" fill="none"/>
+ <path d="M-8 -64Q-14 -50 -12 -38" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M8 -64Q14 -50 12 -38" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="-12" cy="-37" r="2" fill="#0a0a0a"/><circle cx="12" cy="-37" r="2" fill="#0a0a0a"/>
+ <path d="M12 -37v4h6v-7h-6" fill="#0a0a0a"/><path d="M13 -40q2.5-4 5 0" stroke="#3a3a3a" stroke-width=".8" fill="none"/>
+ <rect x="-3" y="-74" width="6" height="7" fill="#9a9a9a"/><path d="M-3 -69q3 1.6 6 0" stroke="#e8e8e8" stroke-width=".8" stroke-dasharray=".8 .8" fill="none"/><ellipse cx="0" cy="-79" rx="6.5" ry="7.5" fill="#a8a8a8"/><path d="M3 -86Q7 -80 4 -72" fill="#7a7a7a" opacity=".5"/>
+ <path d="M-3.6 -80h2.4M1.2 -80h2.4" stroke="#1a1a1a" stroke-width=".9"/><path d="M-4 -81.6l-1-1M3.6 -81.6l1-1" stroke="#1a1a1a" stroke-width=".5"/><path d="M0 -79l-.8 3h1.6" stroke="#6a6a6a" stroke-width=".5" fill="none"/>
+ <path d="M-8 -78Q-9 -90 0 -90Q9 -90 8 -78Q8 -70 10 -66Q4 -70 4 -80Q0 -84 -4 -80Q-4 -70 -10 -66Q-8 -70 -8 -78Z" fill="#111"/><path d="M-5 -87q4-3 8-1" stroke="#4a4a4a" stroke-width=".7" fill="none"/>
+ <circle cx="-6.4" cy="-75.5" r=".9" fill="#e8e8e8"/>
+ ${hat?`<ellipse cx="2" cy="-88" rx="10" ry="2.4" fill="#0a0a0a" transform="rotate(-12 2 -88)"/><path d="M-3 -88Q0 -95 7 -92Z" fill="#0a0a0a"/><path d="M5 -93q4-6 9-5" stroke="#2a2a2a" stroke-width=".8" fill="none"/>`:''}
+ ${lips?`<path d="M-1.4 -74.2q1.4-.8 2.8 0q-1.4 1.1-2.8 0z" fill="${NEON}"/>`:''}
  ${umb?`<path d="M0 -60V-108" stroke="#1a1a1a" stroke-width="1.2"/><path d="M-30 -100Q0 -124 30 -100Q15 -106 0 -100Q-15 -106 -30 -100Z" fill="#111"/>`:''}</g>`}
 // coche negro de los años cuarenta, de perfil
 function ncar(x,b,s,{lights=true,c='#090909',d=1,taxi=false}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})">
@@ -2304,9 +2339,15 @@ const eTower=(x,b,h)=>`<path d="M${x-14} ${b}L${x-4} ${b-h}H${x+4}L${x+14} ${b}"
 // astronauta con traje
 function eSuit(x,b,s,{d=1,dead=false,c='#e9eef2'}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})${dead?' rotate(-80)':''}">
  <ellipse cx="0" cy="0" rx="16" ry="3" fill="#000" opacity=".25"/>
- <path d="M-7 0V-22M7 0V-22" stroke="${c}" stroke-width="8" stroke-linecap="round"/><rect x="-14" y="-52" width="28" height="32" rx="8" fill="${c}"/><rect x="-18" y="-50" width="8" height="26" rx="3" fill="#9aa8b2"/>
- <path d="M-12 -46L-22 -30M12 -46L22 -30" stroke="${c}" stroke-width="7" stroke-linecap="round"/><rect x="-6" y="-44" width="12" height="8" rx="2" fill="#3a4a56"/><circle cx="-2" cy="-40" r="1.2" fill="${ECY}"/><circle cx="2" cy="-40" r="1.2" fill="#ff5a4a"/>
- <circle cx="0" cy="-62" r="12" fill="${c}"/><path d="M-9 -64Q0 -74 9 -64Q9 -54 0 -54Q-9 -54 -9 -64Z" fill="${dead?'#2a3238':'#e8a040'}"/><path d="M-6 -66Q-2 -70 3 -68" stroke="#fff" stroke-width="1.6" opacity=".7" fill="none"/>
+ <path d="M-7 0V-22M7 0V-22" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M-11 -11h8M3 -11h8" stroke="#b8c4cc" stroke-width="1.4"/><path d="M-11 -1h9M2 -1h9" stroke="#5a6a76" stroke-width="3" stroke-linecap="round"/>
+ <path d="M-3 -22V0" stroke="#c4d0d8" stroke-width="1.2" opacity=".7"/><rect x="-18" y="-50" width="8" height="26" rx="3" fill="#9aa8b2"/><path d="M-17 -44h6M-17 -38h6M-17 -32h6" stroke="#6a7882" stroke-width=".8"/><path d="M-12 -24Q-20 -18 -16 -10" stroke="#5a6a76" stroke-width="1.4" fill="none"/>
+ <rect x="-14" y="-52" width="28" height="32" rx="8" fill="${c}"/><path d="M8 -50Q14 -46 14 -36" stroke="#b8c4cc" stroke-width="2" fill="none"/><path d="M-14 -26h28" stroke="#c4d0d8" stroke-width="1.2"/><path d="M-1 -50v28" stroke="#d4dee4" stroke-width=".8"/>
+ <path d="M-12 -46L-22 -30M12 -46L22 -30" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M-17 -38l3 2M17 -38l-3 2" stroke="#b8c4cc" stroke-width="1.6"/><circle cx="-22" cy="-29" r="3.2" fill="#5a6a76"/><circle cx="22" cy="-29" r="3.2" fill="#5a6a76"/>
+ <rect x="-6" y="-44" width="12" height="8" rx="2" fill="#3a4a56"/><circle cx="-2" cy="-40" r="1.2" fill="${ECY}"/><circle cx="2" cy="-40" r="1.2" fill="#ff5a4a"/><path d="M-4 -37.5h8" stroke="#7dffb0" stroke-width=".6"/>
+ <rect x="-12" y="-50" width="5" height="3" fill="#c8402e"/><rect x="-12" y="-50" width="2" height="3" fill="#f2c040"/><circle cx="9" cy="-48" r="2.2" fill="#2a5a9a"/><circle cx="9" cy="-48" r="1" fill="#e8eef2"/>
+ <path d="M-12 -52Q0 -56 12 -52" stroke="#c4d0d8" stroke-width="3" fill="none"/>
+ <circle cx="0" cy="-62" r="12" fill="${c}"/><circle cx="0" cy="-62" r="12" fill="none" stroke="#b8c4cc" stroke-width="1"/><path d="M-9 -64Q0 -74 9 -64Q9 -54 0 -54Q-9 -54 -9 -64Z" fill="${dead?'#2a3238':'#e8a040'}"/><path d="M-9 -64Q0 -74 9 -64" stroke="#8a5a20" stroke-width=".8" fill="none" opacity=".6"/>
+ <path d="M-6 -66Q-2 -70 3 -68" stroke="#fff" stroke-width="1.6" opacity=".7" fill="none"/><circle cx="5" cy="-58" r="1" fill="#fff" opacity=".5"/><circle cx="-10" cy="-70" r="1.6" fill="#ffe8a0"/><path d="M10 -72v-6" stroke="#9aa8b2" stroke-width="1"/>
  ${dead?'<path d="M-6 -66L4 -58M0 -68L-4 -56" stroke="#dfe" stroke-width=".8"/>':''}<rect x="-3" y="-30" width="6" height="4" fill="#e07b2c"/></g>`}
 // capa de interfaz: retícula, esquinas y lecturas
 function eHud(txt,c=ECY){return `<g stroke="${c}" stroke-width="1.4" fill="none" opacity=".75"><path d="M10 26V10H26M374 10H390V26M390 234V250H374M26 250H10V234"/></g>
@@ -2781,8 +2822,16 @@ function bdTable(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})
  ${[-26,-10,8,24].map((d,i)=>`<path d="M${d} -2v-8h4v8z" fill="#d8f0ff" opacity=".7"/><path d="M${d+12*(i%2)-6} 3v-6" stroke="#c9c2b6" stroke-width="2"/>`).join('')}
  <circle cx="0" cy="-5" r="5" fill="${BDP}"/><circle cx="-6" cy="-3" r="4" fill="#fff"/><circle cx="6" cy="-3" r="4" fill="#ffb3c7"/><path d="M0 -10v-10" stroke="#fff" stroke-width="2"/><ellipse cx="0" cy="-22" rx="2" ry="3.5" fill="#ffcf6a" class="flick"/></g>`}
 // invitado (silueta de colores)
-function bdGuest(x,y,s=1,c='#6a4a8a',k=0){const sk=['#f0c8a8','#d9a77c','#a8774f','#f5d6bd'][k%4],hat=k%5===2;return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-12 0Q-13 -26 0 -28Q13 -26 12 0Z" fill="${c}"/><circle cx="0" cy="-36" r="8" fill="${sk}"/>
- ${hat?`<ellipse cx="0" cy="-42" rx="14" ry="3" fill="${['#ff8fb1','#8ad0ff','#ffd27a'][k%3]}"/><circle cx="0" cy="-45" r="5" fill="${['#ff8fb1','#8ad0ff','#ffd27a'][k%3]}"/>`:`<path d="M-8 -38Q0 -48 8 -38" fill="${['#2a1a12','#5a3a20','#c9c2b6','#1a1010'][k%4]}"/>`}</g>`}
+function bdGuest(x,y,s=1,c='#6a4a8a',k=0){const sk=['#f0c8a8','#d9a77c','#a8774f','#f5d6bd'][k%4],hat=k%5===2,hcol=['#2a1a12','#5a3a20','#c9c2b6','#1a1010'][k%4],fem=k%2===0;return `<g transform="translate(${x} ${y}) scale(${s})">
+ <path d="M-12 0Q-13 -26 0 -28Q13 -26 12 0Z" fill="${c}"/><path d="M6 -26Q12 -20 12 0" fill="#000" opacity=".15"/>
+ ${fem?`<path d="M-5 -27Q0 -22 5 -27" stroke="#fff" stroke-width="1" fill="none" stroke-dasharray="1 1" opacity=".8"/><path d="M-12 -6Q0 -2 12 -6" stroke="#fff" stroke-width=".6" fill="none" opacity=".35"/>`:`<path d="M-4 -28L0 -18L4 -28" fill="#f4f0e8"/><path d="M0 -26l-1.4 8 1.4 2 1.4-2z" fill="${['#c03a3a','#3a5aa0','#2a2a2a','#5a8a3a'][k%4]}"/><circle cx="-6" cy="-14" r=".7" fill="#fff" opacity=".6"/>`}
+ <path d="M-11 -22Q-16 -12 -12 -4M11 -22Q16 -12 12 -4" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-12" cy="-4" r="2" fill="${sk}"/><circle cx="12" cy="-4" r="2" fill="${sk}"/>
+ <rect x="-2.4" y="-31" width="4.8" height="4" fill="${sk}"/><circle cx="0" cy="-36" r="8" fill="${sk}"/>
+ <circle cx="-2.8" cy="-36" r=".95" fill="#2a1a12"/><circle cx="2.8" cy="-36" r=".95" fill="#2a1a12"/><path d="M-2.6 -32.6q2.6 2 5.2 0" stroke="#8a3a2a" stroke-width=".7" fill="none"/>
+ <ellipse cx="-4.6" cy="-33.6" rx="1.4" ry=".8" fill="#ff8a8a" opacity=".45"/><ellipse cx="4.6" cy="-33.6" rx="1.4" ry=".8" fill="#ff8a8a" opacity=".45"/>
+ ${hat?`<ellipse cx="0" cy="-42" rx="14" ry="3" fill="${['#ff8fb1','#8ad0ff','#ffd27a'][k%3]}"/><circle cx="0" cy="-45" r="5" fill="${['#ff8fb1','#8ad0ff','#ffd27a'][k%3]}"/><path d="M-5 -43h10" stroke="#fff" stroke-width=".8" opacity=".7"/><circle cx="5" cy="-46" r="1.6" fill="#ff5a8a"/>`
+  :fem?`<path d="M-8.4 -36Q-9 -46 0 -46Q9 -46 8.4 -36Q6 -42 0 -41Q-6 -42 -8.4 -36Z" fill="${hcol}"/><circle cx="0" cy="-46" r="3.4" fill="${hcol}"/><circle cx="-8" cy="-33" r=".9" fill="#ffd98a"/><circle cx="8" cy="-33" r=".9" fill="#ffd98a"/>`
+  :`<path d="M-8 -37Q-8 -46 0 -46Q8 -46 8 -37Q5 -42 0 -41.5Q-5 -42 -8 -37Z" fill="${hcol}"/>`}</g>`}
 // camelio
 function bdCam(x,y,s=1,seed=1){return `<g transform="translate(${x} ${y}) scale(${s})"><g class="sway" style="transform-origin:0 0;transform-box:view-box;animation-duration:${6+seed%3}s"><path d="M-30 0Q-36 -40 -10 -50Q10 -64 28 -44Q42 -24 30 0Z" fill="#24502f"/>
  ${[...Array(9)].map((_,i)=>`<circle cx="${R(-24,24,i*37+seed*11)}" cy="${R(-46,-8,i*53+seed*7)}" r="3.4" fill="${i%3?'#e8466a':'#ffd2de'}"/>`).join('')}</g></g>`}
@@ -3273,8 +3322,18 @@ function wsFront(x,y,w,h,label,c='#8a5a3a',door=true){return `<g><rect x="${x}" 
  <path d="M${x-4} ${y-34}h${w+8}l-6 -8h-${w-4}z" fill="#5a3a22"/></g>`}
 function wsChumbera(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})" fill="#5a7a3a"><ellipse cx="0" cy="-10" rx="7" ry="10"/><ellipse cx="-9" cy="-22" rx="6" ry="9" transform="rotate(-25 -9 -22)"/><ellipse cx="8" cy="-24" rx="6" ry="9" transform="rotate(20 8 -24)"/><circle cx="-12" cy="-31" r="2" fill="#d84a4a"/><circle cx="11" cy="-33" r="2" fill="#e8a040"/></g>`}
 // figura con sombrero
-function wsMan(x,y,s=1,c='#3a2a1a',o={}){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 0V-22M5 0V-22" stroke="${o.legs||'#2a2018'}" stroke-width="5"/><path d="M-10 -22L-11 -46Q0 -52 11 -46L10 -22Z" fill="${c}"/>${o.poncho?`<path d="M-14 -40L0 -48L14 -40L10 -26H-10Z" fill="${o.poncho}"/>`:''}
- <circle cx="0" cy="-54" r="6.5" fill="${o.skin||'#c8946a'}"/>${o.mask?`<path d="M-6 -55h12v4h-12z" fill="#111"/>`:''}<ellipse cx="0" cy="-59" rx="${o.hat===false?0:13}" ry="2.6" fill="${o.hc||'#2a1a10'}"/><path d="M-6 -59q0-9 6-9t6 9z" fill="${o.hat===false?'none':o.hc||'#2a1a10'}"/>${o.gun?`<path d="M10 -30l12-2" stroke="#222" stroke-width="3"/>`:''}</g>`}
+function wsMan(x,y,s=1,c='#3a2a1a',o={}){const sk=o.skin||'#c8946a',hc=o.hc||'#2a1a10';return `<g transform="translate(${x} ${y}) scale(${s})">
+ <ellipse cx="0" cy="0" rx="12" ry="2" fill="#000" opacity=".25"/>
+ <path d="M-5 0V-22M5 0V-22" stroke="${o.legs||'#2a2018'}" stroke-width="5"/><path d="M-5 -22V0" stroke="#000" stroke-width="1" opacity=".2"/><path d="M-8 0V-7h5V0M3 0V-7h5V0" fill="#3a2010"/><path d="M-8 -6h5M3 -6h5" stroke="#6a4020" stroke-width=".8"/><circle cx="-8.5" cy="-1" r="1.2" fill="none" stroke="#c8c8b8" stroke-width=".5"/><circle cx="8.5" cy="-1" r="1.2" fill="none" stroke="#c8c8b8" stroke-width=".5"/>
+ <path d="M-10 -22L-11 -46Q0 -52 11 -46L10 -22Z" fill="${c}"/><path d="M5 -48Q11 -46 10 -22" fill="#000" opacity=".18"/><path d="M0 -48v24" stroke="#000" stroke-width=".6" opacity=".3"/><circle cx="1.6" cy="-40" r=".6" fill="#e8d8b8"/><circle cx="1.6" cy="-34" r=".6" fill="#e8d8b8"/>
+ <path d="M-10 -24h20" stroke="#2a1608" stroke-width="2.4"/><rect x="-2" y="-25.4" width="4" height="3" fill="#d8b860"/>${o.gun!==false&&!o.poncho?`<path d="M8 -24l3 9h3l-1-9z" fill="#4a2a14"/><path d="M10 -22l1 3" stroke="#222" stroke-width="1.4"/>`:''}
+ <path d="M-11 -44Q-15 -34 -13 -26M11 -44Q15 -34 13 -26" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-13" cy="-25" r="1.8" fill="${sk}"/><circle cx="13" cy="-25" r="1.8" fill="${sk}"/>
+ ${o.poncho?`<path d="M-14 -40L0 -48L14 -40L10 -26H-10Z" fill="${o.poncho}"/><path d="M-12 -34H12M-11 -30H11" stroke="#f2d8a0" stroke-width="1" stroke-dasharray="2 1.4"/><path d="M-10 -26v3M-6 -26v3M-2 -26v3M2 -26v3M6 -26v3M10 -26v3" stroke="${o.poncho}" stroke-width=".8"/>`:''}
+ <path d="M-4 -48l4 4 4-4" fill="${o.scarf||'#a03a2a'}"/><rect x="-2.4" y="-50" width="4.8" height="3" fill="${sk}"/>
+ <circle cx="0" cy="-54" r="6.5" fill="${sk}"/><path d="M3 -59Q7 -54 3 -48" fill="#000" opacity=".15"/><circle cx="-2.2" cy="-54.5" r=".8" fill="#1a1008"/><circle cx="2.2" cy="-54.5" r=".8" fill="#1a1008"/><path d="M0 -54l-.6 2.4h1.2" stroke="#8a5a3a" stroke-width=".4" fill="none"/>
+ ${o.mask?`<path d="M-6 -55h12v4h-12z" fill="#111"/>`:`<path d="M-2.6 -50.6q2.6-1.4 5.2 0" stroke="${hc}" stroke-width="1.2" fill="none"/>`}<path d="M-6.5 -54h1M5.5 -54h1" stroke="#8a5a3a" stroke-width=".6"/>
+ <ellipse cx="0" cy="-59" rx="${o.hat===false?0:13}" ry="2.6" fill="${hc}"/><path d="M-6 -59q0-9 6-9t6 9z" fill="${o.hat===false?'none':hc}"/>${o.hat===false?`<path d="M-6.5 -56Q-6 -62 0 -62Q6 -62 6.5 -56Q3 -59 0 -59Q-3 -59 -6.5 -56Z" fill="${hc}"/>`:`<path d="M-6 -61h12" stroke="#c8a060" stroke-width="1"/><path d="M-2 -66.5q2 1.4 4 0" stroke="#000" stroke-width=".6" fill="none" opacity=".4"/>`}
+ ${o.gun?`<path d="M10 -30l12-2" stroke="#222" stroke-width="3"/><path d="M20 -33l2 3" stroke="#222" stroke-width="1"/>`:''}</g>`}
 function wsHorse(x,y,s=1,c='#6a3a1a',rider){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 -14V4M-14 -14V4M14 -14V4M20 -14V4" stroke="${c}" stroke-width="4"/><ellipse cx="0" cy="-20" rx="26" ry="11" fill="${c}"/><path d="M20 -26L32 -44L40 -40L30 -22Z" fill="${c}"/><path d="M30 -44l10 6v4l-10-2z" fill="${c}"/><path d="M-24 -22q-10 4-8 18" stroke="#2a1a10" stroke-width="3" fill="none"/><path d="M24 -36l6-6" stroke="#2a1a10" stroke-width="3"/>${rider?wsMan(0,-22,.9,rider.c||'#3a2a1a',rider):''}</g>`}
 function wsCoffin(x,y,s=1,label,open){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 0L-20 -50L-10 -70H10L20 -50L14 0Z" fill="#6a4228" stroke="#3a2214" stroke-width="2"/>${open?`<path d="M-12 -4L-17 -48L-8 -64H8L17 -48L12 -4Z" fill="#2a160c"/>${[...Array(6)].map((_,i)=>`<rect x="${-10+(i%3)*7}" y="${-46+((i/3)|0)*14}" width="7" height="11" fill="#c8a868" stroke="#7a5a2a"/>`).join('')}`:`<path d="M0 -60v34M-8 -48h16" stroke="#3a2214" stroke-width="2"/>`}${label?`<rect x="-16" y="-24" width="32" height="10" fill="#f0dcae"/><text x="0" y="-16" text-anchor="middle" font-size="6" fill="#3a1a0a">${label}</text>`:''}</g>`}
 function wsTruck(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-60" y="-46" width="80" height="40" fill="#4a5a3a"/><path d="M-60 -46h80" stroke="#2a3a22" stroke-width="3"/><path d="M20 -36h24l14 16v14h-38z" fill="#5a6a4a"/><rect x="26" y="-32" width="16" height="12" fill="#a8c0c8"/>
@@ -3627,6 +3686,16 @@ function lvFace(o={}){const sk=o.skin||'#d8b898',hc=o.hc||'#2a2420';return `<def
  (o.beard?`<path d="M160 146Q200 200 240 146Q236 184 200 190Q164 184 160 146Z" fill="${o.beard}"/>`:'')+
  `<path d="M186 ${o.smile?162:166}Q200 ${o.smile?170:o.fear?158:166} 214 ${o.smile?162:166}" stroke="#5a2a20" stroke-width="2.4" fill="none"/>`+(o.top||'')+lvFin(.5,.5)}
 // primer plano de un objeto
+// aldeano de Valdecielo de cuerpo entero (de lejos): boina, pañuelo o gorra, cara, brazos y zuecos
+function lvPerson(x,b,s,{c='#1a1a18',sk='#a88a70',kind='boina',d=1,up=false,eyes=false}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})">
+ <ellipse cx="0" cy="0" rx="12" ry="2" fill="#000" opacity=".3"/>
+ ${kind==='saya'?`<path d="M-10 0Q-10 -24 -7 -30H7Q10 -24 10 0Z" fill="${c}"/><path d="M-10 -6H10" stroke="#3a3028" stroke-width="1.2"/><path d="M-5 -28L-6 -2M4 -28L5 -2" stroke="#000" stroke-width=".6" opacity=".4"/>`
+  :`<path d="M-4 0V-14M4 0V-14" stroke="#2a2420" stroke-width="3.6"/><path d="M-6 0h4M2 0h5" stroke="#3a2a1a" stroke-width="2.4" stroke-linecap="round"/><path d="M-8 -12L-8 -30Q0 -34 8 -30L8 -12Z" fill="${c}"/><path d="M-8 -14h16" stroke="#3a2a20" stroke-width="1.6"/><path d="M0 -30v16" stroke="#000" stroke-width=".5" opacity=".4"/>`}
+ <path d="M-7 -28Q-11 -20 ${up?'-9 -40':'-9 -14'}M7 -28Q11 -20 9 -14" stroke="${c}" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="-9" cy="${up?-40:-14}" r="1.6" fill="${sk}"/><circle cx="9" cy="-14" r="1.6" fill="${sk}"/>
+ ${kind==='saya'?`<path d="M-9 -30Q0 -40 9 -30L7 -22Q0 -26 -7 -22Z" fill="#2a2228"/>`:''}
+ <rect x="-1.8" y="-34" width="3.6" height="3" fill="${sk}"/><ellipse cx="0" cy="-38" rx="4.4" ry="5" fill="${sk}"/><path d="M2.6 -42Q4.6 -38 2.6 -34" fill="#000" opacity=".2"/>
+ <path d="M-2 -38.6h1.2M.8 -38.6h1.2" stroke="${eyes?LVV:'#1a1410'}" stroke-width="${eyes?1:.6}"/><path d="M-1.2 -35.4h2.4" stroke="#5a3a2a" stroke-width=".5"/>
+ ${kind==='boina'?`<ellipse cx="0" cy="-42.4" rx="5.4" ry="2" fill="#121212"/><path d="M0 -44.4v-1.4" stroke="#121212"/>`:kind==='saya'?`<path d="M-5.6 -39Q-6 -46.5 0 -46.5Q6 -46.5 5.6 -39Q0 -42.5 -5.6 -39Z" fill="#1a1418"/><path d="M-5.4 -39.5L-6 -32M5.4 -39.5L6 -32" stroke="#1a1418" stroke-width="1.6"/>`:`<path d="M-4.4 -40q4.4-6 8.8 0" fill="#3a2a1a"/><path d="M3 -41l4 1" stroke="#3a2a1a" stroke-width="1.2"/>`}</g>`}
 function lvObj(k){const bg=`<defs><radialGradient id="lvob" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#26332e"/><stop offset="1" stop-color="#05080a"/></radialGradient></defs><rect width="400" height="260" fill="url(#lvob)"/><ellipse cx="200" cy="205" rx="150" ry="20" fill="#000" opacity=".35"/>`;
  const lit=has('candil_encendido');
  const it={carta:`<g transform="rotate(-5 200 140)"><rect x="120" y="70" width="160" height="130" fill="#e8dcc0"/>${[...Array(8)].map((_,i)=>`<path d="M134 ${96+i*12}q40 -3 ${110-(i%3)*20} 0" stroke="#3a2a1a" fill="none"/>`).join('')}<text x="200" y="88" text-anchor="middle" font-family="EB Garamond,serif" font-style="italic" font-size="11" fill="#3a2a1a">Querida Clara:</text><text x="236" y="196" font-family="EB Garamond,serif" font-style="italic" font-size="10" fill="#3a2a1a">Tomás</text></g>`,
@@ -3662,11 +3731,13 @@ const SC_LOV={
  plaza(){return lvSky(150)+lvStar(300,62)+lvMontes(150)+`<rect y="176" width="400" height="84" fill="#20241f"/>`+
   lvCasa(20,190,80,60)+lvCasa(300,192,90,64,false)+`<path d="M150 190V110L180 84L210 110V190Z" fill="#46483f"/><path d="M168 96v-22h24v22" fill="#3a3c34"/><path d="M180 64v-10M174 58h12" stroke="#5a5a50" stroke-width="3"/><rect x="170" y="150" width="20" height="40" fill="#151210"/>`+
   `<path d="M230 190v-46h40v46" fill="#3a3a34"/><path d="M226 144l24-16 24 16" fill="#1c2224"/><path d="M240 190v-20h20v20" fill="#ff8a3a" opacity="${has('fermin_v')?.4:.6}" class="dim"/>`+
-  `<path d="M100 230q40-16 80 0" stroke="#3a3a34" stroke-width="6"/><circle cx="140" cy="226" r="10" fill="#3a3a34"/>${[...Array(3)].map((_,i)=>`<g transform="translate(${90+i*90} 210) scale(.7)"><path d="M-8 0Q-9 -24 0 -26Q9 -24 8 0Z" fill="#111"/><circle cx="0" cy="-32" r="6" fill="#111"/></g>`).join('')}`+lvNiebla(220,.15)+lvFin()},
+  `<path d="M100 230q40-16 80 0" stroke="#3a3a34" stroke-width="6"/><circle cx="140" cy="226" r="10" fill="#3a3a34"/>${[...Array(3)].map((_,i)=>lvPerson(90+i*90,212,.72,{kind:['boina','saya','gorra'][i],c:['#1e1c18','#1a1418','#24201a'][i],d:i===1?-1:1,eyes:lvK()>.5,sk:['#a88a70','#b89a80','#9a7a60'][i]})).join('')}`+lvNiebla(220,.15)+lvFin()},
  fonda(){const b=[110,60,290,190];return vroom(b,{ceil:'#1a1410',wl:'#3a2a1e',wr:'#33251a',floor:'#2a1e14',back:'#46342a'})+
   `<rect x="130" y="150" width="140" height="40" fill="#2a1a10"/><rect x="126" y="144" width="148" height="8" fill="#5a3a22"/>${[...Array(8)].map((_,i)=>`<rect x="${140+i*16}" y="${98+(i%2)*6}" width="8" height="18" fill="${['#3a5a3a','#6a2a2a'][i%2]}"/>`).join('')}`+
   `<path d="M140 96h120" stroke="#3a2a1e" stroke-width="3"/><rect x="20" y="100" width="50" height="80" fill="#2a1a10"/><path d="M30 178v-60q15-20 30 0v60" fill="#ff8a3a" opacity=".25"/><path d="M36 176q9-22 18 0" fill="#ff8a3a" class="fla2"/>`+
-  `<circle cx="200" cy="70" r="6" fill="#ffc860"/><circle cx="200" cy="70" r="70" fill="#ffc860" opacity=".1" class="dim"/>`+(S.node==='fonda'&&!has('benigna_descubierta')?`<g transform="translate(240 150) scale(1.2)"><path d="M-12 0Q-13 -28 0 -30Q13 -28 12 0Z" fill="#1a1a1a"/><circle cx="0" cy="-36" r="8" fill="#c8a888"/><path d="M-10 -36q10 -16 20 0" fill="#1a1a1a"/></g>`:'')+lvFin(.6,.45)},
+  `<circle cx="200" cy="70" r="6" fill="#ffc860"/><circle cx="200" cy="70" r="70" fill="#ffc860" opacity=".1" class="dim"/>`+(S.node==='fonda'&&!has('benigna_descubierta')?`<g transform="translate(240 150) scale(1.2)"><path d="M-12 0Q-13 -28 0 -30Q13 -28 12 0Z" fill="#1a1a1a"/><path d="M-12 -22Q0 -32 12 -22L10 -14Q0 -20 -10 -14Z" fill="#141014"/><path d="M-6 -16l-1 -2M0 -17v-2M6 -16l1 -2" stroke="${LVV}" stroke-width=".6" opacity=".6"/><path d="M-11 -18Q-16 -8 -8 -2M11 -18Q16 -8 8 -2" stroke="#1a1a1a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-7" cy="-2" r="2" fill="#c8a888"/><circle cx="7" cy="-2" r="2" fill="#c8a888"/><path d="M-6 0q6-4 12 0" stroke="#e8e0d0" stroke-width="2" fill="none"/>
+   <rect x="-3" y="-30" width="6" height="3" fill="#c8a888"/><circle cx="0" cy="-36" r="8" fill="#c8a888"/><path d="M4 -42Q8 -36 4 -29" fill="#000" opacity=".15"/><path d="M-3.6 -37h2.2M1.4 -37h2.2" stroke="#2a1a12" stroke-width=".8"/><path d="M-2.4 -32q2.4 1.6 4.8 0" stroke="#7a4a3a" stroke-width=".7" fill="none"/><ellipse cx="-4.6" cy="-33.6" rx="1.4" ry=".8" fill="#d88a7a" opacity=".4"/><ellipse cx="4.6" cy="-33.6" rx="1.4" ry=".8" fill="#d88a7a" opacity=".4"/>
+   <path d="M-10 -36q10 -16 20 0" fill="#1a1a1a"/><path d="M-10 -36Q-12 -30 -12 -24M10 -36Q12 -30 12 -24" stroke="#1a1a1a" stroke-width="3" fill="none"/></g>`:'')+lvFin(.6,.45)},
  cuarto(){return vroom([120,60,280,190],{ceil:'#14100c',wl:'#2e241c',wr:'#281f18',floor:'#22180f',back:'#362a20'})+
   `<rect x="160" y="80" width="80" height="70" fill="#0a1218"/><path d="M200 80v70M160 115h80" stroke="#2a2018" stroke-width="4"/>`+lvStar(214,104,.6)+
   `<rect x="30" y="170" width="120" height="50" fill="#d8ccb0"/><rect x="24" y="160" width="20" height="60" fill="#3a2a1e"/><rect x="270" y="180" width="40" height="40" fill="#3a2a1e"/><path d="M290 178v-14" stroke="#ddd" stroke-width="3"/><ellipse cx="290" cy="160" rx="2.4" ry="4" fill="#ffc860" class="flick"/>`+lvFin(.65,.5)},
