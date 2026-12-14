@@ -101,6 +101,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--bf);ove
 .hsmk{animation:hsmk 6s ease-out infinite;opacity:0}@keyframes hsmk{0%{opacity:0;transform:translate(0,0)}20%{opacity:.35}100%{opacity:0;transform:translate(3px,-12px)}}
 .hflame{animation:hflame .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes hflame{to{transform:scale(.85,1.12)}}
 .hbody{padding:18px max(4vw,16px) calc(16px + env(safe-area-inset-bottom));overflow-y:auto;background:var(--panel)}
+.splash{position:fixed;inset:0;z-index:6;max-width:900px;margin:0 auto;display:grid;grid-template-rows:1fr 1fr;transition:opacity .9s ease}
+.splash.out{opacity:0;pointer-events:none}.splash>div{background:var(--panel);display:grid;place-content:center;justify-items:center;gap:26px;text-align:center;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:sin 1.4s ease both}
+.splash h1{margin:0;font:clamp(44px,11vw,68px)/1.05 "IM Fell English SC",serif;color:#f3e6c8;text-wrap:balance}
+.sgo{min-height:50px;padding:10px 38px;font:600 18px Spectral,serif;letter-spacing:.04em;color:#f3e6c8;background:transparent;border:1px solid var(--amb);border-radius:28px;cursor:pointer;animation:sgl 2.8s ease-in-out infinite alternate}
+.sgo:hover,.sgo:focus-visible{background:color-mix(in srgb,var(--amb) 18%,transparent);outline:none}@keyframes sgl{from{box-shadow:0 0 0 rgba(255,200,120,0)}to{box-shadow:0 0 22px rgba(255,200,120,.28)}}@keyframes sin{from{opacity:0;transform:translateY(8px)}}
 .hbody h1{margin:0;font:clamp(38px,9vw,52px)/1.05 "IM Fell English SC",serif;color:#f3e6c8;text-wrap:balance}
 .hbody .lead{margin:4px 0 16px;color:var(--mute);font-style:italic}
 .card{display:grid;gap:6px;margin-bottom:12px}
@@ -240,6 +245,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--bf);ove
 <!-- luciérnagas --><g transform="translate(62 196)"><g class="hff hfa" style="animation-duration:13s;animation-delay:0s"><g class="hfl" style="animation-duration:4.1s;animation-delay:0.0s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(150 186)"><g class="hff hfb" style="animation-duration:17s;animation-delay:-5s"><g class="hfl" style="animation-duration:3.3s;animation-delay:-2.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(238 206)"><g class="hff hfc" style="animation-duration:15s;animation-delay:-9s"><g class="hfl" style="animation-duration:4.7s;animation-delay:-4.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(322 188)"><g class="hff hfa" style="animation-duration:19s;animation-delay:-3s"><g class="hfl" style="animation-duration:3.7s;animation-delay:-1.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(372 212)"><g class="hff hfb" style="animation-duration:14s;animation-delay:-11s"><g class="hfl" style="animation-duration:5.3s;animation-delay:-5.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g><g transform="translate(28 170)"><g class="hff hfc" style="animation-duration:21s;animation-delay:-7s"><g class="hfl" style="animation-duration:3.9s;animation-delay:-3.5s"><circle r="6" fill="url(#hfg)"/><circle r="1" fill="#f4ffb0"/></g></g></g></svg></div>
 <div class="hbody"><h1>Cuatro Caminos</h1><p class="lead">Historias ilustradas donde cada decisión abre un camino distinto.</p><button class="cont inst" id="inst" hidden>Instalar el juego</button><div id="list"></div></div>
 </section>
+<div class="splash" id="splash"><span></span><div><h1>Cuatro Caminos</h1><button class="sgo" id="sgo">Iniciar</button></div></div>
 <main class="app">
 <section class="view" id="view" aria-label="Lo que ves">
   <div class="flash" id="flash"></div>
@@ -4575,6 +4581,9 @@ $('hm').onclick=()=>showHome();
 // pointerdown no cuenta como gesto en pantallas táctiles, así que se escuchan los que sí valen
 ['pointerup','touchend','click','keydown'].forEach(e=>addEventListener(e,()=>{if(!A.ctx||A.ctx.state!=='running')initAudio()},true));
 showHome(true);
+// primera pantalla: solo el título y «Iniciar»; el toque en el botón arranca también el sonido de la noche
+{const sp=$('splash');$('home').inert=true;$('sgo').focus();
+ $('sgo').onclick=()=>{initAudio();$('home').inert=false;sp.classList.add('out');setTimeout(()=>sp.remove(),900);const b=$('list').querySelector('button');if(b)b.focus({preventScroll:true})}}
 }
 </script>
 <div class="dlg" id="idlg" hidden role="dialog" aria-modal="true" aria-labelledby="ih"><div class="box"><h3 id="ih">Instalar el juego</h3><p id="itx"></p><button id="iok">Entendido</button></div></div>

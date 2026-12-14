@@ -330,6 +330,7 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 29. **Farol del poste como lámpara de aceite:** halo con parpadeo irregular y algo de pulso (`hoil`), un segundo halo anaranjado más cercano a otro ritmo (`hoil2`) ; llama de dos capas con base azul que se cimbrea (`hsway`), cristal que cambia de tono con la llama (`hglass`) y un hilo de humo que sube del farol (`hsmk`).
 30. **Arreglos de la portada:** el sonido de la noche arranca con el primer toque en cualquier sitio (antes `pointerdown`, que en pantallas táctiles no cuenta como gesto, y solo se oía al salir de una historia). Se quita la mancha de luz bajo el farol.
 31. **Sonidos de la noche más realistas:** vuelve una brisa muy ligera con rachas; grillos con chirridos de varios golpes, armónico y volumen variable, más grillos lejanos y un trino de fondo; ladridos con formantes, temblor y ritmo irregular.
+32. **Pantalla de entrada:** al abrir el juego aparece primero una pantalla con la ilustración de la portada arriba y abajo solo el título y el botón «Iniciar» (`#splash`, `.sgo`). Al pulsarlo se funde y deja ver la portada con la lista de historias, y ese toque arranca también el sonido de la noche (los navegadores no dejan arrancar el audio sin un gesto, ni con scroll). Mientras está, la portada queda `inert`. Solo sale al cargar, no al volver de una historia.
 
 ## Pendiente o ideas
 
