@@ -17,7 +17,7 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
   - una fila con el inventario a la izquierda y los botones Sonido, Partidas e Inicio a la derecha
   - el texto narrado
   - una rejilla de 2×2 con los botones A, B, C y D
-- **Estilo visual:** cada historia trae el suyo en `STORY.theme`. La portada y El Faro usan noche de tormenta en azul profundo (`#0b1320`), con texto claro y un acento ámbar de farol (`#ffc46b`), y las fuentes *IM Fell English SC* para los títulos y *Spectral* para el texto. Valdeluz usa negro verdoso de hospital, acento de cera (`#d8c78f`), *Special Elite* (máquina de escribir) para los títulos y *Crimson Pro* para el texto. En la portada, el título de cada tarjeta sale con la fuente de su historia.
+- **Estilo visual:** cada historia trae el suyo en `STORY.theme`. La portada y El Faro usan noche de tormenta en azul profundo (`#0b1320`), con texto claro y un acento ámbar de farol (`#ffc46b`), y las fuentes *IM Fell English SC* para los títulos y *Spectral* para el texto. Valdeluz usa negro verdoso de hospital, acento de cera (`#d8c78f`), *Special Elite* (máquina de escribir) para los títulos y *Crimson Pro* para el texto. Medianoche en la Gran Vía va en blanco y negro con un único color, el rojo de neón (`#ff4d6a`), *Limelight* (art déco) para los títulos y *Libre Baskerville* para el texto. En la portada, el título de cada tarjeta sale con la fuente de su historia.
 
 ## Funciones ya hechas
 
@@ -35,7 +35,7 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
 
 ## Cómo está organizado `index.html`
 
-Es un único archivo de unas 1500 líneas. Todo el script está dentro de un bloque `{ … }`.
+Es un único archivo de unas 2300 líneas. Todo el script está dentro de un bloque `{ … }`.
 
 1. `<head>`: fuentes, variables de color y `prefers-reduced-motion`.
 2. Portada: `#home`, una sección fija con su SVG y `#list`.
@@ -47,6 +47,7 @@ Es un único archivo de unas 1500 líneas. Todo el script está dentro de un blo
    - **Zona segura de las ilustraciones:** el SVG se recorta con `slice`; en móvil vertical solo se ve x≈75–325 y en escritorio ancho y≈45–215. Lo importante de cada escena va ahí dentro.
    - **Datos de El Faro:** `SC_FARO`, `N_FARO`, `ITEMS_FARO`, `MAXT_FARO=40`, `AMB_FARO`, `OUT_FARO`, `PL_FARO`, `MAP_FARO`, `SND_FARO` y `SOUND_FARO`.
    - **Datos de Valdeluz** (justo antes de `STORIES`): ayudas de dibujo propias (`snowfall`, `vmoon`, `vmounts`, `vpine`, `sanat` para el edificio, `nun` para Sor Inés, `soul` para las ánimas, `vroom`/`vP`/`vwains`/`vtiles` para habitaciones en perspectiva, `vbed`, `vbulb`, `vport` para retratos), `SC_VAL`, `N_VAL`, `ITEMS_VAL`, `MAXT_VAL=36`, `AMB_VAL`, `OUT_VAL`, `PL_VAL`, `SND_VAL`, `SOUND_VAL`, `MAP_VAL`, los efectos nuevos (añadidos a `FX` con `Object.assign`) y `STORY_VAL`.
+   - **Datos de Medianoche en la Gran Vía** (marcados con el comentario `/* @@noir@@ */`): ayudas de dibujo propias (`neon` para rótulos con halo, `nrefl` reflejos en el suelo mojado, `blinds`/`blindLight` sombras y luces de persiana, `nman` y `nwoman` siluetas con sombrero, `ncar` coche de los cuarenta, `nfacade` fachadas en perspectiva, `nface` retrato con media cara en sombra, parametrizado para cada personaje), `SC_NOIR`, `ITEMS_NOIR`, `N_NOIR` (con los menús `nDesp`, `nCalle`, `nTaxi`, `nTel`, `nSol`, `nCor`, `nAlm`, `nLolaConf`, `nLolaDuda` y `n4`, que muestra primero las preguntas no hechas), `AMB_NOIR`, `OUT_NOIR`, `PL_NOIR`, `SND_NOIR`, efectos nuevos, el jazz (`JAZZ`, `jtone`, `jazzBar`), `SOUND_NOIR`, `MAP_NOIR` y `STORY_NOIR`.
    - **Tema:** `theme(t)` pone las variables CSS de la historia (`--bg`, `--panel`, `--ink`, `--mute`, `--amb`, `--line`, `--btn`, `--btnh`, `--btnb`, `--title`, `--tf` fuente de títulos, `--bf` fuente de texto, `--fl` color del destello) y las quita al volver a la portada.
    - **Audio:** objeto `A`. `initAudio()` crea el contexto, el filtro de interiores `A.muff` y la salida de efectos. `storyLayers(historia)` crea las capas de cada historia la primera vez que suena (con `layer(...)` para ruido filtrado u `oscLayer(...)` para osciladores) y arranca sus bucles con `loopFx()`. `setAmb(escena)` sube las capas de la historia activa y silencia las demás. `flash(color)` hace el destello de la imagen. Las primitivas son `nz()` (ruido filtrado con envolvente), `tone()` y `thud()`. El objeto `FX` guarda los efectos; cada uno devuelve su duración para poder encadenarlos. `sfx('efecto1 efecto2')` los reproduce en secuencia.
    - **Motor:** `draw(escena)`, `inv()`, `type(html, alTerminar)` y `go(id, contar=true, cargar=false)`.
@@ -92,6 +93,8 @@ final_x:{img:'amanecer', end:'Final: Nombre', t:'…'}        // final
 thunder, drip, creak, door, lock, rattle, snap, clank, clank2, match, fire, ignite, pickup, key, page, drawer, knock, splash, wade, fall, steps, pour, glass, gust, wave, horn, crash, drown, whir, chime, dark, bell, flare, punch.
 
 Añadidos con Valdeluz: tick (reloj), toll y toll3 (campanada de reloj, una o tres), cough (tos), whisper (susurros), heart (latido), crunch (pasos en la nieve), chant (coro de la Compaña) y sprinkle (agua bendita).
+
+Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangup (colgar), shot (disparo, con destello blanco), cock (amartillar), whistle (silbato de tren), steam (vapor), coins (monedas), shutter (cámara de fotos), subway (metro), brake (frenazo), carstart y carstop (coche), honk (bocina), switch (interruptor) y sting (frase de trompeta para los finales).
 
 ## Historia 1: El Faro de Punta Gris
 
@@ -183,6 +186,24 @@ Añadidos con Valdeluz: tick (reloj), toll y toll3 (campanada de reloj, una o tr
 
 **Ruta al final bueno**, unas 18 decisiones: preguntar al carretero (farol) → subir → tocar la campana → empezar la ronda → cocina → Rosalía → cómo pararlo → abrigo → volver → subir al vestíbulo → pabellones → infantil → hablar con la niña → esperar las tres → salir a la galería → coger la cruz → bajar al cruceiro → seguir bajando → dejar la cruz.
 
+## Historia 3: Medianoche en la Gran Vía
+
+**Premisa:** noir urbano, Madrid, noviembre de 1947, de noche y lloviendo. Eres Sotelo, un detective sin licencia (expulsado del Cuerpo). Una mujer que dice ser Rosario Montiel te contrata para encontrar a su hermana Lola, cantante del cabaret Bagdad, desaparecida hace tres días. Tienes 40 decisiones, de las diez de la noche a las seis de la mañana, cuando sale el expreso de Lisboa de la estación de Delicias (`nHoraTxt()` da la hora).
+
+**La verdad:** Lola fue amante del comisario Arturo Quintana (Brigada Político-Social). Quintana y el alemán Klaus Brenner aguan penicilina americana en un garaje de Embajadores y la venden a hospitales; así murió Manolito, el hijo de Engracia, vecina de Lola. Lola robó la libreta de cuentas de Quintana y se esconde en la cabina de proyección del cine Fénix con Tomasín, el operador. Tiene billete para el expreso de las seis. «Rosario» es Rosario Vidal, confidente de Quintana: te usa de perro de caza. Desde que sales a la calle te siguen dos hombres (`seguido`); si llegas al Fénix sin despistarlos (`despiste`) o le has dicho a Rosario dónde está (`chivato`), hay redada.
+
+**Lugares e ilustraciones (`SC_NOIR`):** despacho (Rosario en la puerta, rótulo HOTEL por la ventana), granvia (con los dos sombreros si te siguen), bagdad (Brenner en su mesa), camerino (carmín en el espejo), callejon, rayo (bar de Paco, con Hale), taxi, metro, corrala (Lavapiés, Engracia), cuarto (de Lola), sol (Dirección General con el reloj en hora), comisaria, almacen (oscuro o con luz, matones), fenix, sala (cine con la película en pantalla), cabina (Lola, proyector, redada), tejado, anden (Delicias, Quintana y sus hombres, Lola, Ruiz), rio, amanecer (con el tren en los finales del tren), retratos rosario, lola, quintana, brenner, paco, pura, ruiz y hale, y objeto (foto con sello, pistola, cerillas, recorte, billete, ampolla, libreta, albarán).
+
+**Objetos (`ITEMS_NOIR`):** foto y sobre (Rosario), pistola (cajón del despacho), cerillas (tocador del camerino: «Tomasín · 2:30»), recorte (abrigo del camerino), billete (cosido en el colchón de Lola), vial (Engracia o el garaje), albaran (escritorio del garaje, con el visto bueno de Quintana), tarjeta (Brenner), libreta (Lola), lola (te acompaña), herido.
+
+**Flags importantes:** `seguido`/`despiste` (la cola; se despista en el metro, con el taxi, por la puerta de atrás del Bagdad o desde el garaje; volver al despacho o ver a Quintana la reactiva), `fenix` (sabes dónde está Lola: cerillas, Paco pagado o el armario de Lola), `tren`, `sinhermana`, `sello`, `desenmascarada` (sabes quién es Rosario), `confia` (Lola se fía de ti: decirle que no tiene hermana o hablarle de Manolito), `hale` (el periodista fotografió la libreta o el albarán), `ruiz` (Ruiz vio pruebas con firma y estará en el andén), `trato` (aceptaste el dinero de Quintana), `chivato`, `cara_a_cara` (Quintana te espera en el andén), `anden` (estás en el andén: deja de correr el tiempo). En el garaje, `S.f.alm` cuenta las acciones con la luz encendida; a la tercera te pillan.
+
+**Los 10 finales:** Primera plana (`final_verdad`, el mejor: Lola en el tren y Hale con las pruebas), El expreso de Lisboa (`final_expreso`), Traslado forzoso (`final_justicia`: Ruiz con la libreta), El canje (`final_canje`), Humo y vapor (`final_tiroteo`), El encargo (`final_encargo`: Lola capturada por tu culpa), Veinticinco mil pesetas (`final_trato`), El Manzanares (`final_rio`), Los sótanos de Sol (`final_calabozo`) y Las seis en punto (`final_seis`, tiempo agotado).
+
+**Ruta al final bueno**, unas 21 decisiones: escuchar a Rosario → aceptar → bajar a la Gran Vía → bar Rayo → Paco → preguntar por Lola (pagando) → salir → metro → saltar del vagón → cruzar al Fénix → rodear → subir a la cabina → de parte de Lola → entrar → «su hermana» → «no lo sabías» → prometerle el tren → directos a Delicias → decir que es tu esposa → despedirte. Con una parada en el bar Rayo para que Hale fotografíe la libreta (unas 28) se llega a Primera plana.
+
+**Sonido:** lluvia, rumor de ciudad y zumbido de neón; jazz sintetizado en el Bagdad (contrabajo que camina sobre ii-V-I, piano, escobillas y trompeta improvisada), amortiguado en el camerino y el callejón; traqueteo del proyector en el Fénix, bocinas en la calle, vapor y silbatos en Delicias y tictac en la comisaría.
+
 ## Historial de cambios
 
 1. **Versión inicial:** pantalla partida, ilustraciones SVG por escena, 4 botones, inventario, medidor del barco y 4 finales.
@@ -195,6 +216,7 @@ Añadidos con Valdeluz: tick (reloj), toll y toll3 (campanada de reloj, una o tr
 8. **El Faro, segunda entrega:** trama de los raqueros, Anselmo y la muerte de Tomás. 38 escenas nuevas (98 en total), 8 lugares ilustrados nuevos, 4 finales nuevos (8 en total), efectos `bell`, `flare` y `punch`, y límite de 40 decisiones. Algunas opciones de escenas antiguas cambian de destino para abrir la aldea, la punta, la sala de guardia y la puerta atrancada.
 9. **El Faro, tercera entrega:** lámpara, primer plano de Marta y cueva redibujados del todo; primeros planos de objetos; 32 escenas más (130 en total): conversación con Marta, Ramiro, el almacén de Anselmo con el martillo, el cura, el baúl de Tomás, la cabaña vigilada, huellas, la gorra y el peldaño serrado. Noveno final (El sueño). Botón de mapa para viajar a los lugares visitados.
 10. **Segunda historia, El Sanatorio de Valdeluz:** terror con la Santa Compaña en un sanatorio nevado de 1931. 103 escenas, 9 finales, 36 decisiones, mapa del edificio, 20 ilustraciones nuevas y 10 efectos de sonido nuevos. El motor pasa a admitir por historia el final por tiempo (`timeout`), el sonido (`sound`) y los colores y fuentes (`theme`).
+11. **Tercera historia, Medianoche en la Gran Vía:** noir en el Madrid de 1947, en blanco y negro con neón rojo. 197 escenas, 10 finales, 40 decisiones, mapa de Madrid, 29 ilustraciones, 16 efectos nuevos y jazz sintetizado.
 
 ## Pendiente o ideas
 
@@ -204,4 +226,5 @@ Añadidos con Valdeluz: tick (reloj), toll y toll3 (campanada de reloj, una o tr
 - Ampliar El Faro (plan aprobado): de 60 a unas 130 escenas en tres actos (naufragio, misterio de los raqueros y la muerte de Tomás, encender el faro), lugares nuevos (aldea con embarcadero, capilla y cementerio, sala de guardia, galería exterior), más conversación con Marta, un antagonista, unos 7 finales y unas 45 decisiones. Ilustraciones más detalladas (texturas y niebla con filtros SVG, cielo en capas, olas y árboles animados, personajes con expresiones, primeros planos de objetos). Hecho: 130 escenas, 9 finales, 40 decisiones, mapa.
 - Las historias futuras pueden variar en estilo visual y género, relacionadas o no; lo único común es la mecánica de las 4 opciones. El motor no debe asumir nada de una historia concreta.
 - Valdeluz: posible segunda entrega (más escenas con Rosalía y Sor Inés despierta, el pueblo, el arriero).
+- Próximas historias aprobadas (14 dic 2026): ciencia ficción (estación minera en Europa, luna de Júpiter), comedia de enredo (boda en un pazo gallego) y western (rodaje de un spaghetti western en Almería, 1968). Una a una, cada una con su commit.
 - Valorar un service worker (archivo aparte) para jugar sin conexión.

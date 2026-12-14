@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cuatro Caminos">
-<meta name="claude:search" content="Cuatro Caminos: colección de aventuras conversacionales en primera persona. En la portada eliges una historia; al jugar, una ilustración de lo que ves ocupa la mitad superior y debajo se narra la historia con cuatro botones de decisión. Incluye El Faro de Punta Gris, un naufragio en plena tormenta junto a un faro apagado, y El Sanatorio de Valdeluz, una historia de terror en un sanatorio nevado. Estilo librojuego o «elige tu propia aventura», con sonido, partidas guardadas y varios finales.">
+<meta name="claude:search" content="Cuatro Caminos: colección de aventuras conversacionales en primera persona. En la portada eliges una historia; al jugar, una ilustración de lo que ves ocupa la mitad superior y debajo se narra la historia con cuatro botones de decisión. Incluye El Faro de Punta Gris, un naufragio en plena tormenta junto a un faro apagado, El Sanatorio de Valdeluz, una historia de terror en un sanatorio nevado, y Medianoche en la Gran Vía, una historia de detectives en el Madrid de 1947. Estilo librojuego o «elige tu propia aventura», con sonido, partidas guardadas y varios finales.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Special+Elite&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Limelight&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tenso, nocturno, de cuento marinero
    IDEA: un librojuego ilustrado: grabado arriba, página narrada abajo
@@ -53,6 +53,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--bf);ove
 .bub{animation:bub 6s linear infinite}@keyframes bub{from{transform:translateY(0)}to{transform:translateY(-260px)}}
 .swing{animation:swing 2.2s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 .flick{animation:flk 2.4s ease-in-out infinite}
+.nflk{animation:nflk 7s steps(1) infinite}@keyframes nflk{0%,100%{opacity:1}61%{opacity:.35}62%{opacity:1}64%{opacity:.25}65%{opacity:1}}
 @keyframes flk{50%{opacity:.6}}
 .beam{animation:sweep 5s ease-in-out infinite;transform-box:fill-box}
 @keyframes sweep{50%{opacity:.35}}
@@ -1483,11 +1484,768 @@ const STORY_VAL={id:'valdeluz',key:'valdeluz',title:'El Sanatorio de Valdeluz',b
   meter:'Hasta las tres',start:'inicio',N:N_VAL,SC:SC_VAL,ITEMS:ITEMS_VAL,SND:SND_VAL,AMB:AMB_VAL,OUT:OUT_VAL,PL:PL_VAL,MAXT:MAXT_VAL,map:MAP_VAL,
   timeout:()=>has('tres')?null:'tarde',sound:SOUND_VAL,
   theme:{bg:'#0c0f0e',panel:'#121715',ink:'#e4e7e2',mute:'#8e9a92',amb:'#d8c78f',line:'#26302b',btn:'#18201c',btnh:'#223029',btnb:'#34443b',title:'#ece6d6',tf:'"Special Elite",monospace',bf:'"Crimson Pro",Georgia,serif',fl:'#000'}};
+/* @@noir@@ */
+/* ================= Historia 3: Medianoche en la Gran Vía =================
+   Noir urbano, Madrid, noviembre de 1947. Blanco y negro con lluvia, persianas
+   que rayan la luz y un único color: el neón rojo de los rótulos (y los labios de Lola). */
+const MAXT_NOIR=40;
+const NEON='#ff3d5e';
+// de las diez de la noche a las seis de la mañana, cuando sale el expreso de Lisboa
+const nHora=()=>{const m=22*60+Math.min(S.t/MAXT_NOIR,1)*480;return [Math.floor(m/60)%24,Math.floor(m%60)]};
+const nHoraTxt=()=>{let [h,m]=nHora();let q=Math.round(m/15),suf='';if(q===4){h++;q=0}if(q===3){h++;suf=' menos cuarto'}else if(q===1)suf=' y cuarto';else if(q===2)suf=' y media';
+  const H=['doce','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once'][h%12];return (h%12===1?'la ':'las ')+H+suf};
+const nAnden=()=>has('anden');
+
+/* ---- ayudas de dibujo del noir ---- */
+const nsky=(id='ns',a='#040404',b='#2a2a2a')=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>${glow}</defs><rect width="400" height="260" fill="url(#${id})"/>`;
+const nrain=(o=.3)=>rain(o).replace(/190,215,255/g,'220,220,220');
+// rótulo de neón: halo, tubo y núcleo claro
+function neon(x,y,txt,{c=NEON,size=16,fam='Limelight,serif',flk=true,anchor='middle',rot=0,on=true}={}){
+ if(!on)return `<text x="${x}" y="${y}" font-family="${fam}" font-size="${size}" text-anchor="${anchor}" fill="none" stroke="#3a3a3a" stroke-width="${size*.07}" transform="rotate(${rot} ${x} ${y})">${txt}</text>`;
+ const t=(st,w,op,f='none')=>`<text x="${x}" y="${y}" font-family="${fam}" font-size="${size}" text-anchor="${anchor}" fill="${f}" stroke="${st}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round">${txt}</text>`;
+ return `<g transform="rotate(${rot} ${x} ${y})"${flk?' class="nflk"':''}>${t(c,size*.55,.12)}${t(c,size*.26,.3)}${t(c,size*.1,.95,'#ffd3dc')}</g>`}
+// reflejo de un neón en el suelo mojado
+const nrefl=(x,y,w,c=NEON,o=.35)=>`<rect x="${x-w/2}" y="${y}" width="${w}" height="${260-y}" fill="url(#nrf)" opacity="${o}"/><defs><linearGradient id="nrf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
+// sombras de persiana en diagonal
+function blinds(x,y,w,h,{n=9,o=.5,sk=60}={}){let s='';for(let i=0;i<n;i++){const yy=y+i*h/n;s+=`<path d="M${x} ${yy}H${x+w}L${x+w+sk} ${yy+h/n*.55}H${x+sk}Z"/>`}return `<g fill="#000" opacity="${o}">${s}</g>`}
+// luz de persiana (franjas claras)
+function blindLight(x,y,w,h,{n=8,o=.16,sk=70}={}){let s='';for(let i=0;i<n;i++){const yy=y+i*h/n;s+=`<path d="M${x} ${yy}H${x+w}L${x+w+sk} ${yy+h/n*.5}H${x+sk}Z"/>`}return `<g fill="#f2f2f2" opacity="${o}">${s}</g>`}
+// hombre con gabardina y sombrero
+function nman(x,b,s,{c='#0c0c0c',cig=false,face=false,gun=false,umb=false,d=1}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})">
+ <ellipse cx="0" cy="0" rx="18" ry="3" fill="#000" opacity=".4"/>
+ <path d="M-7 0V-18M7 0V-18" stroke="${c}" stroke-width="6"/><path d="M-11 0h7M4 0h8" stroke="${c}" stroke-width="3"/>
+ <path d="M-17 -16L-18 -54Q-17 -66 -8 -69H8Q17 -66 18 -54L17 -16Q0 -12 -17 -16Z" fill="${c}"/>
+ <path d="M-7 -69L-2 -52L0 -40M7 -69L2 -52" stroke="#2e2e2e" stroke-width="1.2" fill="none"/><path d="M-17 -38H17" stroke="#262626" stroke-width="2"/>
+ <rect x="-4" y="-76" width="8" height="8" fill="${c}"/><ellipse cx="0" cy="-81" rx="7" ry="8" fill="${face?'#8d8d8d':c}"/>
+ ${face?'<path d="M0 -81h6v8h-6z" fill="#000" opacity=".5"/>':''}
+ <ellipse cx="0" cy="-86" rx="15" ry="3" fill="${c}"/><path d="M-9 -86Q-10 -97 0 -98Q10 -97 9 -86Z" fill="${c}"/><path d="M-9 -88H9" stroke="#2a2a2a" stroke-width="1.4"/>
+ ${cig?`<circle cx="7" cy="-77" r="1.4" fill="${NEON}" class="flick"/><path d="M8 -79q4 -7 0 -13q-4 -6 1 -13" stroke="#c8c8c8" stroke-width=".8" fill="none" opacity=".5" class="smoke"/>`:''}
+ ${gun?`<path d="M14 -46L30 -48" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M28 -50h10v4h-10z" fill="#1a1a1a"/>`:''}
+ ${umb?`<path d="M0 -60V-112" stroke="#1a1a1a" stroke-width="1.4"/><path d="M-34 -104Q0 -132 34 -104Q24 -110 17 -104Q8 -112 0 -104Q-8 -112 -17 -104Q-24 -110 -34 -104Z" fill="#111"/>`:''}</g>`}
+// mujer con abrigo entallado y sombrero pequeño
+function nwoman(x,b,s,{c='#151515',lips=true,d=1,umb=false,hat=true}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})">
+ <ellipse cx="0" cy="0" rx="14" ry="2.6" fill="#000" opacity=".4"/>
+ <path d="M-4 0V-20M4 0V-20" stroke="#8a8a8a" stroke-width="3"/><path d="M-7 0h5M3 0h5" stroke="#000" stroke-width="2.5"/>
+ <path d="M-14 -20L-9 -52Q-12 -64 -6 -68H6Q12 -64 9 -52L14 -20Q0 -16 -14 -20Z" fill="${c}"/><path d="M-9 -52H9" stroke="#2a2a2a" stroke-width="2"/>
+ <rect x="-3" y="-74" width="6" height="7" fill="#9a9a9a"/><ellipse cx="0" cy="-79" rx="6.5" ry="7.5" fill="#a8a8a8"/>
+ <path d="M-8 -78Q-9 -90 0 -90Q9 -90 8 -78Q8 -70 10 -66Q4 -70 4 -80Q0 -84 -4 -80Q-4 -70 -10 -66Q-8 -70 -8 -78Z" fill="#111"/>
+ ${hat?`<ellipse cx="2" cy="-88" rx="10" ry="2.4" fill="#0a0a0a" transform="rotate(-12 2 -88)"/><path d="M-3 -88Q0 -95 7 -92Z" fill="#0a0a0a"/>`:''}
+ ${lips?`<path d="M-1 -74h3" stroke="${NEON}" stroke-width="1.4"/>`:''}
+ ${umb?`<path d="M0 -60V-108" stroke="#1a1a1a" stroke-width="1.2"/><path d="M-30 -100Q0 -124 30 -100Q15 -106 0 -100Q-15 -106 -30 -100Z" fill="#111"/>`:''}</g>`}
+// coche negro de los años cuarenta, de perfil
+function ncar(x,b,s,{lights=true,c='#090909',d=1,taxi=false}={}){return `<g transform="translate(${x} ${b}) scale(${s*d} ${s})">
+ ${lights?`<path d="M60 -19L190 -44V8Z" fill="#fffbe6" opacity=".1"/>`:''}
+ <ellipse cx="0" cy="1" rx="66" ry="4" fill="#000" opacity=".5"/>
+ <path d="M-62 -9Q-64 -22 -50 -25L-32 -27Q-24 -44 -2 -46Q22 -46 32 -29L50 -26Q64 -22 63 -9Z" fill="${c}"/>
+ <path d="M-62 -14Q-52 -30 -36 -20Q-40 -10 -36 -6ZM62 -14Q52 -30 34 -20Q38 -10 34 -6Z" fill="#000"/>
+ <path d="M-26 -29Q-18 -42 -3 -42V-29ZM1 -42Q18 -42 26 -29H1Z" fill="#4a4a4a" opacity=".8"/><path d="M-62 -14H63" stroke="#3a3a3a" stroke-width=".8"/>
+ <circle cx="-38" cy="-7" r="9" fill="#050505"/><circle cx="-38" cy="-7" r="4" fill="#5a5a5a"/><circle cx="40" cy="-7" r="9" fill="#050505"/><circle cx="40" cy="-7" r="4" fill="#5a5a5a"/>
+ ${taxi?`<path d="M-30 -18H30" stroke="${NEON}" stroke-width="1.5" opacity=".7"/><rect x="-4" y="-50" width="10" height="4" fill="#ddd"/>`:''}
+ ${lights?`<circle cx="60" cy="-19" r="3" fill="#fffbe6"/><circle cx="-61" cy="-17" r="2" fill="${NEON}"/>`:''}</g>`}
+// fila de fachadas en perspectiva a un lado de la calle (con ventanas y alguna encendida)
+function nfacade(side,b,seed=1){const P=vP(b);let s='';const W=side<0?P.WL:P.WR;
+ const q=(d1,v1,d2,v2)=>{const a=W(d1,v1),bb=W(d2,v1),c=W(d2,v2),e=W(d1,v2);return `M${pt(a)}L${pt(bb)}L${pt(c)}L${pt(e)}Z`};
+ for(let i=0;i<9;i++){const d1=1-Math.pow(1-i/9,1.5),d2=1-Math.pow(1-(i+.45)/9,1.5);for(let r=0;r<5;r++){const v1=.18+r*.14,lit=R(0,1,i*7+r*3+seed)>.72;s+=`<path d="${q(d1,v1+.09,d2,v1)}" fill="${lit?'#d9d2b8':'#101010'}" opacity="${lit?.75:1}"/>`}}
+ return s}
+
+/* ---- retrato noir: luz dura de un lado, media cara en sombra ---- */
+function nface(o={}){const sk=o.skin||'#b9b9b9',dk=o.dark||'#6c6c6c';
+ return `<defs><linearGradient id="nfb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.bg1||'#3a3a3a'}"/><stop offset="1" stop-color="${o.bg2||'#0c0c0c'}"/></linearGradient></defs><rect width="400" height="260" fill="url(#nfb)"/>`+
+ (o.neon?`<circle cx="${o.neon[0]}" cy="${o.neon[1]}" r="90" fill="${NEON}" opacity=".12" class="nflk"/>`:'')+blindLight(0,0,400,260,{n:9,o:.07,sk:90})+
+ (o.back||'')+
+ // hombros y ropa
+ `<path d="M70 260Q78 196 200 184Q322 196 330 260Z" fill="${o.coat||'#141414'}"/>`+
+ (o.dress?`<path d="M150 200Q200 230 250 200L262 260H138Z" fill="${o.coat||'#141414'}"/><path d="M160 196Q200 222 240 196" stroke="#2c2c2c" stroke-width="2" fill="none"/>`
+  :`<path d="M172 190L200 252L228 190Z" fill="${o.shirt||'#d8d8d8'}"/>${o.tie!==false?`<path d="M196 200L204 200L208 252H192Z" fill="${o.tie||'#1c1c1c'}"/>`:''}<path d="M150 192L190 236L184 196ZM250 192L210 236L216 196Z" fill="${o.lapel||'#222'}"/>`)+
+ (o.uniform?`<path d="M120 214h30M250 214h30" stroke="#8a8a8a" stroke-width="3"/><circle cx="200" cy="224" r="3" fill="#8a8a8a"/><circle cx="200" cy="244" r="3" fill="#8a8a8a"/>`:'')+
+ (o.pearls?[...Array(11)].map((_,i)=>`<circle cx="${170+i*6}" cy="${198+Math.sin(i/10*Math.PI)*12}" r="2.6" fill="#eee"/>`).join(''):'')+
+ `<path d="M182 196V160H218V196Q200 204 182 196Z" fill="${sk}"/><path d="M200 160H218V196Q210 200 200 200Z" fill="#000" opacity=".35"/>`+
+ // cabeza
+ `<path d="M150 124Q148 66 200 60Q252 66 250 124Q247 174 200 184Q153 174 150 124Z" fill="${sk}"/>`+
+ (o.hair==='wave'?`<path d="M146 130Q132 60 200 50Q270 56 258 132Q262 168 272 192Q246 172 248 122Q242 84 210 78Q176 96 156 106Q152 150 130 190Q146 160 146 130Z" fill="${o.hc||'#101010'}"/><path d="M160 92Q186 70 222 78" stroke="#4a4a4a" stroke-width="3" fill="none"/>`
+  :o.hair==='bun'?`<path d="M148 118Q146 60 200 56Q254 60 252 118Q244 84 200 80Q156 84 148 118Z" fill="${o.hc||'#1a1a1a'}"/><circle cx="246" cy="74" r="16" fill="${o.hc||'#1a1a1a'}"/>`
+  :o.hair==='slick'?`<path d="M148 116Q144 58 200 54Q256 58 252 116Q246 86 230 80Q200 70 170 80Q152 88 148 116Z" fill="${o.hc||'#0e0e0e'}"/><path d="M170 72Q200 62 236 74" stroke="#5a5a5a" stroke-width="2" fill="none"/>`
+  :o.hair==='bald'?`<path d="M150 116Q150 100 156 92M250 116Q250 100 244 92" stroke="${o.hc||'#6a6a6a'}" stroke-width="7" fill="none"/>`
+  :`<path d="M148 118Q146 60 200 56Q254 60 252 118Q246 90 228 84Q200 94 172 84Q154 92 148 118Z" fill="${o.hc||'#151515'}"/>`)+
+ // ojos, cejas, nariz y boca
+ `<ellipse cx="180" cy="124" rx="9" ry="${o.sleepy?3:4.6}" fill="#e6e6e6"/><ellipse cx="220" cy="124" rx="9" ry="${o.sleepy?3:4.6}" fill="#e6e6e6"/><circle cx="${o.look?182:180}" cy="124" r="3.4" fill="#141414"/><circle cx="${o.look?222:220}" cy="124" r="3.4" fill="#141414"/>`+
+ `<path d="M168 ${o.brow?110:113}L192 ${o.brow?116:112}M208 ${o.brow?116:112}L232 ${o.brow?110:113}" stroke="${o.hc&&o.hair!=='bald'?o.hc:'#222'}" stroke-width="3.2" stroke-linecap="round"/>`+
+ (o.lash?`<path d="M171 120l-4 -3M174 119l-2 -4M229 120l4 -3M226 119l2 -4" stroke="#111" stroke-width="1.4"/>`:'')+
+ `<path d="M200 128Q196 146 194 150Q198 154 206 151" stroke="${dk}" stroke-width="2" fill="none"/>`+
+ (o.moust?`<path d="M184 158Q200 150 216 158Q200 156 184 158Z" fill="${o.hc||'#151515'}" stroke="${o.hc||'#151515'}" stroke-width="3"/>`:'')+
+ (o.lips?`<path d="M186 162Q200 156 214 162Q200 172 186 162Z" fill="${o.lips}"/><path d="M186 162Q200 164 214 162" stroke="#5a0a18" stroke-width="1"/>`
+  :`<path d="M186 ${o.smile?160:163}Q200 ${o.smile?170:162} 214 ${o.smile?160:163}" stroke="#2a2a2a" stroke-width="2.4" fill="none"/>`)+
+ (o.scar?`<path d="M232 104L222 138" stroke="#e0e0e0" stroke-width="2"/>`:'')+
+ (o.mono?`<circle cx="220" cy="124" r="13" fill="#fff" opacity=".12" stroke="#d8d8d8" stroke-width="2"/><path d="M233 126Q240 160 226 196" stroke="#d8d8d8" stroke-width=".8" fill="none"/>`:'')+
+ (o.glasses?`<circle cx="180" cy="124" r="13" fill="none" stroke="#1a1a1a" stroke-width="2.4"/><circle cx="220" cy="124" r="13" fill="none" stroke="#1a1a1a" stroke-width="2.4"/><path d="M193 124h14" stroke="#1a1a1a" stroke-width="2.4"/>`:'')+
+ (o.ear?`<circle cx="151" cy="146" r="4" fill="#eee"/>`:'')+
+ // media cara en sombra
+ `<path d="M202 60Q252 66 250 124Q247 174 202 184Q210 150 206 120Q212 90 202 60Z" fill="#000" opacity="${o.shade??.5}"/>`+
+ (o.hat?`<ellipse cx="200" cy="80" rx="86" ry="15" fill="${o.hatc||'#0e0e0e'}"/><path d="M150 80Q148 34 200 30Q252 34 250 80Z" fill="${o.hatc||'#0e0e0e'}"/><path d="M151 70H249" stroke="#3a3a3a" stroke-width="7"/><path d="M190 32Q200 42 210 32" stroke="#000" stroke-width="3" fill="none"/><path d="M114 84Q200 102 286 84" fill="#000" opacity=".5"/>`:'')+
+ (o.veil?`<path d="M150 80Q200 70 250 80L246 132Q200 140 154 132Z" fill="url(#nveil)" opacity=".6"/><defs><pattern id="nveil" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0L5 5M5 0L0 5" stroke="#000" stroke-width=".7"/></pattern></defs><ellipse cx="208" cy="76" rx="50" ry="9" fill="#0a0a0a"/><path d="M230 70q20 -26 34 -14" stroke="#0a0a0a" stroke-width="3" fill="none"/>`:'')+
+ (o.cig?`<path d="M212 164L246 170" stroke="#eee" stroke-width="4"/><circle cx="247" cy="170" r="2.6" fill="${NEON}" class="flick"/><path d="M248 166q6 -14 -2 -28q-8 -14 2 -30q6 -10 0 -22" stroke="#cfcfcf" stroke-width="1.4" fill="none" opacity=".4" class="smoke"/>`:'')+
+ (o.extra||'')+finish(.75,.6)}
+
+/* ---- ilustraciones ---- */
+const SC_NOIR={
+ despacho(){const ros=['inicio','rosario_espera','rechazar','copa','ventana'].includes(S.node),drawer=has('pistola');
+  return `<rect width="400" height="260" fill="#1d1d1d"/><path d="M0 0H400V40H0Z" fill="#141414"/>
+  <rect x="250" y="40" width="120" height="120" fill="#060606"/><rect x="256" y="46" width="108" height="108" fill="#0d0d0d"/>
+  ${neon(310,96,'HOTEL',{size:24})}<circle cx="310" cy="88" r="44" fill="${NEON}" opacity=".08" class="nflk"/>
+  <g clip-path="url(#nwin)"><defs><clipPath id="nwin"><rect x="256" y="46" width="108" height="108"/></clipPath></defs>${nrain(.35)}</g>
+  <path d="M310 46V154M256 100H364" stroke="#2a2a2a" stroke-width="3"/>
+  ${blinds(256,46,108,108,{n:12,o:.55,sk:0})}
+  ${blindLight(60,90,190,110,{n:7,o:.09,sk:-70})}<g opacity=".18" class="nflk">${blindLight(90,110,170,90,{n:7,o:1,sk:-80}).replace('#f2f2f2',NEON)}</g>
+  <rect x="60" y="34" width="86" height="172" fill="#2a2a2a"/><rect x="66" y="40" width="74" height="166" fill="#161616"/><rect x="72" y="48" width="62" height="70" fill="#8c8c8c" opacity=".55"/>
+  <g transform="translate(103 76) scale(-1 1)" font-family="Limelight,serif" fill="#111" text-anchor="middle"><text font-size="9" y="-6">J. SOTELO</text><text font-size="6.5" y="6">INVESTIGACIONES</text></g>
+  <circle cx="128" cy="140" r="3" fill="#888"/>
+  ${ros?nwoman(103,206,1.45,{c:'#121212',umb:false}):''}
+  <rect x="20" y="40" width="34" height="96" fill="#262626"/><path d="M20 70h34M20 100h34" stroke="#111" stroke-width="2"/><circle cx="48" cy="56" r="2" fill="#777"/><circle cx="48" cy="86" r="2" fill="#777"/><circle cx="48" cy="118" r="2" fill="#777"/>
+  <path d="M-10 196H410L430 260H-30Z" fill="#0b0b0b"/><path d="M-10 196H410" stroke="#3a3a3a" stroke-width="2"/>
+  <path d="M300 196L304 150H334L338 196Z" fill="#1a1a1a"/><path d="M296 150Q319 128 342 150Z" fill="#2a2a2a"/><circle cx="319" cy="184" r="40" fill="#fff6d8" opacity=".09"/>
+  <path d="M310 150L282 196H356L328 150Z" fill="#fff6d8" opacity=".08"/>
+  <rect x="210" y="176" width="28" height="18" rx="3" fill="#050505"/><circle cx="224" cy="180" r="5" fill="#222"/><path d="M206 172Q224 160 242 172" stroke="#050505" stroke-width="5" fill="none"/>
+  <rect x="150" y="160" width="12" height="34" fill="#3a3a3a" opacity=".7"/><rect x="153" y="150" width="6" height="12" fill="#2a2a2a"/><path d="M151 176h10" stroke="#d8d8d8" stroke-width="1" opacity=".5"/>
+  <ellipse cx="180" cy="192" rx="12" ry="3" fill="#2a2a2a"/><path d="M186 190l16 -2" stroke="#ddd" stroke-width="2"/><path d="M200 186q4 -10 -2 -18q-6 -8 2 -16" stroke="#bbb" stroke-width=".8" fill="none" opacity=".45" class="smoke"/>
+  ${drawer?`<path d="M60 208H150L156 230H54Z" fill="#1c1c1c"/><path d="M60 208H150" stroke="#3a3a3a"/>`:''}
+  `+finish(.7,.6)},
+ granvia(){const b=[176,92,224,150],tail=has('seguido')&&!has('despiste');
+  return nsky('ngv','#030303','#1e1e1e')+`<path d="M196 0V60M190 20h12M193 40h6" stroke="#1a1a1a" stroke-width="3"/>
+  <path d="M184 92V36L190 30V22H202V30L208 36V92Z" fill="#161616"/><path d="M186 40h20M186 50h20M186 60h20M186 70h20M186 80h20" stroke="#222" stroke-width="1"/>
+  <circle cx="196" cy="24" r="2" fill="${NEON}" class="flick"/>
+  <path d="M0 0L176 92V150L0 260Z" fill="#141414"/><path d="M400 0L224 92V150L400 260Z" fill="#121212"/>
+  ${nfacade(-1,b,3)}${nfacade(1,b,8)}
+  <path d="M0 260L176 150H224L400 260Z" fill="#191919"/><path d="M60 260L190 150M340 260L210 150" stroke="#2c2c2c" stroke-width="1.4"/>
+  ${neon(64,70,'BAGDAD',{size:22,rot:16})}${nrefl(64,200,40,NEON,.3)}
+  ${neon(338,58,'FÉNIX',{size:22,rot:-16,c:'#e8e8e8',flk:false})}<path d="M296 86L386 110V128L296 104Z" fill="#0a0a0a"/><text x="340" y="110" transform="rotate(-15 340 110)" font-family="Limelight,serif" font-size="8" fill="#d8d8d8" text-anchor="middle">LA DAMA DE NIEBLA</text>${nrefl(338,210,36,'#e8e8e8',.18)}
+  ${neon(124,118,'bar Rayo',{size:11,rot:12,fam:'Libre Baskerville,serif'})}
+  ${ncar(150,206,.62,{taxi:true})}
+  ${nman(270,224,.85,{umb:true})}${nwoman(300,230,.8,{umb:true,d:-1})}${nman(110,232,.9,{umb:true,d:-1})}
+  ${tail?nman(232,184,.5,{cig:true})+nman(246,186,.5,{cig:true,d:-1}):''}
+  ${[60,120,280,340].map(x=>`<path d="M${x} 260V${170+Math.abs(200-x)/8}" stroke="#0a0a0a" stroke-width="3"/><circle cx="${x}" cy="${168+Math.abs(200-x)/8}" r="18" fill="#fff6d8" opacity=".07"/><circle cx="${x}" cy="${168+Math.abs(200-x)/8}" r="3" fill="#fff3cc"/>`).join('')}
+  `+nrain(.32)+finish(.7,.6)},
+ bagdad(){const spot=S.node==='pianista'||S.node.startsWith('pianista'),mesa=['mesa','brenner_pen','brenner_tarjeta','insultar'].includes(S.node),ras=has('anden');
+  return `<rect width="400" height="260" fill="#0b0b0b"/><path d="M0 0H400V30Q300 46 200 40Q100 46 0 30Z" fill="#050505"/>
+  <path d="M80 30Q90 120 70 186H330Q310 120 320 30Z" fill="#1c1c1c"/>${[...Array(14)].map((_,i)=>`<path d="M${90+i*16} 34Q${92+i*16} 110 ${84+i*17} 186" stroke="#111" stroke-width="5" fill="none"/>`).join('')}
+  ${neon(200,62,'BAGDAD',{size:26})}
+  <path d="M70 186H330L350 206H50Z" fill="#2a2a2a"/><path d="M50 206H350" stroke="#444" stroke-width="2"/>
+  <path d="M200 0L150 196H250Z" fill="#fff" opacity=".06"/><ellipse cx="200" cy="196" rx="58" ry="8" fill="#fff" opacity=".08"/>
+  <path d="M200 120V186M192 186h16" stroke="#777" stroke-width="2"/><ellipse cx="200" cy="116" rx="4" ry="7" fill="#999"/>
+  ${nwoman(200,186,1.2,{c:'#d8d8d8',hat:false})}
+  <g transform="translate(96 186)"><path d="M-30 0V-28H40V0Z" fill="#050505"/><path d="M-30 -28Q-20 -52 30 -46L40 -28Z" fill="#0a0a0a"/><path d="M-26 -26H36" stroke="#ddd" stroke-width="2" stroke-dasharray="2 1"/>${nman(18,0,.75,{c:'#101010'})}</g>
+  ${spot?`<path d="M110 0L70 196H150Z" fill="#fff" opacity=".1"/>`:''}
+  <g fill="#0c0c0c">${[[300,170],[330,178]].map(([x,b])=>nman(x,b,.7,{c:'#141414',d:-1})).join('')}<path d="M262 186l6 -30h4l-8 30" fill="#444"/></g>
+  ${[[60,226],[150,236],[250,236],[340,226]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="8" fill="#e8e8e8" opacity=".7"/><path d="M${x} ${y}V260" stroke="#050505" stroke-width="6"/><circle cx="${x}" cy="${y-10}" r="9" fill="#fff6d8" opacity=".2"/><path d="M${x-2} ${y-4}V${y-14}h4V${y-4}" fill="#f3e6c0"/>`).join('')}
+  ${[[30,250],[110,256],[200,262],[290,256],[372,250]].map(([x,b],i)=>nman(x,b,.95,{c:'#060606',cig:i%2===0,d:i%2?1:-1})).join('')}
+  ${mesa?`<g><ellipse cx="300" cy="214" rx="46" ry="10" fill="#d8d8d8" opacity=".75"/>${nman(286,212,.8,{c:'#2a2a2a',face:true,cig:true})}<circle cx="290" cy="131" r="3" fill="#fff" opacity=".7"/>${nman(330,212,.8,{c:'#080808'})}</g>`:''}
+  ${ras?'':`<path d="M0 0H400V260H0Z" fill="url(#nsmk)" opacity=".5"/><defs><radialGradient id="nsmk" cx=".5" cy=".3"><stop offset="0" stop-color="#bbb" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`}
+  `+finish(.75,.6)},
+ camerino(){const lc=has('cerillas'),msg=has('carmin');
+  return `<rect width="400" height="260" fill="#1a1a1a"/><path d="M0 0H400V24H0Z" fill="#101010"/>
+  <path d="M0 24H60V200H0Z" fill="#131313"/>${[...Array(5)].map((_,i)=>`<path d="M${8+i*10} 40Q${4+i*10} 120 ${10+i*10} 196" stroke="${i===2?'#d8d8d8':'#2a2a2a'}" stroke-width="9" fill="none"/>`).join('')}<path d="M0 40H60" stroke="#555" stroke-width="2"/>
+  <rect x="110" y="44" width="180" height="120" fill="#2a2a2a"/><rect x="118" y="52" width="164" height="104" fill="#5c5c5c"/><path d="M118 52L200 156H282V120L190 52Z" fill="#fff" opacity=".06"/>
+  ${[...Array(8)].map((_,i)=>`<circle cx="${114+i*24.6}" cy="48" r="4" fill="#fff6d8"/><circle cx="${114+i*24.6}" cy="48" r="10" fill="#fff6d8" opacity=".15"/>`).join('')}
+  ${[...Array(4)].map((_,i)=>`<circle cx="114" cy="${74+i*24}" r="4" fill="${i===2?'#333':'#fff6d8'}"/><circle cx="286" cy="${74+i*24}" r="4" fill="#fff6d8"/>`).join('')}
+  <rect x="236" y="62" width="36" height="46" fill="#ddd" transform="rotate(6 254 85)"/><rect x="240" y="66" width="28" height="32" fill="#444" transform="rotate(6 254 85)"/><ellipse cx="255" cy="80" rx="6" ry="8" fill="#888" transform="rotate(6 254 85)"/>
+  ${msg?`<text x="160" y="96" font-family="Limelight,serif" font-size="20" fill="${NEON}" opacity=".85" transform="rotate(-6 160 96)">6:00 → L.</text>`:`<path d="M140 92q10 -8 20 0t20 0" stroke="${NEON}" stroke-width="2" fill="none" opacity=".5"/>`}
+  <path d="M60 164H340L360 200H40Z" fill="#2c2c2c"/><path d="M40 200H360V260H40Z" fill="#121212"/><path d="M40 200H360" stroke="#444" stroke-width="2"/>
+  <rect x="136" y="150" width="8" height="16" fill="#bbb"/><rect x="137" y="146" width="6" height="5" fill="${NEON}"/>
+  <rect x="160" y="152" width="18" height="14" fill="#777"/><circle cx="169" cy="146" r="7" fill="#999"/><path d="M196 164h30l-4 -10h-22z" fill="#444"/>
+  ${lc?'':`<rect x="240" y="156" width="16" height="10" fill="#e8e8e8" transform="rotate(-12 248 161)"/><text x="248" y="164" font-size="4" text-anchor="middle" fill="#000" transform="rotate(-12 248 161)">FÉNIX</text>`}
+  <ellipse cx="300" cy="166" rx="18" ry="4" fill="#3a3a3a"/><path d="M296 164l14 -3" stroke="#ddd" stroke-width="1.5"/>
+  <path d="M340 30Q370 40 380 120Q384 180 370 240H400V20Z" fill="#0e0e0e"/><path d="M354 60Q376 120 360 230" stroke="#2a2a2a" stroke-width="4" fill="none"/>
+  `+finish(.7,.6)},
+ callejon(){const tail=['callejon_golpes','almacen_huida'].includes(S.node);
+  return nsky('ncl','#020202','#161616')+`<path d="M0 0H130L170 150V260H0Z" fill="#121212"/><path d="M400 0H270L230 150V260H400Z" fill="#0f0f0f"/>
+  ${[0,1,2,3,4,5].map(i=>`<path d="M${10+i*18} ${20+i*20}h14v20h-14z" fill="#080808"/>`).join('')}
+  <path d="M130 0L170 150H230L270 0Z" fill="#1d1d1d"/><path d="M150 40Q200 60 250 40" stroke="#333" stroke-width="1"/><path d="M140 70Q200 92 258 70" stroke="#2a2a2a" stroke-width="1"/>
+  <path d="M170 150H230L400 260H0Z" fill="#161616"/><ellipse cx="200" cy="210" rx="60" ry="10" fill="#555" opacity=".25"/>
+  <rect x="300" y="110" width="38" height="96" fill="#050505"/><rect x="306" y="116" width="26" height="40" fill="#1a1a1a"/><circle cx="318" cy="104" r="16" fill="#fff6d8" opacity=".14"/><path d="M310 100h16l-3 6h-10z" fill="#222"/><circle cx="318" cy="107" r="2.4" fill="#fff3cc"/>
+  <path d="M300 206L338 206L370 260H280Z" fill="#fff6d8" opacity=".05"/>
+  <rect x="40" y="186" width="40" height="34" fill="#0c0c0c"/><path d="M40 186h40" stroke="#2a2a2a" stroke-width="2"/><rect x="88" y="200" width="22" height="24" fill="#0a0a0a"/>
+  ${neon(200,128,'BAGDAD',{size:9,flk:true}).replace(/opacity="\.95"/,'opacity=".5"')}
+  ${tail?nman(200,236,1.2,{c:'#050505',cig:true})+nman(250,232,1.05,{c:'#090909',d:-1}):''}
+  `+nrain(.3)+finish(.8,.6)},
+ rayo(){return `<rect width="400" height="260" fill="#171717"/><path d="M0 0H400V30H0Z" fill="#0e0e0e"/>
+  <rect x="20" y="40" width="360" height="90" fill="#0f0f0f"/>${[...Array(18)].map((_,i)=>`<rect x="${30+i*19}" y="${50+(i%3)*28}" width="8" height="${20-(i%4)*2}" fill="${i%5===0?'#5a5a5a':'#2c2c2c'}"/><rect x="${31+i*19}" y="${47+(i%3)*28}" width="6" height="4" fill="#1a1a1a"/>`).join('')}
+  <path d="M20 76H380M20 104H380" stroke="#262626" stroke-width="3"/>
+  <rect x="150" y="16" width="100" height="22" fill="#0a0a0a"/>${neon(200,33,'RAYO',{size:15,fam:'Libre Baskerville,serif'})}
+  <g transform="translate(200 160) scale(.9)"><path d="M-30 0Q-32 -40 -20 -50H20Q32 -40 30 0Z" fill="#e8e8e8"/><path d="M-20 -50Q0 -36 20 -50" stroke="#bbb" fill="none"/><rect x="-6" y="-60" width="12" height="12" fill="#9a9a9a"/><ellipse cx="0" cy="-70" rx="13" ry="15" fill="#a8a8a8"/><path d="M-13 -74Q-12 -88 0 -88Q12 -88 13 -74Q8 -82 0 -82Q-8 -82 -13 -74Z" fill="#111"/><path d="M-6 -62Q0 -58 6 -62" stroke="#111" stroke-width="3"/><path d="M1 -86V-56" stroke="#000" opacity=".3" stroke-width="12"/></g>
+  <path d="M0 160H400V182H0Z" fill="#2a2a2a"/><path d="M0 160H400" stroke="#4a4a4a" stroke-width="2"/><path d="M0 182H400V260H0Z" fill="#0c0c0c"/>
+  ${[110,260,310].map(x=>`<path d="M${x} 160l-3 -14h10l-3 14z" fill="#ddd" opacity=".5"/>`).join('')}<rect x="146" y="146" width="10" height="14" fill="#c8c8c8" opacity=".7"/>
+  <g transform="translate(330 120)"><rect x="-14" y="-24" width="28" height="36" rx="3" fill="#0a0a0a"/><circle cy="-6" r="9" fill="#222"/><circle cy="-6" r="3" fill="#555"/><path d="M-12 -24Q0 -34 12 -24" stroke="#0a0a0a" stroke-width="5" fill="none"/></g>
+  ${nman(70,260,1.4,{c:'#0a0a0a',cig:true})}${has('hale_conoce')||S.node.startsWith('hale')?nman(372,262,1.3,{c:'#3a3a3a',face:true}):nman(372,262,1.3,{c:'#151515'})}
+  <path d="M0 0L120 260H0Z" fill="#000" opacity=".25"/>`+blindLight(180,190,200,70,{n:4,o:.05})+finish(.7,.6)},
+ taxi(){const st=nAnden()||S.node==='taxi_delicias';
+  return `<rect width="400" height="260" fill="#0a0a0a"/><path d="M30 30Q200 10 370 30L360 150H40Z" fill="#141414"/>
+  <g clip-path="url(#ntx)"><defs><clipPath id="ntx"><path d="M30 30Q200 10 370 30L360 150H40Z"/></clipPath></defs>
+  ${neon(120,100,st?'DELICIAS':'CAFÉ',{size:20,flk:true,c:st?'#e8e8e8':NEON})}<circle cx="300" cy="110" r="30" fill="#fff6d8" opacity=".08"/><circle cx="300" cy="110" r="3" fill="#fff3cc"/>
+  ${nfacade(1,[180,60,220,140],2)}${nrain(.5)}</g>
+  <path d="M200 26L200 150M30 30Q200 10 370 30" stroke="#050505" stroke-width="6" fill="none"/><path d="M60 150L150 40" stroke="#333" stroke-width="2" opacity=".7"/><path d="M340 150L250 40" stroke="#333" stroke-width="2" opacity=".7"/>
+  <path d="M0 150H400V260H0Z" fill="#0b0b0b"/><path d="M0 150H400" stroke="#2a2a2a" stroke-width="3"/>
+  <circle cx="110" cy="186" r="48" fill="none" stroke="#1a1a1a" stroke-width="10"/><circle cx="110" cy="186" r="8" fill="#1a1a1a"/><path d="M62 186H158" stroke="#1a1a1a" stroke-width="6"/>
+  <path d="M130 260Q120 150 190 136Q240 136 250 170L260 260Z" fill="#040404"/><ellipse cx="196" cy="118" rx="22" ry="24" fill="#060606"/><path d="M168 104Q196 92 226 104L220 92Q196 84 172 92Z" fill="#050505"/><ellipse cx="196" cy="102" rx="36" ry="6" fill="#050505"/>
+  <rect x="300" y="168" width="60" height="30" rx="4" fill="#111"/><text x="330" y="188" font-family="monospace" font-size="12" fill="#d8d8d8" text-anchor="middle">${(S.t*0.6+2).toFixed(2)} pts</text>
+  <rect x="160" y="34" width="80" height="16" rx="3" fill="#050505"/><path d="M168 42h64" stroke="#2a2a2a" stroke-width="6"/>
+  `+finish(.75,.6)},
+ corrala(){const men=['corrala_hombres'].includes(S.node);
+  return nsky('nco','#050505','#202020')+`<path d="M0 30H400V260H0Z" fill="#1a1a1a"/>
+  ${[0,1,2].map(f=>`<path d="M0 ${72+f*62}H400" stroke="#4a4a4a" stroke-width="3"/>${[...Array(21)].map((_,i)=>`<path d="M${i*20} ${72+f*62}V${56+f*62}" stroke="#3a3a3a" stroke-width="1.2"/>`).join('')}<path d="M0 ${56+f*62}H400" stroke="#3a3a3a" stroke-width="1.6"/>
+   ${[...Array(7)].map((_,i)=>`<rect x="${18+i*56}" y="${24+f*62}" width="22" height="32" fill="${(i+f)%4===1?'#d9d2b8':'#0b0b0b'}" opacity="${(i+f)%4===1?.6:1}"/>`).join('')}`).join('')}
+  <path d="M0 50Q100 70 200 56T400 60" stroke="#2a2a2a" stroke-width="1" fill="none"/>${[30,60,90,150,180].map((x,i)=>`<path d="M${x} ${54+i}v${10+i%3*3}h8v${-10-i%3*3}" fill="#cfcfcf" opacity=".5"/>`).join('')}
+  <path d="M0 196H400V260H0Z" fill="#111"/><ellipse cx="200" cy="222" rx="140" ry="16" fill="#3a3a3a" opacity=".35"/>
+  <rect x="186" y="196" width="28" height="22" fill="#222"/><path d="M200 196V176M192 176h16" stroke="#333" stroke-width="3"/>
+  ${men?nman(110,236,.9,{cig:true})+nman(140,238,.9,{d:-1}):''}
+  ${S.node==='engracia'||S.node==='engracia_vial'?nwoman(300,236,1.05,{c:'#0a0a0a',lips:false,hat:false}):''}
+  `+nrain(.25)+finish(.75,.6)},
+ cuarto(){const searched=true,mat=has('billete');
+  return `<rect width="400" height="260" fill="#202020"/><path d="M0 0H400V26H0Z" fill="#151515"/>
+  <rect x="270" y="36" width="90" height="120" fill="#080808"/><g clip-path="url(#ncw)"><defs><clipPath id="ncw"><rect x="270" y="36" width="90" height="120"/></clipPath></defs>${nrain(.3)}</g><path d="M315 36V156M270 96H360" stroke="#2a2a2a" stroke-width="3"/>
+  ${blindLight(40,60,220,150,{n:9,o:.06,sk:-60})}
+  <rect x="34" y="40" width="70" height="140" fill="#141414"/><path d="M69 40V180" stroke="#0a0a0a" stroke-width="2"/><path d="M34 40L14 52V190L34 180Z" fill="#0e0e0e"/><path d="M104 40l26 10V178l-26 2" fill="#2a2a2a" opacity=".8"/>
+  ${searched?`<path d="M44 182l10 -10l14 8l-6 10zM90 190l20 -6l6 10l-20 4z" fill="#cfcfcf" opacity=".5"/>`:''}
+  <rect x="150" y="70" width="90" height="62" fill="#2a2a2a"/><rect x="156" y="76" width="78" height="50" fill="#5a5a5a"/><ellipse cx="195" cy="98" rx="14" ry="18" fill="#7a7a7a"/><path d="M180 126Q195 108 210 126" fill="#6a6a6a"/>
+  <path d="M120 176H330L360 220H90Z" fill="#cfcfcf"/><path d="M90 220H360V236H90Z" fill="#9a9a9a"/><path d="M120 176V150Q130 140 140 150V176M330 176V150Q320 140 310 150V176" stroke="#111" stroke-width="4" fill="none"/>
+  <path d="M150 190Q220 176 300 196Q250 212 160 206Z" fill="#e8e8e8"/><path d="M${mat?'260 200l40 -14l10 10l-40 12z':'250 214l60 -2'}" stroke="#444" stroke-width="2" fill="#bbb"/>
+  <path d="M0 236H400V260H0Z" fill="#111"/>
+  ${has('vial')?'':''}
+  `+finish(.72,.6)},
+ sol(){const lit=true;
+  return nsky('nso','#030303','#1c1c1c')+`<path d="M0 200H400V260H0Z" fill="#141414"/>
+  <path d="M40 200V96H360V200Z" fill="#222"/><path d="M40 96H360L350 84H50Z" fill="#2c2c2c"/>
+  ${[...Array(10)].map((_,i)=>`<rect x="${58+i*30}" y="110" width="14" height="26" fill="${i===2||i===7?'#d9d2b8':'#0a0a0a'}" opacity="${i===2||i===7?.6:1}"/><rect x="${58+i*30}" y="150" width="14" height="30" fill="#0a0a0a"/>`).join('')}
+  <path d="M176 200V160Q200 140 224 160V200Z" fill="#050505"/>
+  <path d="M176 96V54H224V96Z" fill="#262626"/><path d="M170 54H230L200 40Z" fill="#2c2c2c"/><circle cx="200" cy="72" r="14" fill="#e8e6dc"/><circle cx="200" cy="72" r="14" fill="none" stroke="#111" stroke-width="2"/>
+  <path d="M200 72L200 62M200 72L${200+9*Math.sin((nHora()[0]%12+nHora()[1]/60)/12*2*Math.PI)} ${72-9*Math.cos((nHora()[0]%12+nHora()[1]/60)/12*2*Math.PI)}" stroke="#111" stroke-width="1.6"/>
+  <path d="M200 40V20M196 26h8" stroke="#2a2a2a" stroke-width="2"/><path d="M192 30Q200 20 208 30" stroke="#2a2a2a" fill="none" stroke-width="2"/>
+  <path d="M0 230Q200 214 400 230" stroke="#2a2a2a" stroke-width="2" fill="none"/>
+  ${[90,310].map(x=>`<path d="M${x} 230V150" stroke="#0a0a0a" stroke-width="4"/><circle cx="${x}" cy="148" r="20" fill="#fff6d8" opacity=".08"/><circle cx="${x}" cy="148" r="3" fill="#fff3cc"/>`).join('')}
+  ${nman(186,206,.6,{c:'#1e1e1e'})}${nman(214,206,.6,{c:'#1e1e1e',d:-1})}<path d="M180 160h8M210 160h8" stroke="#333"/>
+  ${ncar(320,232,.7,{lights:false,d:-1})}
+  `+nrain(.28)+finish(.75,.6)},
+ comisaria(){const q=['quintana','quintana_trato','quintana_rosario','quintana_golpe','quintana_negar'].includes(S.node);
+  return `<rect width="400" height="260" fill="#1f1f1f"/><path d="M0 0H400V22H0Z" fill="#161616"/>
+  <rect x="170" y="36" width="60" height="76" fill="#2c2c2c"/><rect x="176" y="42" width="48" height="64" fill="#1a1a1a"/><ellipse cx="200" cy="66" rx="12" ry="14" fill="#3a3a3a"/><path d="M184 106Q200 80 216 106Z" fill="#333"/>
+  <path d="M120 40V112M280 40V112" stroke="#2a2a2a" stroke-width="2"/><rect x="40" y="30" width="60" height="140" fill="#262626"/>${[0,1,2,3].map(i=>`<path d="M40 ${60+i*28}h60" stroke="#111" stroke-width="2"/><rect x="62" y="${48+i*28}" width="16" height="4" fill="#666"/>`).join('')}
+  <rect x="300" y="46" width="70" height="100" fill="#0a0a0a"/>${blinds(300,46,70,100,{n:10,o:.7,sk:0})}
+  ${blindLight(80,110,240,100,{n:6,o:.07,sk:-60})}
+  ${q?nman(200,206,1.4,{c:'#161616',face:true,cig:true}):nman(200,206,1.35,{c:'#3a3a3a',face:true})}
+  <path d="M40 180H360L380 214H20Z" fill="#0e0e0e"/><path d="M20 214H380V260H20Z" fill="#070707"/><path d="M20 214H380" stroke="#333" stroke-width="2"/>
+  <rect x="80" y="172" width="44" height="24" fill="#111"/><path d="M84 176h36M84 182h36M84 188h28" stroke="#2a2a2a"/><path d="M88 196l4 -6h34l-4 6" fill="#191919"/>
+  <rect x="150" y="186" width="52" height="8" fill="#d8d8d8" transform="rotate(-4 176 190)"/><rect x="230" y="178" width="20" height="16" fill="#050505"/><path d="M240 178v-10" stroke="#050505" stroke-width="2"/>
+  <circle cx="290" cy="186" r="22" fill="#fff6d8" opacity=".08"/><path d="M282 196L286 172H296L300 196Z" fill="#1a1a1a"/><path d="M280 172Q291 160 302 172Z" fill="#2a2a2a"/>
+  `+finish(.75,.6)},
+ almacen(){const dark=!['almacen_luz','almacen_dentro','almacen_cajas','almacen_albaran','almacen_pillado','almacen_vial'].includes(S.node),men=['almacen_pillado','almacen_dentro'].includes(S.node);
+  return `<rect width="400" height="260" fill="#0e0e0e"/><path d="M0 0H400L340 50H60Z" fill="#090909"/>${[...Array(8)].map((_,i)=>`<path d="M${60+i*40} 50L${i*57} 0" stroke="#1a1a1a" stroke-width="3"/>`).join('')}
+  <rect x="60" y="50" width="280" height="140" fill="#161616"/>
+  <path d="M200 50V18" stroke="#222" stroke-width="2"/><path d="M190 18h20l-4 8h-12z" fill="#2a2a2a"/>${dark?'':`<path d="M194 26L80 200H320L206 26Z" fill="#fff6d8" opacity=".09"/><circle cx="200" cy="28" r="3" fill="#fff3cc"/>`}
+  ${[[80,190],[80,160],[112,190],[112,160],[80,130],[280,190],[312,190],[280,160],[312,160],[296,130]].map(([x,y])=>`<rect x="${x}" y="${y-30}" width="30" height="30" fill="${dark?'#141414':'#3a3a3a'}" stroke="#0a0a0a"/>${dark?'':`<text x="${x+15}" y="${y-12}" font-size="5" text-anchor="middle" fill="#111" font-family="monospace">PENICILLIN</text><path d="M${x+5} ${y-8}h20" stroke="${NEON}" stroke-width="1" opacity=".6"/>`}`).join('')}
+  <rect x="150" y="150" width="100" height="40" fill="${dark?'#111':'#2c2c2c'}"/>${dark?'':[...Array(12)].map((_,i)=>`<rect x="${156+i*7.5}" y="140" width="4" height="10" fill="#cfcfcf" opacity=".8"/>`).join('')+`<path d="M164 128h10v12h-10z" fill="#999" opacity=".6"/><path d="M168 108v20" stroke="#777" stroke-width="2"/>`}
+  <path d="M0 190H400V260H0Z" fill="#0a0a0a"/><path d="M60 190L0 260M340 190L400 260" stroke="#1a1a1a" stroke-width="2"/>
+  ${men?nman(170,236,1.05,{c:'#050505',face:true,gun:true})+nman(240,236,1,{c:'#0c0c0c',cig:true,d:-1}):''}
+  ${dark?`<rect x="0" y="0" width="400" height="260" fill="#000" opacity=".45"/><path d="M180 0L120 260H280L220 0Z" fill="#fff6d8" opacity=".04"/>`:''}
+  `+finish(.8,.6)},
+ fenix(){const lights=!['fenix_cerrado'].includes(S.node);
+  return nsky('nfx','#030303','#1a1a1a')+`<path d="M0 60H400V260H0Z" fill="#141414"/>
+  <path d="M60 60V20H340V60Z" fill="#1a1a1a"/>${neon(200,52,'FÉNIX',{size:34,c:'#f0f0f0',flk:false,on:lights})}
+  <path d="M40 84H360L380 116H20Z" fill="#0a0a0a"/><path d="M40 84H360" stroke="#ddd" stroke-width="1" stroke-dasharray="3 3" opacity="${lights?.9:.2}"/>
+  <text x="200" y="104" font-family="Limelight,serif" font-size="13" fill="${lights?'#e8e8e8':'#333'}" text-anchor="middle">LA DAMA DE NIEBLA · SESIÓN DE MADRUGADA</text>
+  ${[...Array(28)].map((_,i)=>`<circle cx="${30+i*12.6}" cy="118" r="2" fill="${lights?'#fff3cc':'#222'}"${i%2?' class="flick"':''}/>`).join('')}
+  <rect x="70" y="130" width="60" height="80" fill="#262626"/><rect x="76" y="136" width="48" height="66" fill="#8a8a8a"/><path d="M80 140h40v40h-40z" fill="#111"/><ellipse cx="100" cy="156" rx="8" ry="10" fill="#bbb"/><path d="M90 180Q100 166 110 180" fill="#bbb"/><text x="100" y="196" font-size="6" text-anchor="middle" fill="#111" font-family="Limelight">LA DAMA</text>
+  <rect x="270" y="130" width="60" height="80" fill="#262626"/><rect x="276" y="136" width="48" height="66" fill="#6a6a6a"/>
+  <path d="M150 210V140H250V210Z" fill="#050505"/><path d="M200 140V210" stroke="#1a1a1a" stroke-width="2"/><rect x="186" y="130" width="28" height="10" fill="#111"/>
+  ${lights?`<path d="M150 210L120 260H280L250 210Z" fill="#fff6d8" opacity=".07"/>`:''}
+  <path d="M0 210H400V260H0Z" fill="#121212"/>${nrefl(200,212,120,'#e8e8e8',.08)}
+  ${S.node==='fenix_taquilla'?nwoman(214,206,.9,{c:'#2a2a2a',hat:false}):''}
+  ${has('seguido')&&!has('despiste')?nman(352,252,1.05,{cig:true,d:-1}):''}
+  `+nrain(.3)+finish(.75,.6)},
+ cabina(){const lola=!has('lola_fuera'),hunt=['cabina_redada','tejado'].includes(S.node);
+  return `<rect width="400" height="260" fill="#0c0c0c"/><path d="M0 0H400V30H0Z" fill="#070707"/>
+  <rect x="290" y="70" width="90" height="56" fill="#050505"/><rect x="296" y="76" width="34" height="24" fill="#e8e8e8" opacity=".7"/><rect x="340" y="76" width="34" height="24" fill="#2a2a2a"/>
+  <path d="M296 76L380 60V140L330 100Z" fill="#fff" opacity=".06"/>
+  <g transform="translate(220 132)"><rect x="-40" y="-20" width="80" height="44" rx="4" fill="#222"/><circle cx="-24" cy="-40" r="22" fill="#1a1a1a" stroke="#333" stroke-width="3"/><circle cx="-24" cy="-40" r="4" fill="#555"/><g class="spin2" style="transform-origin:-24px -40px"><path d="M-24 -58V-22M-42 -40H-6" stroke="#333" stroke-width="3"/></g>
+   <circle cx="24" cy="-40" r="22" fill="#1a1a1a" stroke="#333" stroke-width="3"/><g class="spin2" style="transform-origin:24px -40px"><path d="M24 -58V-22M6 -40H42" stroke="#333" stroke-width="3"/></g><rect x="36" y="-8" width="22" height="16" fill="#333"/><circle cx="60" cy="0" r="6" fill="#fff"/></g>
+  <path d="M280 132L400 90V176Z" fill="#fff" opacity=".1" class="flick"/>
+  ${[...Array(40)].map((_,i)=>`<rect x="${20+(i%10)*24}" y="${40+(i/10|0)*8}" width="20" height="6" fill="#151515"/>`).join('')}<text x="140" y="34" font-size="7" fill="#444" font-family="monospace">ROLLOS</text>
+  ${lola?`<g><path d="M60 260Q58 190 80 170Q96 162 112 170Q132 190 130 260Z" fill="#cfcfcf"/><rect x="88" y="140" width="12" height="20" fill="#a0a0a0"/><ellipse cx="94" cy="132" rx="15" ry="18" fill="#b8b8b8"/><path d="M78 132Q74 108 96 108Q118 110 112 132Q114 156 122 168Q108 156 108 128Q96 120 84 128Q84 156 70 170Q80 150 78 132Z" fill="#0a0a0a"/><path d="M90 142h8" stroke="${NEON}" stroke-width="2.2"/><path d="M95 112V156" stroke="#000" stroke-width="16" opacity=".25"/></g>`:''}
+  ${S.node.startsWith('tomasin')?nman(150,250,1.3,{c:'#2c2c2c',face:true}):''}
+  <path d="M0 210H400V260H0Z" fill="#090909"/>
+  ${hunt?`<rect width="400" height="260" fill="${NEON}" opacity=".06" class="nflk"/><path d="M0 0L60 260" stroke="#fff" stroke-width="30" opacity=".06"/>`:''}
+  `+finish(.8,.6)},
+ tejado(){return nsky('ntj','#020202','#252525')+`<path d="M0 150L60 110H180L210 140H400V260H0Z" fill="#0d0d0d"/><path d="M0 150L60 110H180L210 140H400" stroke="#2c2c2c" stroke-width="2" fill="none"/>
+  ${[...Array(10)].map((_,i)=>`<path d="M${70+i*11} 112L${40+i*16} 150" stroke="#1a1a1a"/>`).join('')}
+  <rect x="96" y="80" width="14" height="30" fill="#121212"/><rect x="300" y="110" width="18" height="30" fill="#121212"/>
+  ${neon(270,90,'FÉNIX',{size:30,c:'#f0f0f0',flk:false,rot:0})}<path d="M200 96H340" stroke="#1a1a1a" stroke-width="3"/>
+  <path d="M20 56l30 0M30 46v10" stroke="#151515" stroke-width="2"/><path d="M180 30Q260 20 380 34" stroke="#1a1a1a" fill="none"/>
+  ${nman(150,150,.9,{c:'#050505'})}${nwoman(120,152,.85,{c:'#d0d0d0',hat:false})}
+  ${nman(300,140,.7,{c:'#0a0a0a',gun:true,d:-1})}
+  `+nrain(.4)+finish(.8,.6)},
+ anden(){const q=['anden_quintana','anden_disparo','anden_canje','anden_ruiz','anden_silbato','anden_rosario','anden_tren'].includes(S.node)||has('cara_a_cara');
+  return `<rect width="400" height="260" fill="#151515"/>
+  <path d="M0 0H400V70H0Z" fill="#0a0a0a"/>${[...Array(9)].map((_,i)=>`<path d="M${i*50} 70L${200+(i*50-200)*.2} 0" stroke="#1c1c1c" stroke-width="3"/>`).join('')}${[...Array(6)].map((_,i)=>`<path d="M0 ${12+i*11}H400" stroke="#141414" stroke-width="1.5"/>`).join('')}
+  <rect x="180" y="38" width="40" height="40" rx="20" fill="#e6e4dc"/><path d="M200 58V44M200 58L208 62" stroke="#111" stroke-width="2"/>
+  <path d="M0 80H140V200H0Z" fill="#050505"/><path d="M0 92H140M0 104H140" stroke="#1a1a1a"/>${[0,1,2,3].map(i=>`<rect x="${10+i*32}" y="112" width="22" height="16" fill="#d9d2b8" opacity=".55"/>`).join('')}
+  <path d="M100 210Q60 170 120 150Q90 120 150 110Q150 70 200 76Q240 60 260 90Q300 80 300 120Q340 130 320 160Q360 180 330 210Z" fill="#cfcfcf" opacity=".18" class="smoke"/>
+  <path d="M140 200L0 250V260H400V250L260 200Z" fill="#1e1e1e"/><path d="M140 200H260" stroke="#ddd" stroke-width="1.5" stroke-dasharray="6 4" opacity=".5"/>
+  ${[60,340].map(x=>`<path d="M${x} 260V100" stroke="#0a0a0a" stroke-width="5"/><circle cx="${x}" cy="98" r="26" fill="#fff6d8" opacity=".09"/><circle cx="${x}" cy="98" r="4" fill="#fff3cc"/>`).join('')}
+  ${q?nman(250,230,1.3,{c:'#111',face:true,cig:true,d:-1})+nman(300,236,1.05,{c:'#060606',gun:S.node==='anden_disparo',d:-1})+(has('desenmascarada')||S.node==='anden_rosario'?nwoman(340,238,1,{c:'#222',d:-1}):''):''}
+  ${has('lola')?nwoman(120,240,1.15,{c:'#d0d0d0'}):''}
+  ${has('ruiz')&&q?nman(30,250,1.2,{c:'#2a2a2a',face:true}):''}
+  `+finish(.75,.6)},
+ rio(){return nsky('nri','#020202','#1a1a1a')+`<path d="M0 120Q100 110 200 118T400 116V260H0Z" fill="#0c0c0c"/>
+  <rect x="20" y="52" width="360" height="74" fill="#1b1b1b"/><path d="M20 52H380" stroke="#3a3a3a" stroke-width="3"/>${[...Array(8)].map((_,i)=>`<path d="M${30+i*44} 126V96Q${52+i*44} 66 ${74+i*44} 96V126Z" fill="#2c2c2c"/><path d="M${30+i*44} 128V150Q${52+i*44} 176 ${74+i*44} 150V128Z" fill="#202020" opacity=".6"/>`).join('')}<path d="M20 126H380" stroke="#050505" stroke-width="2"/>
+  ${[...Array(9)].map((_,i)=>`<circle cx="${30+i*43}" cy="44" r="2" fill="#fff3cc"/><circle cx="${30+i*43}" cy="44" r="10" fill="#fff3cc" opacity=".08"/>`).join('')}
+  ${waves(170,'#141414',1,'wv2',3)}${waves(200,'#0f0f0f',1,'wv1',4)}${[...Array(6)].map((_,i)=>`<path d="M${60+i*55} ${176+i%3*12}h${20+i%2*14}" stroke="#4a4a4a" stroke-width="1"/>`).join('')}
+  <path d="M0 236Q200 226 400 236V260H0Z" fill="#050505"/>
+  `+nrain(.25)+finish(.85,.6)},
+ amanecer(){const tr=S.node==='final_expreso'||S.node==='final_verdad';
+  return `<defs><linearGradient id="nam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a2a"/><stop offset=".6" stop-color="#9a9a9a"/><stop offset="1" stop-color="#d8d8d8"/></linearGradient></defs><rect width="400" height="260" fill="url(#nam)"/>
+  <circle cx="300" cy="150" r="60" fill="#fff" opacity=".2"/><circle cx="300" cy="150" r="22" fill="#f4f4f4" opacity=".8"/>
+  <path d="M0 160L40 140V110H80V130L120 120V150H170V100L180 90V150H260V126H300V150H400V260H0Z" fill="#3a3a3a"/>
+  ${tr?`<path d="M0 196H400" stroke="#222" stroke-width="3"/><g><rect x="40" y="168" width="240" height="26" fill="#1a1a1a"/>${[...Array(8)].map((_,i)=>`<rect x="${48+i*29}" y="172" width="18" height="10" fill="#d8d8d8" opacity=".6"/>`).join('')}<rect x="280" y="158" width="70" height="36" fill="#111"/><rect x="330" y="140" width="10" height="20" fill="#111"/><path d="M335 140q-20 -30 -70 -34q-60 -6 -110 -26" stroke="#e8e8e8" stroke-width="14" fill="none" opacity=".35" class="smoke"/></g>`:''}
+  <path d="M0 200H400V260H0Z" fill="#555"/>${[...Array(6)].map((_,i)=>`<path d="M${i*80} 260L200 200" stroke="#4a4a4a"/>`).join('')}
+  `+finish(.4,.5)},
+ rosario(){return nface({bg1:'#3a3a3a',bg2:'#080808',hair:'wave',hc:'#0d0d0d',lips:has('desenmascarada')?'#7a1020':NEON,lash:true,dress:true,coat:'#1d1d1d',veil:true,ear:true,shade:.45,look:has('manos')})},
+ lola(){return nface({bg1:'#2a2a2a',bg2:'#050505',hair:'wave',hc:'#121212',lips:NEON,lash:true,dress:true,coat:'#d4d4d4',pearls:true,ear:true,shade:.55,neon:[330,60],
+  extra:has('libreta')?`<rect x="250" y="210" width="40" height="50" fill="#1a1a1a" transform="rotate(-8 270 235)"/><path d="M256 216h28" stroke="${NEON}" stroke-width="1.4" transform="rotate(-8 270 235)"/>`:''})},
+ quintana(){return nface({bg1:'#2e2e2e',bg2:'#060606',hair:'slick',hc:'#0b0b0b',moust:true,scar:true,cig:true,coat:'#0f0f0f',shirt:'#cfcfcf',tie:'#060606',shade:.6,brow:true,
+  back:`<rect x="150" y="10" width="100" height="40" fill="#1a1a1a"/><path d="M160 18h80" stroke="#333"/>`})},
+ brenner(){return nface({bg1:'#383838',bg2:'#0a0a0a',hair:'bald',hc:'#8a8a8a',mono:true,coat:'#262626',shirt:'#e8e8e8',tie:'#4a4a4a',shade:.4,smile:true,skin:'#c4c4c4',
+  back:`<rect x="300" y="160" width="14" height="40" fill="#9a9a9a" opacity=".6"/><ellipse cx="307" cy="160" rx="10" ry="3" fill="#bbb" opacity=".6"/>`})},
+ paco(){return nface({bg1:'#2a2a2a',bg2:'#0a0a0a',hair:'bald',hc:'#2a2a2a',moust:true,coat:'#e4e4e4',shirt:'#f0f0f0',tie:'#111',lapel:'#d8d8d8',sleepy:true,shade:.4})},
+ pura(){return nface({bg1:'#303030',bg2:'#0a0a0a',hair:'bun',hc:'#8a8a8a',glasses:true,dress:true,coat:'#0e0e0e',shade:.45,skin:'#b0b0b0',
+  extra:`<path d="M140 212Q200 246 260 212" stroke="#555" stroke-width="2" fill="none" stroke-dasharray="2 3"/><path d="M200 236v16M192 244h16" stroke="#999" stroke-width="2"/>`})},
+ ruiz(){return nface({bg1:'#2c2c2c',bg2:'#090909',hat:true,hatc:'#1a1a1a',moust:true,coat:'#2a2a2a',shirt:'#bdbdbd',tie:'#3a3a3a',shade:.45,sleepy:true})},
+ hale(){return nface({bg1:'#363636',bg2:'#0c0c0c',hair:'slick',hc:'#7a7a7a',glasses:true,coat:'#4a4a4a',shirt:'#e8e8e8',tie:'#2a2a2a',shade:.35,smile:true,
+  back:`<path d="M290 150h50v70h-50z" fill="#0a0a0a"/><path d="M296 160h38M296 170h38M296 180h30" stroke="#555"/>`})},
+ metro(){const out=S.node==='metro_salto';
+  return `<rect width="400" height="260" fill="#0d0d0d"/><path d="M0 20Q200 -40 400 20V150H0Z" fill="#cfcfcf"/>
+  ${[...Array(16)].map((_,i)=>`<path d="M${i*26} ${20-Math.sin(i/15*Math.PI)*34}V150" stroke="#a8a8a8" stroke-width=".8"/>`).join('')}${[...Array(9)].map((_,i)=>`<path d="M0 ${30+i*14}H400" stroke="#a8a8a8" stroke-width=".8"/>`).join('')}
+  <rect x="150" y="50" width="100" height="22" fill="#1a1a1a"/><text x="200" y="66" text-anchor="middle" font-family="Limelight,serif" font-size="14" fill="#eee">GRAN VÍA</text>
+  <rect x="40" y="58" width="60" height="70" fill="#8a8a8a"/><rect x="44" y="62" width="52" height="62" fill="#5a5a5a"/><text x="70" y="96" text-anchor="middle" font-size="8" fill="#ddd" font-family="Limelight">ANÍS</text>
+  <path d="M0 150H400V170H0Z" fill="#2a2a2a"/><path d="M0 170H400V260H0Z" fill="#1a1a1a"/><path d="M0 150H400" stroke="#e8e8e8" stroke-width="2"/>
+  <path d="M330 150V100Q362 80 400 100V150Z" fill="#000"/>
+  ${out?`<g><rect x="60" y="96" width="270" height="58" fill="#262626"/>${[...Array(6)].map((_,i)=>`<rect x="${70+i*42}" y="104" width="26" height="20" fill="#d9d2b8" opacity=".6"/>`).join('')}<rect x="150" y="104" width="34" height="48" fill="#111"/>${nman(240,152,.5,{c:'#050505'})}${nman(258,152,.5,{c:'#050505',d:-1})}</g>`
+   :`<circle cx="365" cy="126" r="14" fill="#fffbe6" opacity=".2"/><circle cx="365" cy="126" r="3" fill="#fffbe6"/>`}
+  ${nman(150,228,1.2,{c:'#0c0c0c'})}${out?'':nman(310,232,1.1,{c:'#141414',cig:true,d:-1})+nman(340,236,1.1,{c:'#101010',d:-1})}
+  `+finish(.7,.6)},
+ sala(){const tail=has('seguido')&&!has('despiste');
+  return `<rect width="400" height="260" fill="#070707"/><rect x="70" y="24" width="260" height="120" fill="#bdbdbd"/>
+  <g opacity=".85"><rect x="70" y="24" width="260" height="120" fill="url(#nscr)"/><defs><linearGradient id="nscr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".5" stop-color="#d8d8d8"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient></defs>
+   <path d="M80 120H320" stroke="#444" stroke-width="3"/><rect x="100" y="98" width="140" height="20" fill="#444"/>${[...Array(6)].map((_,i)=>`<rect x="${106+i*22}" y="102" width="12" height="8" fill="#ccc"/>`).join('')}<path d="M240 98h30v20h-30z" fill="#333"/><path d="M262 98q-10 -30 -50 -40q-40 -10 -80 -20" stroke="#eee" stroke-width="10" fill="none" opacity=".6"/>
+   ${nwoman(290,130,.9,{c:'#222'})}</g>
+  <path d="M396 0L320 24H80Z" fill="#fff" opacity=".05"/><path d="M396 0L330 144H70L80 24Z" fill="#fff" opacity=".04"/>
+  ${[...Array(5)].map((_,r)=>[...Array(12)].map((_,i)=>`<path d="M${i*36-6+r%2*14} ${264-r*22}Q${i*36+12+r%2*14} ${236-r*22} ${i*36+30+r%2*14} ${264-r*22}Z" fill="#0d0d0d" stroke="#1a1a1a"/>`).join('')).join('')}
+  ${[[110,190],[250,212],[300,170]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="11" fill="#050505"/>`).join('')}
+  ${tail?`<g><ellipse cx="340" cy="232" rx="10" ry="12" fill="#030303"/><ellipse cx="340" cy="222" rx="18" ry="4" fill="#030303"/><path d="M332 222Q333 210 340 210Q347 210 348 222Z" fill="#030303"/><circle cx="352" cy="236" r="1.6" fill="${NEON}" class="flick"/></g>`:''}
+  <path d="M0 0H30V260H0Z" fill="#050505"/><rect x="6" y="60" width="18" height="10" fill="${NEON}" opacity=".7"/><text x="15" y="67" font-size="5" text-anchor="middle" fill="#fff" font-family="monospace">SALIDA</text>
+  `+finish(.8,.6)},
+ objeto(){const n=S.node;let k='foto';if(n==='cajon')k='pistola';else if(['tocador'].includes(n))k='cerillas';else if(['abrigo','recorte'].includes(n))k='recorte';else if(['colchon'].includes(n))k='billete';else if(['engracia_vial','vial_ver'].includes(n))k='vial';else if(['libreta_leer','lola_libreta'].includes(n))k='libreta';else if(['almacen_albaran'].includes(n))k='albaran';
+  const base=`<rect width="400" height="260" fill="#161616"/>${blindLight(0,0,400,260,{n:8,o:.07,sk:80})}<ellipse cx="200" cy="150" rx="190" ry="110" fill="#fff6d8" opacity=".06"/>`;
+  const art={
+   foto:`<g transform="rotate(-5 200 130)"><rect x="120" y="36" width="160" height="190" fill="#e8e6dc"/><rect x="132" y="48" width="136" height="148" fill="#2a2a2a"/>${`<ellipse cx="200" cy="110" rx="30" ry="36" fill="#a8a8a8"/><path d="M164 112Q160 70 200 66Q240 70 236 112Q240 140 250 160Q232 140 230 104Q214 92 200 96Q184 92 172 104Q170 140 150 160Q160 140 164 112Z" fill="#0c0c0c"/><path d="M192 128h16" stroke="#333" stroke-width="3"/><path d="M150 196Q160 152 200 148Q240 152 250 196Z" fill="#d8d8d8"/>`}
+    <text x="200" y="214" text-anchor="middle" font-family="Limelight" font-size="11" fill="#222">Lola Montiel · Bagdad</text></g>
+    ${has('sello')?`<g transform="translate(300 200) rotate(-14)"><ellipse rx="56" ry="26" fill="none" stroke="#555" stroke-width="3"/><text y="-4" text-anchor="middle" font-size="9" font-family="monospace" fill="#555">D. G. SEGURIDAD</text><text y="9" text-anchor="middle" font-size="8" font-family="monospace" fill="#555">ARCHIVO · B.P.S.</text></g>`:''}`,
+   pistola:`<path d="M90 150L250 140L262 128H300V160L280 162L270 210H232L240 166H96Z" fill="#0a0a0a"/><path d="M96 150H250" stroke="#3a3a3a" stroke-width="2"/><circle cx="256" cy="176" r="10" fill="none" stroke="#0a0a0a" stroke-width="5"/>${[0,1,2].map(i=>`<rect x="${150+i*18}" y="200" width="8" height="22" rx="3" fill="#9a8a5a"/>`).join('')}`,
+   cerillas:`<g transform="rotate(-8 200 130)"><rect x="130" y="70" width="140" height="110" rx="4" fill="#e8e8e8"/><rect x="130" y="150" width="140" height="30" fill="#bbb"/>${neon(200,118,'FÉNIX',{size:30,c:'#111',flk:false})}<text x="200" y="140" font-size="9" text-anchor="middle" font-family="Limelight" fill="#222">SESIÓN DE MADRUGADA</text><text x="200" y="170" font-size="10" text-anchor="middle" fill="#111" font-family="monospace">Tomasín · 2:30</text></g>`,
+   recorte:`<g transform="rotate(4 200 130)"><rect x="110" y="30" width="180" height="200" fill="#d8d6cc"/>${[...Array(14)].map((_,i)=>`<path d="M122 ${80+i*10}H${270-(i%4)*16}" stroke="#666" stroke-width="2.5"/>`).join('')}<text x="200" y="56" text-anchor="middle" font-family="Libre Baskerville" font-weight="700" font-size="12" fill="#111">Muere un niño en Lavapiés</text><text x="200" y="70" text-anchor="middle" font-size="7" fill="#333" font-family="Libre Baskerville">«La penicilina no le hizo efecto», dicen los médicos</text></g>`,
+   billete:`<g transform="rotate(-6 200 130)"><rect x="100" y="80" width="200" height="90" fill="#cfcabc"/><path d="M100 80h200v90h-200z" fill="none" stroke="#555" stroke-dasharray="4 3"/><text x="200" y="106" text-anchor="middle" font-family="Limelight" font-size="14" fill="#111">RENFE · EXPRESO</text><text x="200" y="128" text-anchor="middle" font-size="13" font-family="monospace" fill="#111">MADRID-DELICIAS → LISBOA</text><text x="200" y="150" text-anchor="middle" font-size="12" font-family="monospace" fill="${NEON}">SALIDA 6:00 · 1 PLAZA</text></g>`,
+   vial:`<g transform="rotate(-10 200 140)"><rect x="180" y="80" width="40" height="110" rx="6" fill="#d8d8d8" opacity=".5"/><rect x="186" y="110" width="28" height="74" fill="#efefef" opacity=".4"/><rect x="184" y="64" width="32" height="18" fill="#2a2a2a"/><rect x="176" y="120" width="48" height="40" fill="#e8e8e8"/><text x="200" y="136" font-size="7" text-anchor="middle" fill="#111" font-family="monospace">PENICILLIN</text><text x="200" y="150" font-size="6" text-anchor="middle" fill="#111" font-family="monospace">100.000 U.</text><path d="M184 156h32" stroke="${NEON}"/></g>`,
+   libreta:`<g transform="rotate(-4 200 130)"><rect x="96" y="50" width="208" height="160" fill="#e6e2d6"/><path d="M200 50V210" stroke="#999" stroke-width="2"/>${[...Array(10)].map((_,i)=>`<path d="M108 ${74+i*13}H${186-(i%3)*12}M212 ${74+i*13}H${292-(i%2)*20}" stroke="#333" stroke-width="1.4"/>`).join('')}<text x="148" y="64" text-anchor="middle" font-size="9" font-family="monospace" fill="#111">Q. — B.</text><text x="250" y="64" text-anchor="middle" font-size="9" font-family="monospace" fill="#111">HOSPITALES</text><path d="M210 150h80" stroke="${NEON}" stroke-width="2"/></g>`,
+   albaran:`<g transform="rotate(3 200 130)"><rect x="110" y="40" width="180" height="180" fill="#dedcd2"/><text x="200" y="62" text-anchor="middle" font-family="monospace" font-size="10" fill="#111">BRENNER · IMPORTACIÓN</text>${[...Array(9)].map((_,i)=>`<path d="M122 ${82+i*14}H230M244 ${82+i*14}H278" stroke="#444" stroke-width="1.6"/>`).join('')}<text x="200" y="210" text-anchor="middle" font-family="monospace" font-size="9" fill="#111">V.º B.º: A. QUINTANA</text></g>`};
+  return base+art[k]+finish(.75,.6)},
+};
+
+const ITEMS_NOIR={foto:'Foto de Lola',sobre:'Sobre con pesetas',pistola:'Pistola Star',cerillas:'Cerillas del Fénix',recorte:'Recorte de periódico',billete:'Resguardo del expreso',vial:'Ampolla de penicilina',albaran:'Albarán de Brenner',tarjeta:'Tarjeta de Brenner',libreta:'Libreta de Quintana',lola:'Lola va contigo',herido:'Costillas magulladas'};
+// menú de conversación: las preguntas aún no hechas primero, y siempre una salida al final
+const n4=(c,last)=>{const a=c.filter(x=>!x[2]()),b=c.filter(x=>x[2]());return [...a,...b].slice(0,3).map(x=>[x[0],x[1]]).concat([last])};
+const nBack=()=>has('telbar')?'rayo':'despacho';
+const nTail=()=>has('seguido')&&!has('despiste');
+const nDesp=()=>[has('pistola')?['Mirar la foto de Lola','foto_ver']:['Abrir el cajón del escritorio','cajon'],['Bajar a la Gran Vía','granvia'],['Usar el teléfono','telefono'],has('pistola')?['Servirte una copa','copa_sola']:['Mirar la foto de Lola','foto_ver']];
+const nCalle=()=>[['Entrar en el Bagdad',has('portero')?'bagdad':'portero'],['Entrar en el bar Rayo','rayo'],nTail()?['Bajar al metro para despistarlos','metro']:has('fenix')?['Cruzar al cine Fénix','fenix']:['Subir al despacho','despacho'],['Parar un taxi','taxi']];
+const nTaxi=()=>[['A Lavapiés','corrala'],['A la Puerta del Sol','sol'],has('lola')?['A la estación de Delicias','delicias']:has('brenner_dir')?['A Embajadores, al garaje de Brenner','almacen']:has('tren')?['A la estación de Delicias','delicias']:['A la Gran Vía','granvia'],
+  nTail()?['Dar vueltas para despistarlos','taxi_vuelta']:has('fenix')&&!has('lola')?['Al cine Fénix','fenix']:has('brenner_dir')&&has('tren')&&!has('lola')?['A la estación de Delicias','delicias']:['A la Gran Vía · bar Rayo','rayo']];
+const nTel=back=>()=>[['Llamar a Ruiz, tu antiguo compañero','llamar_ruiz'],has('trato')&&has('fenix')?['Llamar al número de Quintana','final_trato']:has('telefono')?['Llamar al número de Rosario','llamar_rosario']:['Llamar al Bagdad','llamar_bagdad'],
+  has('telefono')&&has('trato')&&has('fenix')?['Llamar al Bagdad','llamar_bagdad']:has('telefono')?['Llamar al Bagdad','llamar_bagdad']:['Llamar a la centralita por la hora','llamar_hora'],['Colgar',back]];
+const nSol=()=>[['Preguntar por el inspector Ruiz','comisaria'],['Pedir ver al comisario Quintana','quintana'],['Mirar el reloj de Gobernación','sol_reloj'],['Parar un taxi','taxi']];
+const nCall=()=>[['Volver a la Gran Vía','granvia'],['Entrar por la puerta de servicio','bagdad_cocina'],['Parar un taxi en la esquina','taxi'],['Registrar los cubos de basura','basura']];
+const nCor=()=>[['Llamar a la puerta de doña Pura','pura'],['Subir al cuarto de Lola',has('pura_ok')?'cuarto':'cuarto_cerrado'],['Llamar a la ventana del crespón negro','engracia'],['Parar un taxi','taxi']];
+const nAlm=()=>{const k=(id)=>()=>(S.f.alm=(S.f.alm||0)+1)>2?'almacen_pillado':id;return [['Examinar las cajas',k('almacen_cajas')],['Mirar la mesa de llenado',k('almacen_mesa')],['Registrar el escritorio',k('almacen_albaran')],['Apagar y marcharte','almacen_salir']]};
+const nAlmFuera=()=>[['Parar un taxi','taxi'],['Ir a Lavapiés andando','corrala'],['Ir a la Puerta del Sol','sol'],['Volver a la Gran Vía','granvia']];
+const nLolaConf=()=>[has('libreta')?['Preguntarle qué hay en la libreta','libreta_leer']:['Pedirle la libreta','lola_libreta'],['Prometerle que cogerá ese tren','lola_tren'],['Proponerle ir a la policía, con Ruiz','lola_ruiz'],has('trato')?['Sacar el número que te dio Quintana','final_trato']:['Preguntarle por Tomasín','lola_tomasin']];
+const nLolaDuda=()=>[['Decir que te envía su hermana','lola_hermana'],has('sinhermana')||has('sello')||has('desenmascarada')?['Decirle que no tiene hermana','lola_sin']:['Levantar las manos y esperar','lola_manos'],
+  has('vial')||has('nino')||has('recorte')?['Hablarle del hijo de Engracia','lola_nino']:['Enseñarle su foto','lola_foto'],['Ofrecerle ayuda','lola_ayuda']];
+const nRumbo=()=>[['Ir directos a Delicias','delicias'],['Pasar antes por el bar Rayo','rayo'],['Pasar antes por Sol, a ver a Ruiz','comisaria'],['Esconderos en la cabina hasta las cinco','cabina_esperar']];
+
+const N_NOIR={
+ /* ---- el despacho ---- */
+ inicio:{img:'despacho',t:`<p>Las diez de la noche. Llueve sobre Madrid como si quisiera borrarla, y el rótulo del <b>hotel de enfrente</b> tiñe de rojo tu despacho cada tres segundos.</p><p>Llaman con los nudillos al cristal esmerilado de la puerta, donde se lee al revés <b>J. SOTELO · INVESTIGACIONES</b>. No tienes licencia desde hace cinco años. La mujer que entra no lo sabe, o no le importa: velo negro, abrigo bueno, una gota de lluvia en la punta de la nariz.</p>`,
+  o:[['Invitarla a pasar','rosario_habla'],['Servirte una copa antes','copa'],['Mirar por la ventana','ventana'],['Decirle que está cerrado','rechazar']]},
+ copa:{img:'despacho',t:`<p>Sacas la botella de coñac del archivador, sirves dos dedos y te los bebes sin prisa. La mujer espera de pie, con el bolso apretado contra el pecho, mirando cómo la luz roja va y viene por la pared.</p><p><q>Si ha terminado</q>, dice, <q>tengo poco tiempo.</q></p>`,
+  o:[['Invitarla a pasar','rosario_habla'],['Ofrecerle una copa a ella','copa2'],['Mirar por la ventana','ventana'],['Decirle que está cerrado','rechazar']]},
+ copa2:{img:'despacho',on:()=>set('rubio'),t:`<p><q>No bebo con desconocidos.</q> Se levanta el velo lo justo para encender un cigarrillo. Es <b>tabaco rubio americano</b>, de los que solo se ven en el estraperlo o en los bolsillos de quien manda.</p><p>Sopla el humo hacia la ventana. <q>Me llamo Rosario Montiel. Vengo por mi hermana.</q></p>`,
+  o:[['Escucharla','rosario_habla'],['Preguntarle de dónde saca tabaco americano','rosario_tabaco'],['Mirar por la ventana','ventana'],['Decirle que está cerrado','rechazar']]},
+ rosario_tabaco:{img:'rosario',t:`<p><q>Un regalo</q>, dice, y no añade nada más. Te mira a los ojos sin parpadear, como quien ha aprendido a sostener la mirada en sitios donde bajarla sale caro.</p><p><q>¿Va a escucharme o no, señor Sotelo?</q></p>`,
+  o:[['Escucharla','rosario_habla'],['Mirar por la ventana','ventana'],['Servirte otra copa','copa'],['Decirle que está cerrado','rechazar']]},
+ ventana:{img:'despacho',on:()=>set('coche'),t:`<p>Separas dos lamas de la persiana. Abajo, la calle de la Montera brilla como un charol. Frente al portal hay un <b>coche negro</b> aparcado con el motor en marcha; dentro, dos brasas de cigarro.</p><p>Cuando te vuelves, la mujer está mirando también hacia la ventana. Aparta la vista enseguida.</p>`,
+  o:[['Invitarla a pasar','rosario_habla'],['Preguntarle si ha venido sola','rosario_sola'],['Servirte una copa','copa'],['Decirle que está cerrado','rechazar']]},
+ rosario_sola:{img:'rosario',t:`<p><q>Completamente sola.</q> Lo dice demasiado deprisa. <q>¿Por qué lo pregunta?</q></p><p><q>Por nada</q>, mientes tú. En este oficio se aprende pronto que la gente miente sobre todo en lo que no hace falta.</p>`,
+  o:[['Escucharla','rosario_habla'],['Servirte una copa','copa'],['Volver a mirar por la ventana','ventana'],['Decirle que está cerrado','rechazar']]},
+ rechazar:{img:'despacho',t:`<p><q>Cerrado. Y sin licencia, por si no lo sabía.</q></p><p>La mujer deja sobre la mesa un <b>sobre</b> abultado y una fotografía. <q>Doscientas pesetas. Es todo lo que tengo. Mi hermana lleva tres días desaparecida y la policía se ríe de mí. Usted fue policía. Usted sabe cómo hablan.</q></p>`,
+  o:[['Escucharla','rosario_habla'],['Servirte una copa','copa'],['Mirar por la ventana','ventana'],['Echarla','echar']]},
+ echar:{img:'despacho',on:()=>set('foto','sobre','telefono'),t:`<p>Le abres la puerta sin decir nada. Ella no recoge ni el sobre ni la foto. En el umbral escribe un número de teléfono en una tarjeta y la deja en el marco. <q>Llámeme cuando cambie de opinión. A cualquier hora.</q></p><p>Sus tacones se pierden escaleras abajo. En la foto sonríe una mujer de labios oscuros: <b>Lola Montiel, la voz del Bagdad</b>. Abres el sobre. Son doscientas pesetas de verdad.</p>`,o:nDesp},
+ rosario_habla:{img:'rosario',on:()=>set('foto','sobre','caso'),t:`<p>Se sienta sin quitarse los guantes. <q>Mi hermana es <b>Lola Montiel</b>. Canta en el <b>Bagdad</b>, en la Gran Vía. El jueves cantó dos canciones, dejó la tercera a medias y salió por la puerta de atrás. Desde entonces, nada.</q></p><p>Te tiende una fotografía y un sobre. <q>Doscientas pesetas. Encuéntrela antes de que la encuentren otros.</q></p>`,
+  o:()=>n4([['Preguntar si Lola tenía enemigos','rosario_enemigos',()=>has('r_enemigos')],['Preguntar dónde vivía','rosario_casa',()=>has('r_casa')],['Preguntar qué dice la policía','rosario_policia',()=>has('r_policia')],['Fijarte bien en ella','rosario_fijarte',()=>has('manos')]],['Aceptar el caso','rosario_adios'])},
+ rosario_enemigos:{img:'rosario',on:()=>set('r_enemigos','brenner_nombre'),t:`<p><q>Un alemán. Un tal <b>Brenner</b>, que la esperaba cada noche en la mesa del fondo. Le mandaba flores y ella se las devolvía.</q></p><p>Lo dice mirando al suelo, como quien recita la lección. <q>Empiece por él.</q></p>`,
+  o:()=>N.rosario_habla.o()},
+ rosario_casa:{img:'rosario',on:()=>set('r_casa'),t:`<p><q>En una pensión de <b>Lavapiés</b>, en una corrala de la calle del Ave María. La patrona se llama doña Pura.</q></p><p>Se calla un instante. <q>Ya he estado allí. No hay nada.</q></p>`,o:()=>N.rosario_habla.o()},
+ rosario_policia:{img:'rosario',on:()=>set('r_policia'),t:`<p><q>Que se habrá ido con un hombre. Que las cantantes son así.</q> Se le escapa una sonrisa torcida. <q>En la Dirección General no pierden el tiempo con mujeres como mi hermana.</q></p><p>Lo de <i>mujeres como mi hermana</i> lo dice con un desprecio que no le cabe en la boca a una hermana.</p>`,o:()=>N.rosario_habla.o()},
+ rosario_fijarte:{img:'rosario',on:()=>set('manos'),t:`<p>Te ha dicho que es costurera en un taller de la calle de Toledo. Pero cuando se quita un guante para coger el cigarrillo ves unas <b>manos finas</b>, sin un pinchazo, con las uñas pintadas. Los zapatos son de piel buena. El perfume, francés.</p><p>Las costureras de la calle de Toledo no huelen a París.</p>`,o:()=>N.rosario_habla.o()},
+ rosario_adios:{img:'despacho',on:()=>set('telefono','caso','foto','sobre'),t:()=>`<p>Rosario se pone en pie y escribe un número en el dorso de una tarjeta. <q>Llámeme a este teléfono en cuanto sepa algo. <b>A cualquier hora.</b></q></p><p>Se va sin dar la mano.${has('coche')?' Desde la ventana la ves cruzar la calle bajo la lluvia y <b>subir al coche negro</b>, que arranca sin encender los faros.':' Al rato oyes abajo un motor que arranca.'}</p><p>Te quedas con la foto, el sobre y la sensación de haber vendido algo sin saber qué.</p>`,o:nDesp},
+ despacho:{img:'despacho',on:()=>delete S.f.despiste,t:()=>`<p>El despacho huele a tabaco frío y a papel mojado. El rótulo del hotel sigue encendiéndose y apagándose sobre las paredes como un corazón con prisa. El despertador de la mesa marca <b>${nHoraTxt()}</b>.</p>${has('seguido')?'<p>Abajo, el coche negro ha vuelto a su sitio.</p>':''}`,o:nDesp},
+ cajon:{img:'objeto',on:()=>set('pistola'),t:`<p>En el fondo del cajón, envuelta en un trapo con aceite, está la <b>Star</b> del nueve largo que no devolviste cuando te echaron del Cuerpo. Tres balas. Ni una más.</p><p>Te la guardas en el bolsillo de la gabardina. Pesa más de lo que recordabas.</p>`,o:nDesp},
+ foto_ver:{img:'objeto',on:()=>set('sello'),t:`<p>Lola Montiel mira a la cámara como si supiera algo que tú no sabes. Labios oscuros, pelo ondulado, un collar de perlas falsas.</p><p>Al darle la vuelta, a contraluz, se ve la sombra de un <b>sello</b> que alguien intentó borrar con goma: <b>«Dirección General de Seguridad · Archivo»</b>. Es una foto de ficha policial, recortada para parecer de estudio.</p>`,o:nDesp},
+ copa_sola:{img:'despacho',t:()=>`<p>Te sirves otra copa y escuchas la lluvia. Al otro lado de la calle, alguien en el hotel pone una radio: un bolero que se corta y vuelve.</p><p>Son <b>${nHoraTxt()}</b>. La noche no va a esperarte.</p>`,o:nDesp},
+ /* ---- el teléfono ---- */
+ telefono:{img:'despacho',on:()=>delete S.f.telbar,t:`<p>Descuelgas. El tono suena como un mosquito atrapado en la baquelita.</p>`,o:nTel('despacho')},
+ telefono_bar:{img:'rayo',on:()=>set('telbar'),t:`<p>Paco te pasa el teléfono por encima de la barra, con el cable estirado entre las botellas. <q>Que sea corto, que esto no es la Telefónica.</q></p>`,o:nTel('rayo')},
+ llamar_ruiz:{img:'ruiz',on:()=>set('nombre_quintana'),t:`<p>Contesta a la sexta. <q>Ruiz.</q> Le cuentas lo justo. Al otro lado se oye un mechero, un suspiro.</p><p><q>La Montiel. Mira, Sotelo, no te metas. Eso lo lleva <b>Quintana</b>, el de la Político-Social, y cuando Quintana busca a alguien, ese alguien aparece. A veces en el río.</q> Una pausa. <q>Si tienes algo de verdad, tráemelo a Sol. Algo de verdad.</q></p>`,
+  o:()=>n4([['Preguntarle quién es Quintana','ruiz_quintana',()=>has('ruiz_q')],['Preguntarle por Rosario Montiel','ruiz_rosario',()=>has('rosario_vidal')],['Preguntarle por un tal Brenner','ruiz_brenner',()=>has('brenner_dir')]],['Colgar',nBack])},
+ ruiz_quintana:{img:'ruiz',on:()=>set('ruiz_q'),t:`<p><q>Arturo Quintana. Comisario. Una cicatriz aquí, en la ceja, de un rojo que se la hizo en el treinta y nueve. Tiene amigos en El Pardo y negocios que no le preguntes.</q></p><p><q>Si vas contra él, vas solo. Y yo no te conozco.</q></p>`,
+  o:()=>N.llamar_ruiz.o()},
+ ruiz_rosario:{img:'ruiz',on:()=>set('rosario_vidal','sinhermana','desenmascarada'),t:`<p>Oyes papeles. Un cajón. Tarda un buen rato. <q>En la ficha de la Montiel no hay hermana. Ni padres. Un hermano muerto en el Ebro y punto.</q></p><p><q>Pero sí hay una Rosario por aquí: <b>Rosario Vidal</b>, confidente de Quintana. Elegante, velo, tabaco americano. ¿Te suena?</q></p>`,o:()=>N.llamar_ruiz.o()},
+ ruiz_brenner:{img:'ruiz',on:()=>set('brenner_dir'),t:`<p><q>Klaus Brenner. Alemán. Llegó en el cuarenta y cinco con papeles argentinos y nadie le pregunta por qué. Importa medicinas. Tiene un <b>garaje en Embajadores</b> que huele a hospital.</q></p><p><q>Intocable, Sotelo. Como el otro.</q></p>`,o:()=>N.llamar_ruiz.o()},
+ llamar_rosario:{img:'rosario',t:`<p>Lo cogen al primer timbrazo, como si estuvieran esperando al lado del aparato. <q>¿Sí?</q> Es Rosario. <q>¿La ha encontrado?</q></p><p>Detrás de ella se oye una máquina de escribir y una voz de hombre que se calla de golpe.</p>`,
+  o:()=>[has('fenix')?['Decirle dónde está Lola','chivatazo']:['Decirle que aún no sabes nada','rosario_nada'],has('sello')||has('sinhermana')?['Decirle que sabes quién es','rosario_descubierta']:['Preguntarle por su infancia con Lola','rosario_infancia'],['Pedirle más dinero','rosario_dinero'],['Colgar',nBack]]},
+ chivatazo:{img:'rosario',on:()=>set('chivato'),t:`<p><q>En el cine Fénix. Con el operador de la cabina.</q></p><p>Silencio. Luego, muy suave: <q>Gracias, señor Sotelo. Ha sido usted <b>muy útil</b>.</q> Cuelga. Detrás de ella, justo antes del clic, has oído una silla que se arrastraba y unos pasos que salían deprisa.</p>`,o:()=>[['Bajar corriendo al Fénix','fenix'],['Servirte una copa','copa_sola'],['Volver a llamar','llamar_rosario'],['Quedarte mirando el teléfono','despacho']]},
+ rosario_nada:{img:'rosario',t:`<p><q>Nada todavía.</q></p><p><q>Dese prisa</q>, dice ella, y por primera vez la voz se le quiebra un poco. <q>No sé cuánto tiempo le queda.</q> No dice a quién.</p>`,o:()=>N.llamar_rosario.o()},
+ rosario_infancia:{img:'rosario',t:`<p><q>¿Mi infancia?</q> Una pausa demasiado larga. <q>En Valladolid. Lola cantaba en la iglesia y yo... yo cosía.</q></p><p>La voz de hombre, detrás, dice algo en voz baja. Rosario tapa el auricular con la mano.</p>`,o:()=>N.llamar_rosario.o()},
+ rosario_descubierta:{img:'rosario',on:()=>{set('desenmascarada','seguido');delete S.f.despiste},t:`<p><q>Sé quién es usted, Rosario. Lola no tiene hermana.</q></p><p>Al otro lado no se oye nada, ni siquiera la respiración. Luego, con la voz de una persona distinta, fría y despierta: <q>Hace usted demasiadas preguntas para lo que le pagan.</q> Clic.</p><p>Abajo, en la calle, un motor arranca.</p>`,o:()=>[['Colgar',nBack],['Llamar a Ruiz','llamar_ruiz'],['Bajar a la Gran Vía','granvia'],['Mirar la foto de Lola','foto_ver']]},
+ rosario_dinero:{img:'rosario',t:`<p><q>Tendrá otras doscientas cuando me la traiga.</q> Ni un segundo de duda. Las costureras regatean. Esta mujer no.</p>`,o:()=>N.llamar_rosario.o()},
+ llamar_bagdad:{img:'bagdad',on:()=>set('gregorio'),t:`<p>Contesta el portero, con la orquesta de fondo. <q>La señorita Montiel no actúa esta noche.</q> Y luego, más bajo: <q>Si quiere saber de ella, pregunte a Gregorio, el del piano. Pero no por teléfono.</q></p>`,o:()=>nTel(nBack())()},
+ llamar_hora:{img:'despacho',t:()=>`<p>Una señorita de voz cansada te dice la hora: <b>${nHoraTxt()}</b>. Le das las gracias. Ella no contesta.</p>`,o:()=>nTel(nBack())()},
+ /* ---- la Gran Vía ---- */
+ granvia:{img:'granvia',on:()=>{if(!has('calle'))set('calle','seguido')},t:()=>`<p>La Gran Vía es un río de paraguas negros. Los rótulos de neón se reflejan en el asfalto mojado: el <b>Bagdad</b> a un lado, el <b>cine Fénix</b> al otro, el <b>bar Rayo</b> entre los dos. El reloj de la Telefónica marca <b>${nHoraTxt()}</b>.</p>${nTail()?'<p>Bajo el toldo de la sastrería de enfrente, <b>dos hombres</b> encienden un cigarro a la vez. Llevan el mismo sombrero. No tienen prisa ninguna.</p>':''}${has('lola')?'<p>Lola se cala el sombrero y se pega a tu brazo.</p>':''}`,o:nCalle},
+ metro:{img:'metro',t:`<p>Bajas los escalones del metro de dos en dos. Huele a humedad y a carbonilla. En el andén, una docena de trasnochadores esperan el último tren.</p><p>Por la escalera bajan, sin prisa, los dos sombreros de la Gran Vía. Se quedan a diez metros, mirando los anuncios.</p>`,
+  o:[['Subir al tren y bajar en la siguiente','metro_tren'],['Saltar del vagón justo cuando cierren','metro_salto'],['Salir por la otra boca','metro_otra'],['Ir a hablar con ellos','metro_enfrentar']]},
+ metro_tren:{img:'metro',t:`<p>Subes al tren. Ellos suben al vagón de atrás. En Sol bajas tú y bajan ellos. Subes las escaleras y suben ellos.</p><p>Arriba, en la Puerta del Sol, te das cuenta de que has hecho exactamente el viaje que les convenía.</p>`,o:nSol},
+ metro_salto:{img:'metro',on:()=>set('despiste'),t:`<p>Entras en el vagón y te quedas junto a la puerta. Ellos entran por la de atrás. Suena el silbato; las puertas empiezan a cerrarse y tú <b>saltas al andén</b> en el último segundo.</p><p>El tren se lleva sus dos sombreros pegados al cristal, como peces en una pecera. Subes a la calle silbando.</p>`,o:nCalle},
+ metro_otra:{img:'metro',t:`<p>Cruzas el pasillo hasta la salida de Montera. Arriba, apoyado en una farola, fumando, te espera uno de los dos. Te saluda tocándose el ala del sombrero.</p><p>Son dos. Para eso son dos.</p>`,o:nCalle},
+ metro_enfrentar:{img:'metro',on:()=>set('policias'),t:`<p>Vas hacia ellos. El más alto abre la gabardina lo justo para enseñarte una <b>placa de la Dirección General</b>. <q>Circule.</q></p><p>No te detienen. No quieren detenerte. Quieren que sigas buscando.</p>`,o:()=>N.metro.o.filter(o=>o[1]!=='metro_enfrentar').concat([['Volver a la calle','granvia']])},
+ taxi:{img:'taxi',t:()=>`<p>Un taxi con el banderín rojo para en un charco. El taxista, un hombre enorme con boina, ni se vuelve. <q>¿Adónde?</q></p>${has('lola')?'<p>Lola se encoge en el asiento de atrás, lejos de la ventanilla.</p>':''}`,o:nTaxi},
+ taxi_vuelta:{img:'taxi',on:()=>set('despiste'),t:`<p><q>Dé vueltas. Montera, Fuencarral, lo que quiera. Y en la próxima esquina, frene en seco.</q></p><p>El taxista sonríe por primera vez. <q>Como en las películas.</q> Tres calles después, el coche negro se queda encajonado detrás de un camión de la basura. Los habéis perdido.</p>`,o:nTaxi},
+ /* ---- el Bagdad ---- */
+ portero:{img:'granvia',t:`<p>Bajo el toldo del Bagdad, un portero con levita de alamares y guantes blancos te mira de arriba abajo, deteniéndose en tu gabardina mojada.</p><p><q>Esta noche es solo con reserva, caballero.</q></p>`,
+  o:()=>[has('sobre')?['Darle un duro','portero_propina']:['Insistir','portero_no'],['Decir que vienes de parte de Lola','portero_lola'],['Rodear el local por el callejón','callejon'],['Volver a la acera','granvia']]},
+ portero_no:{img:'granvia',t:`<p><q>Insisto yo también, caballero.</q> Cruza los brazos. Tiene los nudillos de alguien que no siempre fue portero.</p>`,o:()=>N.portero.o()},
+ portero_propina:{img:'bagdad',on:()=>set('portero'),t:`<p>El duro desaparece en el guante blanco sin que veas cómo. La puerta se abre sola.</p><p>Dentro, el <b>Bagdad</b> es una cueva de humo y terciopelo. En el escenario, una cantante rubia que no es Lola canta un bolero mirando al techo. Al piano, un hombre mayor toca sin mirar las teclas. En la mesa del fondo, un hombre calvo con <b>monóculo</b> bebe solo.</p>`,o:()=>N.bagdad.o},
+ portero_lola:{img:'bagdad',on:()=>set('portero','gregorio'),t:`<p>El portero mira a los lados antes de contestar. <q>Pase. Pregunte por <b>Gregorio</b>, el del piano. Y no diga ese nombre en voz alta ahí dentro.</q></p><p>Dentro, el Bagdad es una cueva de humo y terciopelo. Al fondo, un hombre calvo con <b>monóculo</b> bebe solo y mira la puerta.</p>`,o:()=>N.bagdad.o},
+ bagdad:{img:'bagdad',t:()=>`<p>El humo flota a la altura de las lámparas. La orquesta ataca un pasodoble para que bailen los que pueden pagar. En el escenario canta una rubia que no es Lola. El pianista, un hombre de pelo blanco, toca con los ojos cerrados.</p>${has('lola')?'':'<p>En la mesa del fondo, el hombre del <b>monóculo</b> te observa por encima de su copa.</p>'}`,
+  o:[['Hablar con el pianista','pianista'],['Colarte en el camerino de Lola',()=>has('llave_cam')?'camerino':'camerino_puerta'],['Acercarte a la mesa del fondo','mesa'],['Salir por la puerta de atrás','puerta_atras']]},
+ bagdad_cocina:{img:'bagdad',on:()=>set('portero'),t:`<p>Cruzas una cocina llena de vapor y de camareros que no te miran y sales al salón por la cortina de los músicos. Nadie pregunta. En los sitios como el Bagdad, quien entra por la cocina es de la casa.</p>`,o:()=>N.bagdad.o},
+ pianista:{img:'bagdad',t:`<p>Te apoyas en el piano. El viejo no deja de tocar. <q>Usted no viene a bailar.</q> Tiene la voz ronca de cuarenta años de humo ajeno. <q>Soy Gregorio. Y si pregunta por quien creo, baje la voz.</q></p>`,
+  o:()=>n4([['Preguntarle qué pasó el jueves','pianista_quien',()=>has('p_quien')],['Preguntarle si Lola tenía familia','pianista_hermana',()=>has('p_herm')],['Preguntarle adónde iba al salir','pianista_donde',()=>has('p_donde')]],['Volver a la barra','bagdad'])},
+ pianista_quien:{img:'bagdad',on:()=>set('p_quien','nombre_quintana'),t:`<p><q>Estaba cantando <i>Tatuaje</i>. A media canción se le fue el color de la cara. Miraba a la puerta. Había entrado un hombre con una <b>cicatriz en la ceja</b>. Ella le llamaba Arturo; los demás le llaman <b>comisario</b>.</q></p><p><q>Dejó el micrófono y se fue por detrás. No ha vuelto.</q></p>`,o:()=>N.pianista.o()},
+ pianista_hermana:{img:'bagdad',on:()=>set('p_herm','sinhermana'),t:`<p>Gregorio suelta una nota falsa, la primera de la noche. <q>¿Hermana? Lola está <b>sola en el mundo</b>. Tenía un hermano y se lo llevó el Ebro.</q></p><p><q>¿Quién le ha dicho a usted que tiene una hermana?</q></p>`,o:()=>N.pianista.o()},
+ pianista_donde:{img:'bagdad',on:()=>set('p_donde','llave_cam'),t:`<p><q>Le gustaba el cine. Las sesiones de madrugada, para no dormir sola.</q> Sin dejar de tocar con la derecha, con la izquierda deja caer una llave en tu bolsillo. <q>La del camerino. La policía ya lo registró, pero la policía solo mira donde le dicen.</q></p>`,o:()=>N.pianista.o()},
+ camerino_puerta:{img:'bagdad',t:`<p>Al fondo de un pasillo de bambalinas, una puerta con una estrella de papel plateado: <b>LOLA</b>. Está cerrada con llave.</p>`,
+  o:[['Pedirle la llave al pianista','pianista'],['Forzar la cerradura con una horquilla','camerino_forzar'],['Mirar por el ojo de la cerradura','camerino_ojo'],['Volver al salón','bagdad']]},
+ camerino_ojo:{img:'bagdad',t:`<p>Por el ojo de la cerradura solo ves oscuridad y te llega un olor a polvos de arroz y a perfume de violetas. Y algo más: alguien ha fumado ahí dentro hace poco. Tabaco rubio.</p>`,o:()=>N.camerino_puerta.o.filter(o=>o[1]!=='camerino_ojo').concat([['Escuchar a través de la puerta','camerino_ojo']])},
+ camerino_forzar:{img:'camerino',on:()=>set('llave_cam'),t:`<p>Una horquilla, dos minutos y un poco de paciencia de las que te enseñaron en el Cuerpo. La cerradura cede con un chasquido.</p><p>El camerino de Lola es pequeño y huele a violetas. El espejo está rodeado de bombillas, una de ellas fundida.</p>`,o:()=>N.camerino.o()},
+ camerino:{img:'camerino',t:`<p>El camerino es pequeño y huele a violetas. Un espejo rodeado de bombillas, un tocador lleno de botes, un biombo con un vestido de lentejuelas colgado y, detrás de la puerta, un <b>abrigo</b> de entretiempo que nadie se llevó.</p><p>Alguien ha revuelto los cajones y los ha vuelto a cerrar con prisa.</p>`,
+  o:()=>[has('cerillas')?['Salir por la puerta de atrás','puerta_atras']:['Registrar el tocador','tocador'],has('carmin')?['Sentarte en su silla','camerino_silla']:['Mirar el espejo de cerca','espejo'],has('recorte')?['Escuchar la música del salón','camerino_musica']:['Registrar el abrigo','abrigo'],['Volver al salón','bagdad']]},
+ tocador:{img:'objeto',on:()=>set('cerillas','fenix'),t:`<p>Entre los botes de crema, metida dentro de una polvera, hay una <b>caja de cerillas</b> del <b>cine Fénix</b>. Por dentro, a lápiz, con letra de mujer: <b>«Tomasín · 2:30»</b>.</p><p>La policía buscó en los cajones. No abrió la polvera.</p>`,o:()=>N.camerino.o()},
+ espejo:{img:'camerino',on:()=>set('carmin','pista_seis'),t:`<p>El espejo está limpio. Demasiado limpio, con las marcas de un trapo en círculos. Echas el aliento sobre el cristal y, en el vaho, aparecen unas letras escritas con <b>carmín</b> y borradas después: <b>«6:00 → L.»</b></p><p>A las seis, algo. Algo que empieza por ele.</p>`,o:()=>N.camerino.o()},
+ abrigo:{img:'objeto',on:()=>set('recorte'),t:`<p>En el bolsillo del abrigo hay un <b>recorte de periódico</b>, doblado muchas veces: <b>«Muere un niño en Lavapiés. La penicilina no le hizo efecto, dicen los médicos.»</b></p><p>Alguien ha subrayado con carmín la palabra <i>penicilina</i>. Dos veces.</p>`,o:()=>N.camerino.o()},
+ camerino_silla:{img:'camerino',t:`<p>Te sientas en la silla de Lola, frente al espejo. Desde aquí, rodeada de bombillas, una mujer se ve como la ven los demás: guapa, cansada, en venta.</p><p>Al otro lado de la puerta pasa alguien y se detiene un momento. Luego sigue.</p>`,o:()=>N.camerino.o()},
+ camerino_musica:{img:'camerino',t:`<p>Por la rendija de la puerta llega amortiguada la orquesta: una trompeta que se queja sola sobre un contrabajo que camina. La rubia del escenario no llega a las notas altas.</p><p>Lola sí llegaba. Eso dicen.</p>`,o:()=>N.camerino.o()},
+ mesa:{img:'brenner',on:()=>set('brenner'),t:`<p>El hombre del monóculo te indica la silla vacía. <q>Siéntese, señor Sotelo. Sí, sé su nombre. Me llamo <b>Klaus Brenner</b>, importo medicinas.</q> Su español es perfecto y demasiado limpio.</p><p><q>Usted busca a la señorita Montiel. Yo también. Ella tiene algo que es mío, un cuaderno. Podríamos ayudarnos.</q></p>`,
+  o:()=>[has('tarjeta')?['Preguntarle cuánto pagaría','brenner_que']:['Aceptar su tarjeta','brenner_tarjeta'],has('recorte')||has('vial')||has('nino')?['Preguntarle por la penicilina','brenner_pen']:['Preguntarle qué cuaderno','brenner_que'],['Decirle lo que piensas de él','insultar'],['Volver a la barra','bagdad']]},
+ brenner_tarjeta:{img:'brenner',on:()=>set('tarjeta','brenner_dir'),t:`<p>Desliza una tarjeta por el mantel: <b>«Laboratorios Brenner · Importación · Embajadores, 52»</b>. <q>Si la encuentra, llámeme antes que a nadie. Antes que a cualquier comisario.</q></p><p>Sonríe con los dientes, no con los ojos.</p>`,o:()=>N.mesa.o()},
+ brenner_que:{img:'brenner',on:()=>set('sabe_libreta'),t:`<p><q>Una libreta pequeña, de tapas negras. Cuentas. Nada que le interese a usted.</q> Hace girar la copa. <q>Le daré <b>cinco mil pesetas</b> por ella. Lo que haga usted con la señorita después no es asunto mío.</q></p>`,o:()=>N.mesa.o()},
+ brenner_pen:{img:'brenner',on:()=>{set('seguido','herido');delete S.f.despiste},t:`<p><q>He oído que la penicilina del estraperlo cura menos que el agua del grifo.</q></p><p>El monóculo cae sobre el chaleco. Brenner levanta un dedo y un hombre del tamaño de un armario aparece detrás de tu silla. <q>Acompañe al caballero a la salida. A la de atrás.</q></p>`,o:()=>N.callejon_golpes.o()},
+ insultar:{img:'brenner',on:()=>{set('seguido','herido');delete S.f.despiste},t:`<p>Le dices lo que piensas de los alemanes que llegan con papeles argentinos. Brenner ni se inmuta. Levanta un dedo. Alguien te coge del cuello de la gabardina y te saca por la cocina como un saco de patatas.</p>`,o:()=>N.callejon_golpes.o()},
+ callejon_golpes:{img:'callejon',on:()=>set('herido'),t:`<p>En el callejón te esperan dos más. El primer golpe es en las <b>costillas</b>; el segundo, cuando ya estás en el suelo. <q>Deja a la Montiel</q>, te dicen, <q>o la próxima vez te tiramos al Manzanares.</q></p><p>Se van. La lluvia te lava la sangre de la boca.</p>`,o:nCall},
+ puerta_atras:{img:'callejon',on:()=>{if(has('seguido'))set('despiste')},t:()=>`<p>Sales por la puerta de servicio a un callejón que huele a basura y a lluvia. Una bombilla con tejadillo alumbra un charco del tamaño de un lago.</p>${has('seguido')?'<p>Los que te seguían te esperan en la Gran Vía, delante de la puerta principal. Aquí no hay nadie. <b>Los has despistado.</b></p>':''}`,o:nCall},
+ callejon:{img:'callejon',t:`<p>El callejón de detrás del Bagdad: cubos de basura, cajas de botellas vacías, una puerta de servicio con un ventanuco de luz amarilla. Desde dentro llega amortiguada la orquesta.</p>`,o:nCall},
+ basura:{img:'callejon',on:()=>set('brenner_dir'),t:`<p>Entre peladuras y colillas hay cajas de cartón vacías con un nombre impreso: <b>«Laboratorios Brenner · Embajadores, 52»</b>. Alguien trae aquí algo más que hielo.</p>`,o:nCall},
+ /* ---- el bar Rayo ---- */
+ rayo:{img:'rayo',t:()=>`<p>El bar Rayo es estrecho, alargado y amarillo de humo. Detrás de la barra, <b>Paco</b> seca vasos que ya están secos. En el rincón, un extranjero de gafas y pelo claro bebe ginebra y escribe en una libreta.</p>${has('lola')?'<p>Lola se queda junto a la puerta, con el cuello del abrigo subido.</p>':''}`,
+  o:[['Hablar con Paco','paco'],['Sentarte con el extranjero','hale'],['Usar el teléfono del bar','telefono_bar'],['Salir a la Gran Vía','granvia']]},
+ paco:{img:'paco',t:`<p><q>Sotelo. Cuánto tiempo.</q> Paco te pone un café con coñac sin que lo pidas. <q>Tú dirás. Pero aquí ya sabes cómo funciona: la memoria se me va con la humedad.</q></p>`,
+  o:()=>n4([['Preguntarle por Lola Montiel',()=>has('sobre')?'paco_lola':'paco_mudo',()=>has('pagado')],['Preguntarle por la penicilina del estraperlo','paco_pen',()=>has('paco_p')],['Preguntarle quién es el extranjero','paco_hale',()=>has('hale_info')]],['Dejarle trabajar','rayo'])},
+ paco_mudo:{img:'paco',t:`<p><q>¿La Montiel? Ni idea.</q> Se frota el pulgar contra el índice. <q>Sin un billete, Sotelo, no me acuerdo ni de mi santo.</q></p>`,o:()=>N.paco.o()},
+ paco_lola:{img:'paco',on:()=>set('pagado','fenix'),t:`<p>Dejas veinticinco pesetas bajo el platillo. Paco las hace desaparecer con el trapo.</p><p><q>El sábado la vieron entrar por la puerta de artistas del <b>cine Fénix</b>. Con <b>Tomasín</b>, el operador. Ese chico está loco por ella desde antes de la guerra. Si yo fuera ella, me escondería allí: en una cabina de cine nadie pregunta nada.</q></p>`,o:()=>N.paco.o()},
+ paco_pen:{img:'paco',on:()=>set('paco_p','brenner_dir','adulterada'),t:`<p>Paco baja la voz hasta que casi no le oyes. <q>La mueve un alemán desde un <b>garaje de Embajadores</b>. Penicilina americana, de la buena. Solo que dicen que la abren, la <b>aguan</b> y la vuelven a cerrar. Tres ampollas donde había una.</q></p><p><q>Y alguien muy de arriba firma los papeles.</q></p>`,o:()=>N.paco.o()},
+ paco_hale:{img:'paco',on:()=>set('hale_info'),t:`<p><q>Un inglés. Corresponsal de un periódico de Londres. Lleva un mes preguntando por el estraperlo de medicinas.</q> Paco se encoge de hombros. <q>Aquí nadie le contesta, claro. Pero paga las copas.</q></p>`,o:()=>N.paco.o()},
+ hale:{img:'hale',on:()=>set('hale_conoce'),t:`<p>El extranjero se presenta con un apretón de manos seco. <q><b>Edward Hale</b>, del <i>Times</i> de Londres.</q> Habla un español de libro, con todas las eses. <q>Escribo sobre la penicilina que se vende aquí a precio de oro. Nadie habla. Si alguien me trae una prueba, el mundo entero lo leerá mañana.</q></p>`,
+  o:()=>n4([['Preguntarle qué tipo de prueba','hale_prueba',()=>has('hale_p')],['Preguntarle si conoce a Lola Montiel','hale_lola',()=>has('hale_l')],['Preguntarle si podría sacar a alguien de España','hale_sacar',()=>has('hale_lisboa')]],has('libreta')||has('albaran')||has('vial')?['Darle las pruebas','hale_dar']:['Despedirte','rayo'])},
+ hale_prueba:{img:'hale',on:()=>set('hale_p'),t:`<p><q>Papeles. Nombres, cifras, firmas. Una ampolla vacía es una tragedia; una lista con firmas es una noticia.</q> Da un golpecito a la cámara que tiene sobre la mesa, una Leica pequeña. <q>Y no necesito quedármelos. Solo fotografiarlos.</q></p>`,o:()=>N.hale.o()},
+ hale_lola:{img:'hale',on:()=>set('hale_l'),t:`<p><q>¿La cantante? La oí una noche en el Bagdad. Cantaba como quien se despide.</q> Se quita las gafas. <q>Alguien me dijo que estaba asustada. Que había visto algo que no debía.</q></p>`,o:()=>N.hale.o()},
+ hale_sacar:{img:'hale',on:()=>set('hale_lisboa'),t:`<p>Hale mira a su alrededor antes de contestar. <q>De España, no. Pero si alguien llega a <b>Lisboa</b>, tengo amigos en la embajada que pueden embarcarlo para Londres o para Nueva York.</q></p>`,o:()=>N.hale.o()},
+ hale_dar:{go:()=>has('libreta')||has('albaran')?'hale_fotos':'hale_poco'},
+ hale_fotos:{img:'hale',on:()=>set('hale'),t:()=>`<p>Le pasas ${has('libreta')?'la libreta de Lola':'el albarán de Brenner'} por debajo de la mesa. Hale lo hojea con los ojos muy abiertos y luego, con calma de cirujano, <b>fotografía</b> cada página en el lavabo del bar.</p><p>Te lo devuelve. <q>Esto sale de España en la valija de mañana. Si a usted o a la señorita les pasa algo, saldrá antes.</q></p>`,o:()=>[['Volver a la barra','rayo'],['Salir a la Gran Vía','granvia'],['Parar un taxi','taxi'],['Pedirle que brinde por Lola','hale_brindis']]},
+ hale_poco:{img:'hale',t:`<p>Hale mira la ampolla vacía al trasluz y te la devuelve con delicadeza. <q>Es terrible. Pero con esto no puedo publicar nada: necesito <b>nombres</b>. Papeles. Quién firma.</q></p>`,o:()=>N.hale.o()},
+ hale_brindis:{img:'hale',t:`<p>Hale levanta la ginebra. <q>Por la señorita Montiel. Y por los periodistas, que somos los únicos que creemos que la verdad sirve para algo.</q></p><p>Bebes. No le dices que tú también lo creías, hace tiempo.</p>`,o:()=>N.hale_fotos.o()},
+ /* ---- la corrala de Lavapiés ---- */
+ corrala:{img:'corrala',t:()=>`<p>La corrala de la calle del Ave María: tres pisos de corredores de hierro alrededor de un patio, ropa tendida que nadie recogió antes de la lluvia y un único farol. Se oye una radio, un niño que llora, una pareja que discute.</p><p>En una ventana del bajo hay un <b>crespón negro</b>.${nTail()?' En el portal de enfrente brilla la brasa de un cigarro.':''}</p>`,o:nCor},
+ pura:{img:'pura',t:`<p>Doña Pura abre con el rosario en la mano y las gafas en la punta de la nariz. <q>Si es usted de la policía, ya vinieron ayer. Y se llevaron hasta las horquillas.</q></p>`,
+  o:()=>n4([['Preguntarle por Lola','pura_lola',()=>has('nino')],['Preguntarle si Lola tiene hermana','pura_hermana',()=>has('pura_pol')],['Preguntarle quién vino ayer','pura_policia',()=>has('pura_pol')]],['Pedirle la llave del cuarto','pura_llave'])},
+ pura_lola:{img:'pura',on:()=>set('nino'),t:`<p><q>Una santa, aunque cante en esos sitios.</q> Doña Pura se santigua. <q>Cuando al <b>niño de Engracia</b>, la del bajo, le dio la pulmonía, Lola le compró la penicilina de su bolsillo. Trescientas pesetas, en el estraperlo. Y el crío se murió igual. Lola lloró más que la madre.</q></p>`,o:()=>N.pura.o()},
+ pura_hermana:{img:'pura',on:()=>set('sinhermana','pura_pol'),t:`<p><q>¿Hermana? Lola no tiene a nadie. En dos años no ha venido a verla ni un alma.</q> Se queda pensando. <q>Bueno, ayer. Ayer vino una señora muy fina, con <b>velo</b>, que dijo ser su hermana. Pero venía con los policías, y les daba órdenes.</q></p>`,o:()=>N.pura.o()},
+ pura_policia:{img:'pura',on:()=>set('pura_pol'),t:`<p><q>Dos de paisano, con sombrero, y una señora con velo que fumaba tabaco de ese rubio. Lo revolvieron todo. La señora preguntaba por una <b>libreta</b>, una libreta negra.</q></p><p><q>No la encontraron, porque se fueron de mal humor.</q></p>`,o:()=>N.pura.o()},
+ pura_llave:{img:'pura',on:()=>set('pura_ok'),t:`<p>Doña Pura te mira largo rato. Luego descuelga una llave de un clavo. <q>Suba. Segundo, puerta cuatro. Y no se lleve nada, que aquí somos pobres pero honrados.</q></p>`,
+  o:[['Subir al cuarto de Lola','cuarto'],['Preguntarle algo más','pura'],['Llamar a la ventana del crespón','engracia'],['Parar un taxi','taxi']]},
+ cuarto_cerrado:{img:'corrala',t:`<p>Subes al segundo piso por el corredor de hierro. La puerta cuatro está cerrada con llave. Por debajo se ve oscuridad.</p>`,
+  o:[['Bajar a pedirle la llave a doña Pura','pura'],['Forzar la puerta','cuarto_forzar'],['Llamar a la ventana del crespón','engracia'],['Bajar al patio','corrala']]},
+ cuarto_forzar:{img:'cuarto',on:()=>set('pura_ok'),t:`<p>Apoyas el hombro y empujas. La madera vieja cede con un crujido. Nadie sale a ver. En las corralas nadie sale a ver nada.</p><p>El cuarto está patas arriba: el armario abierto, el colchón rajado, los cajones en el suelo.</p>`,o:()=>N.cuarto.o},
+ cuarto:{img:'cuarto',t:`<p>El cuarto de Lola es pequeño: una cama de hierro, un armario de luna, una palangana y un espejo. Alguien lo ha registrado a conciencia: el <b>colchón</b> está rajado, los cajones en el suelo, la ropa pisoteada.</p><p>En la pared, una foto de Lola de niña, en una procesión.</p>`,
+  o:[['Mirar bien el colchón','colchon'],['Registrar el armario','armario'],['Mirar por la ventana','cuarto_ventana'],['Bajar al patio','corrala']]},
+ colchon:{img:'objeto',on:()=>set('billete','tren'),t:`<p>La policía rajó el colchón por el centro. Pero tú pasas la mano por las costuras y en una esquina notas un bulto: un papel cosido por dentro del forro.</p><p>Es un <b>resguardo de billete</b>: expreso Madrid-Delicias–Lisboa, <b>mañana a las seis</b>, una plaza. Seis. Ele de Lisboa.</p>`,o:()=>N.cuarto.o},
+ armario:{img:'cuarto',on:()=>set('fenix'),t:`<p>Perchas vacías. Falta una maleta: queda la marca en el polvo. En el suelo del armario, una foto pisada: Lola riéndose dentro de una <b>cabina de proyección</b>, junto a un chico flaco con gafas. Detrás: <b>«Con Tomasín, en el Fénix. Mi escondite.»</b></p>`,o:()=>N.cuarto.o},
+ cuarto_ventana:{img:'cuarto',t:()=>nTail()?`<p>Separas el visillo. Abajo, en el patio, <b>dos sombreros</b> miran hacia arriba. Te han seguido hasta aquí. No suben: les basta con saber dónde estás.</p>`:`<p>Separas el visillo. Abajo, el patio vacío, la lluvia, el farol. En el bajo, una mujer de luto mira la lluvia sin verla.</p>`,o:()=>N.cuarto.o},
+ engracia:{img:'corrala',t:`<p>Abre una mujer joven vestida de negro, con los ojos hinchados. <b>Engracia</b>. Detrás de ella, sobre una cómoda, una vela delante de la foto de un niño con un trajecito de primera comunión prestado.</p><p><q>¿Viene por Lola?</q></p>`,
+  o:[['Preguntarle por su hijo','engracia_hijo'],['Preguntarle quién vendía la penicilina','engracia_quien'],['Preguntarle por Lola','engracia_lola'],['Darle el pésame y marcharte','corrala']]},
+ engracia_hijo:{img:'corrala',on:()=>set('nino'),t:`<p><q>Manolito. Seis años.</q> Lo dice sin llorar, ya no le quedan lágrimas. <q>Pulmonía. Lola pagó la <b>penicilina</b>, trescientas pesetas, en la calle. Se la pusimos tres días. El médico de la Casa de Socorro miró la última ampolla y me dijo que eso era agua con sal.</q></p><p>Abre un cajón. Dentro, envuelta en un pañuelo, hay una <b>ampolla vacía</b>.</p>`,
+  o:[['Pedirle la ampolla','engracia_vial'],['Preguntarle quién la vendía','engracia_quien'],['Preguntarle por Lola','engracia_lola'],['Darle el pésame y marcharte','corrala']]},
+ engracia_vial:{img:'objeto',on:()=>set('vial','nino','adulterada'),t:`<p>Engracia te pone la <b>ampolla</b> en la mano y te cierra los dedos sobre ella. <q>Lléveselo. Y que alguien pague.</q></p><p>En la etiqueta, en inglés: <i>Penicillin, 100.000 U.</i> Y una pegatina más pequeña, encima: <b>Laboratorios Brenner</b>.</p>`,o:[['Preguntarle quién la vendía','engracia_quien'],['Preguntarle por Lola','engracia_lola'],['Prometerle que alguien pagará','engracia_promesa'],['Marcharte','corrala']]},
+ engracia_quien:{img:'corrala',on:()=>set('brenner_dir','nino'),t:`<p><q>Un chico que trabaja para un alemán, en un <b>garaje de Embajadores</b>. Lola fue allí a gritarles. Volvió blanca como la pared.</q></p><p><q>Dijo que había visto algo más. Unos papeles. Que con eso podía hundirlos a todos.</q></p>`,o:()=>N.engracia.o},
+ engracia_lola:{img:'corrala',on:()=>set('nino'),t:`<p><q>Lola es lo único bueno que ha pasado por esta casa.</q> Engracia se seca las manos en el delantal negro. <q>La última noche vino a darme un beso. Dijo que se iba lejos, <b>al mar</b>, y que cuando llegara me mandaría una postal.</q></p>`,o:()=>N.engracia.o},
+ engracia_promesa:{img:'corrala',t:`<p>Se lo prometes. Ella asiente como quien ha oído muchas promesas y te cierra la puerta despacio. A través del cristal ves que vuelve a sentarse delante de la vela.</p>`,o:nCor},
+ /* ---- la Puerta del Sol ---- */
+ sol:{img:'sol',t:()=>`<p>La Puerta del Sol, desierta y brillante. Sobre la <b>Dirección General de Seguridad</b> el reloj marca <b>${nHoraTxt()}</b>. Dos guardias con capote vigilan la puerta. En Madrid se dice que en ese edificio se entra de pie y se sale en camilla.</p>`,o:nSol},
+ sol_reloj:{img:'sol',t:()=>`<p>Miras el reloj de Gobernación. <b>${nHoraTxt()}</b>. El expreso de Lisboa sale a las seis${has('tren')?', y Lola tiene billete':''}. Las agujas no se paran por nadie.</p>`,o:nSol},
+ comisaria:{img:'comisaria',t:()=>`<p>Subes a la segunda planta. El inspector <b>Ruiz</b> sigue en el mismo despacho de hace cinco años, con el mismo bigote y las mismas ojeras. Te mira como se mira una gotera.</p><p><q>Sotelo. Siéntate antes de que alguien te vea.</q>${has('lola')?' Mira a Lola y se le cae el cigarro.':''}</p>`,
+  o:()=>n4([['Contarle lo que sabes','ruiz_contar',()=>has('ruiz_c')],['Preguntarle por Quintana','ruiz_quintana2',()=>has('ruiz_q')],['Preguntarle por Rosario','ruiz_rosario2',()=>has('rosario_vidal')]],has('vial')||has('libreta')||has('albaran')?['Enseñarle las pruebas','ruiz_pruebas']:['Marcharte','sol'])},
+ ruiz_contar:{img:'ruiz',on:()=>set('ruiz_c'),t:`<p>Le cuentas lo de la cantante, el alemán, el comisario. Ruiz escucha sin interrumpir, rascándose el bigote.</p><p><q>Cuentos, Sotelo. Bonitos, pero cuentos. Con cuentos no voy al Director General. Tráeme <b>algo que se pueda tocar</b>.</q></p>`,o:()=>N.comisaria.o()},
+ ruiz_quintana2:{img:'ruiz',on:()=>set('ruiz_q','nombre_quintana'),t:`<p>Ruiz se levanta a cerrar la puerta. <q>Quintana está dos plantas más arriba. Tiene amigos en El Pardo y negocios que no le preguntes. Si alguien puede tumbarle, no soy yo.</q></p><p><q>Pero si me traes algo con su firma, a lo mejor lo intento.</q></p>`,o:()=>N.comisaria.o()},
+ ruiz_rosario2:{img:'ruiz',on:()=>set('rosario_vidal','sinhermana','desenmascarada'),t:`<p><q>¿Rosario Montiel? No existe. La que te ha contratado es <b>Rosario Vidal</b>, confidente de Quintana. Te ha usado de perro de caza, Sotelo. Tú encuentras a la cantante y ellos recogen la pieza.</q></p>`,o:()=>N.comisaria.o()},
+ ruiz_pruebas:{go:()=>has('libreta')||has('albaran')?'ruiz_si':'ruiz_poco'},
+ ruiz_si:{img:'ruiz',on:()=>set('ruiz'),t:()=>`<p>Ruiz lee en silencio. Se le va poniendo la cara del color de la ceniza. <q>Esto... esto es la firma de Quintana. Con esto voy al Director General, aunque me cueste el puesto.</q></p><p><q>Pero necesito a la Montiel <b>viva</b>, para que declare. ${has('tren')||has('lola')?'Si coge ese tren de las seis, estaré en el andén de Delicias.':'Encuéntrala y llévala a Delicias, que allí nadie hace preguntas a las seis de la mañana. Yo estaré en el andén.'}</q></p>`,
+  o:()=>[['Salir a la plaza','sol'],has('lola')?['Ir con Lola a Delicias','delicias']:['Parar un taxi','taxi'],['Pedirle que te acompañe ya','ruiz_ya'],['Preguntarle si se fía de ti','ruiz_fia']]},
+ ruiz_ya:{img:'ruiz',t:`<p><q>¿Ahora? Si salgo contigo por esa puerta, Quintana lo sabe antes de que lleguemos a la esquina.</q> Se pone el sombrero. <q>Iré por mi cuenta. A las seis menos cuarto, en el andén. No me busques: yo te veré.</q></p>`,o:()=>N.ruiz_si.o()},
+ ruiz_fia:{img:'ruiz',t:`<p>Ruiz se ríe por primera vez en cinco años. <q>De ti nunca me fie, Sotelo. Por eso te echaron a ti y no a mí.</q> Te da una palmada en el hombro. <q>Pero esto es distinto. Hay un niño muerto.</q></p>`,o:()=>N.ruiz_si.o()},
+ ruiz_poco:{img:'ruiz',t:`<p>Ruiz mira la ampolla vacía y te la devuelve. <q>Una ampolla con agua no condena a nadie. Brenner dirá que la rellenó la madre. Necesito <b>papeles</b>, Sotelo. Firmas.</q></p>`,o:()=>N.comisaria.o()},
+ quintana:{img:'quintana',on:()=>{set('nombre_quintana','seguido','visto_q');delete S.f.despiste},t:`<p>No hace falta pedirlo dos veces: un guardia te sube a la cuarta planta como si te estuvieran esperando. El comisario <b>Arturo Quintana</b> fuma detrás de una mesa enorme. Cicatriz en la ceja, bigote fino, ojos de pescadero.</p><p><q>Sotelo. Le echaron del Cuerpo por tener escrúpulos. Le ofrezco la ocasión de curarse. <b>Veinticinco mil pesetas</b> por la señorita Montiel y una libreta que tiene. Usted la encuentra, me llama y se olvida.</q></p>`,
+  o:[['Aceptar el trato','quintana_trato'],['Negarte','quintana_negar'],['Preguntarle por Rosario','quintana_rosario'],['Darle un puñetazo','quintana_golpe']]},
+ quintana_trato:{img:'quintana',on:()=>set('trato'),t:()=>`<p>Quintana sonríe. Escribe un número en un papel y te lo tiende. <q>A cualquier hora.</q>${has('telefono')?' Es el mismo número que te dio Rosario.':''}</p><p>Bajas las escaleras con el papel en el bolsillo, quemándote como una brasa.</p>`,o:nSol},
+ quintana_negar:{img:'quintana',t:`<p><q>No.</q></p><p>Quintana no se enfada. Apaga el cigarro despacio. <q>Como quiera. Mis hombres le acompañarán esta noche, por si cambia de opinión. Madrid de noche es peligrosa.</q></p>`,o:nSol},
+ quintana_rosario:{img:'quintana',on:()=>set('desenmascarada'),t:`<p>Por primera vez, Quintana sonríe de verdad. <q>Rosario es una buena chica. Hace lo que se le dice.</q></p><p>No hace falta que diga más.</p>`,o:[['Aceptar el trato','quintana_trato'],['Negarte','quintana_negar'],['Preguntarle por la penicilina','quintana_pen'],['Darle un puñetazo','quintana_golpe']]},
+ quintana_pen:{img:'quintana',t:`<p><q>¿Penicilina?</q> Quintana se encoge de hombros. <q>En este país muere mucha gente, Sotelo. De hambre, de tisis, de tonterías. Yo no soy médico.</q></p><p>Se levanta. La entrevista ha terminado.</p>`,o:nSol},
+ quintana_golpe:{go:()=>'final_calabozo'},
+ /* ---- el garaje de Brenner ---- */
+ almacen:{img:'almacen',t:`<p>Embajadores, 52. Un garaje con la persiana metálica echada y un letrero pintado a mano: <b>Laboratorios Brenner</b>. Por la parte de atrás, un ventanuco cede al primer empujón.</p><p>Dentro, oscuridad, y un olor a alcohol de hospital que se te mete en la garganta.</p>`,
+  o:[['Buscar el interruptor','almacen_luz'],['Avanzar a oscuras','almacen_tropiezo'],['Quedarte quieto y escuchar','almacen_escuchar'],['Marcharte','almacen_salir']]},
+ almacen_salir:{img:'callejon',t:`<p>Sales por el ventanuco y te alejas pegado a la pared. Nadie te sigue. En Embajadores, a estas horas, solo andan los gatos y los que tienen algo que esconder.</p>`,o:nAlmFuera},
+ almacen_escuchar:{img:'almacen',on:()=>set('sabe_billete'),t:`<p>Contienes la respiración. Al fondo, tras una puerta de cristal esmerilado, hay luz y dos voces de hombre.</p><p><q>El comisario la quiere antes de que amanezca. Dice que tiene billete para algún sitio y que la libreta va con ella.</q> <q>Pues que la busque su perro, el detective. Para eso le pagan.</q> Risas.</p>`,o:[['Buscar el interruptor','almacen_luz'],['Avanzar a oscuras','almacen_tropiezo'],['Acercarte a la puerta de cristal','almacen_puerta'],['Marcharte','almacen_salir']]},
+ almacen_puerta:{img:'almacen',t:`<p>Te acercas a la puerta de cristal. Detrás, dos sombras juegan a las cartas. Sobre la mesa, una pistola y una botella. Si te ven, no habrá preguntas.</p>`,o:[['Buscar el interruptor del almacén','almacen_luz'],['Avanzar a oscuras hacia las cajas','almacen_tropiezo'],['Volver atrás y marcharte','almacen_salir'],['Esperar a que se duerman','almacen_esperar']]},
+ almacen_esperar:{img:'almacen',on:()=>{S.t+=2},t:`<p>Esperas en cuclillas entre las cajas. Media hora. Las voces se van apagando y al final solo se oye un ronquido. El reloj de alguna iglesia da los cuartos.</p>`,o:[['Encender la luz del almacén','almacen_luz'],['Avanzar a oscuras','almacen_tropiezo'],['Marcharte','almacen_salir'],['Seguir esperando','almacen_esperar']]},
+ almacen_tropiezo:{img:'almacen',t:`<p>Avanzas con las manos por delante. Tu rodilla da contra algo y se oye un tintineo de cristal: botellas vacías que ruedan por el suelo. Te quedas helado.</p><p>Nadie viene. Todavía.</p>`,o:[['Encender la luz','almacen_luz'],['Seguir a tientas hasta el escritorio','almacen_albaran'],['Escuchar','almacen_escuchar'],['Marcharte','almacen_salir']]},
+ almacen_luz:{img:'almacen',on:()=>{S.f.alm=S.f.alm||0},t:`<p>Das con el interruptor. Una bombilla desnuda ilumina el garaje: pilas de <b>cajas con letras americanas</b>, una mesa larga con embudos, garrafas, tapones de goma y cientos de ampollas vacías en fila, como soldados.</p><p>Al fondo, un escritorio con papeles. La luz se verá desde la calle. Tienes poco tiempo.</p>`,o:nAlm},
+ almacen_cajas:{img:'almacen',on:()=>set('vial','adulterada'),t:`<p>Las cajas dicen <i>Penicillin · U.S. Army</i>. Dentro, ampollas auténticas. En otras cajas, idénticas, las ampollas tienen la etiqueta despegada y vuelta a pegar. Te guardas una en el bolsillo: <b>una ampolla</b> de las rellenas.</p>`,o:nAlm},
+ almacen_mesa:{img:'almacen',on:()=>set('adulterada'),t:`<p>En la mesa larga hay garrafas de agua, un saco de sal, embudos de cristal y una tenaza para engastar tapones. Es una cadena de montaje: de cada ampolla buena salen tres.</p><p>En el suelo, una caja de etiquetas nuevas: <b>Laboratorios Brenner</b>.</p>`,o:nAlm},
+ almacen_albaran:{img:'objeto',on:()=>set('albaran'),t:`<p>En el escritorio hay un taco de <b>albaranes</b>: envíos de penicilina a la Beneficencia, al Hospital del Niño Jesús, a la Casa de Socorro de Lavapiés. Cantidades, precios. Y abajo, en todos, un visto bueno con la misma firma: <b>A. Quintana</b>.</p><p>Arrancas uno y te lo guardas.</p>`,o:nAlm},
+ almacen_pillado:{img:'almacen',on:()=>set('seguido'),t:`<p>Se abre de golpe la puerta de cristal. Los dos hombres de las cartas, uno con la pistola en la mano. <q>Vaya, vaya. El perro del comisario.</q></p>`,
+  o:()=>has('pistola')?[['Sacar la pistola','almacen_pistola'],['Tirarles una caja y correr','almacen_correr'],['Decir que te manda Brenner','almacen_mentira'],['Levantar las manos','final_rio']]
+   :[['Levantar las manos','final_rio'],['Tirarles una caja y correr','almacen_correr'],['Decir que te manda Brenner','almacen_mentira'],['Esconderte entre las cajas','almacen_esconder']]},
+ almacen_pistola:{img:'almacen',t:`<p>Sacas la Star antes de que él levante la suya. <q>Al suelo. Los dos.</q> Obedecen. Retrocedes hasta el ventanuco sin dejar de apuntarles y sales a la noche.</p><p>Corres tres calles antes de atreverte a mirar atrás. Nadie.</p>`,o:nAlmFuera},
+ almacen_correr:{go:()=>has('herido')?'final_rio':'almacen_huida'},
+ almacen_huida:{img:'callejon',on:()=>set('herido'),t:`<p>Les lanzas una caja de ampollas, que revientan contra el suelo como una granizada. Saltas por el ventanuco. Un disparo te silba cerca de la oreja; al caer al callejón te das un golpe en las <b>costillas</b> que te deja sin aire.</p><p>Te levantas y corres. Corres hasta que Embajadores es solo un ruido lejano.</p>`,o:nAlmFuera},
+ almacen_mentira:{go:()=>has('tarjeta')?'almacen_tarjeta':'final_rio'},
+ almacen_tarjeta:{img:'almacen',t:`<p><q>Me manda Brenner.</q> Sacas su tarjeta y se la tiendes. El de la pistola la mira, duda, mira a su compañero.</p><p><q>El jefe no nos ha dicho nada.</q> <q>Pues llamadle al Bagdad.</q> Mientras uno va al teléfono, tú sales por donde has entrado, sin prisa, como quien tiene permiso.</p>`,o:nAlmFuera},
+ almacen_esconder:{img:'almacen',t:`<p>Te escurres entre dos pilas de cajas y te quedas quieto. Ellos buscan con una linterna, maldiciendo. Uno pasa a un palmo de tu cara.</p><p><q>Se habrá ido por el ventanuco.</q> Salen a mirar a la calle y tú sales detrás, por la puerta grande, a la otra calle.</p>`,o:nAlmFuera},
+ /* ---- el cine Fénix ---- */
+ fenix:{img:'fenix',t:()=>`<p>La marquesina del <b>cine Fénix</b> está llena de bombillas: <i>La dama de niebla · Sesión de madrugada</i>. En la taquilla, una chica con rulos bajo el pañuelo lee una novela de amor.</p>${nTail()?'<p>En la acera de enfrente, un sombrero que ya conoces se para a encender un cigarro.</p>':''}`,
+  o:[['Comprar una entrada','fenix_sala'],['Preguntar por Tomasín en la taquilla','fenix_taquilla'],['Rodear el cine hasta la puerta de artistas','fenix_lateral'],['Volver a la Gran Vía','granvia']]},
+ fenix_taquilla:{img:'fenix',t:`<p>La taquillera levanta la vista de la novela. <q>¿Tomasín? Tomasín no recibe visitas. Está trabajando.</q></p><p>Se le ha puesto la voz aguda, como a quien le han dicho que no diga nada a nadie.</p>`,
+  o:[['Decir que vienes de parte de Lola','fenix_lola'],['Enseñarle la foto de Lola','fenix_foto'],['Comprar una entrada','fenix_sala'],['Volver a la Gran Vía','granvia']]},
+ fenix_lola:{img:'fenix',t:`<p>La chica palidece. Mira a los dos lados de la calle. <q>Suba por la escalera de la izquierda, la del cartel de «Prohibido el paso». Y que no le vea nadie.</q></p>`,o:[['Subir a la cabina','cabina_puerta'],['Comprar una entrada antes','fenix_sala'],['Mirar si te han seguido','fenix_mirar'],['Volver a la Gran Vía','granvia']]},
+ fenix_foto:{img:'fenix',t:`<p>La chica mira la foto un segundo de más. <q>No la he visto nunca.</q> Vuelve a la novela, pero ya no pasa la página.</p>`,o:()=>N.fenix_taquilla.o.filter(o=>o[1]!=='fenix_foto').concat([['Rodear el cine','fenix_lateral']])},
+ fenix_mirar:{img:'fenix',t:()=>nTail()?`<p>Te vuelves despacio. En la acera de enfrente, dos sombreros. Uno se toca el ala, como saludándote. <b>Te han seguido hasta aquí.</b> Si subes, subirán detrás.</p>`:`<p>Te vuelves despacio. La Gran Vía está vacía y brillante. Un sereno, un perro, la lluvia. <b>Nadie te sigue.</b></p>`,
+  o:()=>[['Subir a la cabina','cabina_puerta'],nTail()?['Irte y despistarlos primero','granvia']:['Comprar una entrada','fenix_sala'],['Rodear el cine','fenix_lateral'],['Volver a la Gran Vía','granvia']]},
+ fenix_lateral:{img:'fenix',t:`<p>Por un lateral del cine, una puerta de hierro con un cartel desconchado: <b>Artistas</b>. Está abierta. Dentro, una escalera de caracol sube hacia el ruido del proyector.</p>`,o:[['Subir a la cabina','cabina_puerta'],['Mirar si te han seguido','fenix_mirar'],['Entrar en la sala','fenix_sala'],['Volver a la Gran Vía','granvia']]},
+ fenix_sala:{img:'sala',t:`<p>Media docena de espectadores dormidos y una pareja que no mira la película. En la pantalla, una mujer con gabardina corre por un andén entre la niebla.</p><p>Arriba, detrás del haz de luz, está la <b>ventanilla de la cabina</b>.</p>`,
+  o:[['Subir a la cabina de proyección','cabina_puerta'],['Sentarte a ver la película','pelicula'],['Fijarte en los espectadores','sala_espectadores'],['Salir a la calle','fenix']]},
+ pelicula:{img:'sala',on:()=>{S.t+=1},t:`<p>Te sientas. En la pantalla, la mujer de la gabardina sube a un tren en el último segundo y un hombre se queda en el andén, con el sombrero en la mano, mientras el vapor lo borra todo.</p><p>Alguien ronca. Pierdes más tiempo del que querías.</p>`,o:()=>N.fenix_sala.o},
+ sala_espectadores:{img:'sala',t:()=>nTail()?`<p>En la última fila, un hombre con sombrero no mira la pantalla. Mira la <b>ventanilla de la cabina</b>. Te han seguido. Si subes ahora, les enseñas el camino.</p>`:`<p>Nadie que importe: un soldado de permiso, dos señoras, un borracho. Nadie mira hacia arriba.</p>`,
+  o:()=>[['Subir a la cabina de proyección','cabina_puerta'],nTail()?['Salir y despistarlos','granvia']:['Sentarte a ver la película','pelicula'],['Volver a la calle','fenix'],['Esperar un rato','pelicula']]},
+ cabina_puerta:{img:'sala',t:`<p>Arriba, una puerta de chapa con un cartel: <b>Cabina · Prohibido el paso</b>. Dentro se oye el traqueteo del proyector y, por un instante, una tos de mujer que alguien ahoga.</p><p>Llamas. El proyector sigue, pero alguien se acerca a la puerta. <q>¿Quién va?</q></p>`,
+  o:()=>[['Decir tu nombre','tomasin_nombre'],['Decir que vienes de parte de Lola','tomasin_lola'],has('cerillas')?['Pasar las cerillas por debajo de la puerta','tomasin_cerillas']:['Echar la puerta abajo','tomasin_fuerza'],['Bajar a la sala','fenix_sala']]},
+ tomasin_nombre:{img:'sala',t:`<p><q>Me llamo Sotelo. Soy detective.</q></p><p><q>Aquí no hay nadie que necesite un detective</q>, contesta una voz joven, temblorosa. <q>Váyase o llamo al acomodador.</q></p>`,o:()=>N.cabina_puerta.o().filter(o=>o[1]!=='tomasin_nombre').concat([['Insistir','tomasin_fuerza']])},
+ tomasin_lola:{img:'sala',t:`<p><q>Aquí no hay ninguna Lola</q>, dice la voz joven. Y detrás, más baja, cansada, una voz de mujer que has oído en los discos: <q>Déjale pasar, Tomás. Si fuera de ellos, no llamaría.</q></p><p>El cerrojo se descorre.</p>`,o:[['Entrar en la cabina','cabina_entrar'],['Preguntarle al chico antes','tomasin_habla'],['Mirar atrás, a la sala','sala_espectadores'],['Marcharte','fenix']]},
+ tomasin_cerillas:{img:'sala',t:`<p>Deslizas la caja de cerillas por debajo de la puerta. Un silencio. Luego, el cerrojo. Un chico flaco con gafas, en camiseta, con una llave inglesa en la mano, te mira de arriba abajo. <q>Eso lo escribió ella. ¿Quién se lo ha dado?</q></p>`,o:[['Entrar en la cabina','cabina_entrar'],['Explicarle de dónde lo sacaste','tomasin_habla'],['Mirar atrás, a la sala','sala_espectadores'],['Marcharte','fenix']]},
+ tomasin_fuerza:{img:'sala',on:()=>set('ruido'),t:`<p>Das un empujón con el hombro. La puerta aguanta. Al segundo empujón se abre de golpe y un chico flaco con gafas te apunta con una <b>llave inglesa</b>, temblando. Detrás de él, al fondo de la cabina, hay una mujer.</p><p>Abajo, en la sala, alguien ha oído los golpes.</p>`,o:[['Entrar en la cabina','cabina_entrar'],['Hablar con el chico','tomasin_habla'],['Mirar atrás, a la sala','sala_espectadores'],['Marcharte','fenix']]},
+ tomasin_habla:{img:'sala',t:`<p><q>Me llamo Tomás</q>, dice el chico. <q>Lleva aquí tres días, sin salir, comiendo lo que le subo. Si le hace daño, le mato. Se lo juro por mi madre.</q></p><p>Lo dice con una llave inglesa en la mano y ganas de llorar.</p>`,o:[['Entrar en la cabina','cabina_entrar'],['Prometerle que vienes a ayudar','cabina_entrar'].map((x,i)=>i?x:'Jurarle que vienes a ayudarla'),['Mirar atrás, a la sala','sala_espectadores'],['Marcharte','fenix']]},
+ cabina_entrar:{go:()=>has('chivato')||nTail()||has('ruido')&&has('seguido')&&!has('despiste')?'cabina_redada':'cabina'},
+ cabina:{img:'cabina',on:()=>set('fenix_visto'),t:()=>has('confia')?`<p>Lola ha bajado el revólver. Se sienta en un taburete, entre las latas de película, y enciende un cigarro con manos que ya no tiemblan tanto. <q>Le escucho, Sotelo. Pero dese prisa: el tren sale a las seis.</q></p>`
+  :`<p>La cabina es estrecha y caliente, llena de latas de película. El proyector traquetea y lanza su haz por la ventanilla. Junto a él, con un abrigo claro y la cara sin maquillar, está <b>Lola Montiel</b>.</p><p>Te apunta con un <b>revólver</b> pequeño, de señora. <q>Un paso más y disparo. ¿Quién le manda?</q></p>`,o:()=>has('confia')?nLolaConf():nLolaDuda()},
+ lola_hermana:{img:'lola',t:`<p><q>Su hermana. Rosario.</q></p><p>Lola se ríe, una risa seca que no tiene nada de risa. <q>Yo <b>no tengo hermana</b>, imbécil. ¿Cómo era? Elegante, con velo, tabaco americano.</q> No espera a que contestes. <q>Rosario Vidal. La querida de Quintana. Le han usado a usted de perro.</q></p>`,
+  o:[['Decirle que no lo sabías','lola_sin'],['Levantar las manos y esperar','lola_manos'],['Hablarle de lo que has visto esta noche','lola_nino'],['Ofrecerle ayuda','lola_ayuda']]},
+ lola_sin:{img:'lola',on:()=>set('confia','desenmascarada'),t:()=>`<p><q>Usted no tiene hermana. La mujer que me contrató trabaja para Quintana. ${has('sello')?'Esa foto que me dio es de una ficha de la Dirección General. ':''}Lo he sabido tarde, pero lo he sabido.</q></p><p>Lola te sostiene la mirada mucho rato. Luego baja el revólver, despacio. <q>Por lo menos es usted un perro que piensa.</q></p>`,o:nLolaConf},
+ lola_manos:{img:'lola',t:`<p>Levantas las manos. Ella te estudia con los ojos entornados, como si fuera a cantarte.</p><p><q>Tiene usted cara de perro apaleado</q>, dice al fin. <q>Como yo. Pero eso no me dice de quién es usted.</q></p>`,o:nLolaDuda},
+ lola_nino:{go:()=>has('vial')||has('nino')||has('recorte')?'lola_manolito':'lola_ayuda'},
+ lola_manolito:{img:'lola',on:()=>set('confia'),t:()=>`<p><q>He hablado con Engracia.</q>${has('vial')?' Sacas la ampolla vacía y la pones sobre una lata de película.':''} <q>Sé lo de Manolito.</q></p><p>A Lola se le descompone la cara. Baja el revólver. <q>Trescientas pesetas por un poco de agua con sal. Y quien firma los envíos es Arturo. Lo vi con mis propios ojos, en el garaje de Brenner.</q></p>`,o:nLolaConf},
+ lola_foto:{img:'lola',on:()=>set('sello'),t:`<p>Le enseñas la foto. Lola la mira y tuerce la boca. <q>Esa foto me la hicieron en la Dirección General, en el cuarenta y uno, el día que me ficharon por cantar en un sitio que no gustaba.</q></p><p><q>Si la tiene usted, se la ha dado la policía. ¿De quién es usted?</q></p>`,o:nLolaDuda},
+ lola_ayuda:{img:'lola',t:`<p><q>¿Ayuda?</q> Lola amartilla el revólver. <q>Todos los hombres que me han ofrecido ayuda querían algo a cambio. Dígame algo que sea verdad, Sotelo, o váyase.</q></p>`,o:nLolaDuda},
+ lola_libreta:{img:'lola',on:()=>set('libreta'),t:`<p>Lola duda. Luego saca del forro del abrigo una <b>libreta de tapas negras</b>. <q>Las cuentas de Arturo y de Brenner. Quién paga, quién cobra, a qué hospitales va el agua. Se la quité de la caja fuerte una noche que dormía.</q></p><p>Te la pone en la mano. <q>Guárdela usted. A mí me registrarán.</q></p>`,o:nLolaConf},
+ libreta_leer:{img:'objeto',t:`<p>Columnas de cifras y de iniciales. Fechas. Envíos a la Beneficencia, al Niño Jesús, a la Casa de Socorro. Cobros en Suiza. Y en la primera página, por si alguien dudaba: <b>«Q.»</b> y <b>«B.»</b>, mitad y mitad.</p><p>Con esto se hunde un comisario. O se compra un piso en la Castellana.</p>`,o:nLolaConf},
+ lola_tomasin:{img:'lola',t:`<p><q>Tomás me quiere desde que teníamos quince años. Yo no le quiero, y él lo sabe, y aun así me ha escondido aquí tres días.</q> Mira al chico, que finge revisar una bobina. <q>Hay hombres buenos, Sotelo. Pocos, y siempre los que no tienen dónde caerse muertos.</q></p>`,o:nLolaConf},
+ lola_ruiz:{img:'lola',t:()=>has('ruiz')?`<p><q>Ruiz ha visto las pruebas. Estará en el andén de Delicias a las seis menos cuarto.</q></p><p>Lola se muerde el labio. <q>Un policía decente. Eso tendría que verlo.</q> Asiente. <q>Está bien. Pero yo subo a ese tren.</q></p>`:`<p><q>¿La policía?</q> Lola se ríe. <q>La policía es Arturo, Sotelo. Si quiere que me fíe de un policía, tráigamelo con algo más que buenas palabras.</q></p>`,o:nLolaConf},
+ lola_tren:{img:'cabina',on:()=>set('lola','lola_fuera','tren'),t:`<p>Lola se pone el sombrero y se baja el ala sobre los ojos. Tomasín le da la maleta y un beso torpe en la mejilla. <q>Vete. Vete ya.</q></p><p>Bajáis por la escalera de artistas a la noche mojada. Lola se agarra a tu brazo como si fuerais una pareja que vuelve de bailar.</p>`,o:nRumbo},
+ cabina_esperar:{img:'cabina',on:()=>{S.t=Math.max(S.t,MAXT_NOIR-6);delete S.f.lola_fuera},t:()=>`<p>Os quedáis en la cabina mientras termina la película y empieza otra vez. Lola fuma, tú miras la puerta. Tomasín cambia las bobinas sin hacer ruido.</p><p>Cuando volvéis a salir son <b>${nHoraTxt()}</b>. Por la Gran Vía pasan los primeros barrenderos.</p>`,o:()=>[['Coger un taxi a Delicias','lola_salir'],['Ir andando a Delicias','lola_salir'],['Pasar por el bar Rayo','lola_rayo'],['Pasar por Sol','lola_sol']].map((o,i)=>[o[0],i<2?'delicias':o[1]==='lola_rayo'?'rayo':'comisaria'])},
+ cabina_redada:{img:'cabina',on:()=>set('lola','cara_a_cara'),t:`<p>Entras. Lola Montiel está junto al proyector, con un abrigo claro y un revólver de señora. No le da tiempo a decir nada: abajo, en la escalera de caracol, suenan <b>pasos</b>. Muchos, deprisa.</p><p>Lola te mira con un asco que duele. <q>Les has traído hasta aquí.</q></p>`,
+  o:()=>[['Huir por el ventanuco al tejado','tejado'],['Atrancar la puerta con la rebobinadora','redada_atrancar'],has('pistola')?['Sacar la pistola','redada_pistola']:['Levantar las manos','final_encargo'],['Entregarla','final_encargo']]},
+ redada_atrancar:{img:'cabina',t:`<p>Arrastras la mesa de rebobinar contra la puerta. Los golpes empiezan enseguida: culatas, hombros. <q>¡Abra, policía!</q> La chapa se abomba.</p><p>Tomasín señala un ventanuco alto que da al tejado. <q>Por ahí. Yo les entretengo.</q></p>`,
+  o:[['Salir al tejado con Lola','tejado'],['Encender los rollos de película para hacer humo','redada_humo'],['Esperar a que se cansen','final_encargo'],['Abrirles','final_encargo']]},
+ redada_humo:{img:'cabina',on:()=>set('humo'),t:`<p>Arrimas una cerilla a un rollo de nitrato. Arde como un periódico empapado en gasolina: una llamarada blanca y un humo negro que llena la cabina en segundos. Fuera, gritos, toses, alguien que grita «¡fuego!».</p><p>Tomasín abre el ventanuco y empuja a Lola hacia el tejado.</p>`,o:[['Salir al tejado detrás de ella','tejado'],['Ayudar a Tomasín a apagarlo','final_encargo'],['Bajar por la escalera entre el humo','final_encargo'],['Quedarte a cubrirles','tejado']].map((o,i)=>i===3?['Salir el último, cubriendo a Tomasín','tejado']:o)},
+ redada_pistola:{img:'cabina',t:`<p>Sacas la Star y disparas una vez contra la puerta, a la altura del techo. Los pasos se detienen en seco. Alguien grita que tiene un arma. Ganas veinte segundos.</p><p>Tomasín abre el ventanuco que da al tejado.</p>`,o:[['Salir al tejado con Lola','tejado'],['Disparar otra vez','redada_pistola2'],['Atrancar la puerta','redada_atrancar'],['Rendirte','final_encargo']]},
+ redada_pistola2:{img:'cabina',t:`<p>El segundo disparo hace saltar el cerrojo de la chapa. Te queda una bala. Al otro lado alguien se ríe, nervioso. <q>Le vamos a coser, Sotelo.</q></p>`,o:[['Salir al tejado con Lola','tejado'],['Atrancar la puerta','redada_atrancar'],['Encender los rollos de película','redada_humo'],['Rendirte','final_encargo']]},
+ tejado:{img:'tejado',on:()=>set('lola','cara_a_cara','lola_fuera'),t:`<p>Salís a los tejados de la Gran Vía bajo una lluvia que pica como arena. Las letras gigantes del <b>FÉNIX</b> zumban a vuestro lado. Lola se ha quitado los zapatos y los lleva en la mano.</p><p>Detrás, alguien asoma la cabeza por el ventanuco.</p>`,
+  o:[['Saltar al tejado de al lado','tejado_salto'],['Bajar por la escalera de incendios','tejado_bajar'],['Esconderos detrás del rótulo','tejado_rotulo'],['Volver dentro','final_encargo']]},
+ tejado_salto:{img:'tejado',t:()=>has('herido')?`<p>Saltas. Las costillas te fallan en el aire y caes de rodillas al borde del otro tejado, resbalando hacia la calle. Lola te agarra de la gabardina y tira con una fuerza que no esperabas.</p><p><q>Arriba, Sotelo. Usted no se me muere ahora.</q> Bajáis por un patio interior hasta un callejón.</p>`:`<p>Saltas el hueco entre los dos edificios. Lola salta detrás, descalza, y aterriza mejor que tú. Bajáis por un patio interior hasta un callejón de la calle del Desengaño.</p>`,o:()=>N.callejon_lola.o},
+ tejado_bajar:{img:'tejado',t:`<p>La escalera de incendios chirría con cada paso. Lola baja delante; tú vas detrás, mirando hacia arriba. Al llegar abajo, un tramo suelto cae al callejón con un estruendo que despierta a medio barrio.</p>`,o:()=>N.callejon_lola.o},
+ tejado_rotulo:{img:'tejado',t:`<p>Os agazapáis detrás de la <b>X</b> gigante del rótulo. El neón zumba a un palmo de vuestras caras. Dos hombres salen al tejado, miran a un lado y a otro, cegados por las letras, y vuelven a entrar.</p><p>Cuando bajáis por la escalera de incendios, el callejón está vacío.</p>`,o:()=>N.callejon_lola.o},
+ callejon_lola:{img:'callejon',on:()=>set('lola','confia','libreta'),t:`<p>En el callejón, Lola se apoya en la pared y respira. Tiene el pelo pegado a la cara y las medias rotas. Te mira por fin de otra manera.</p><p><q>Me has sacado de ahí. No sé si después de meterme tú, pero me has sacado.</q> Mete la mano en el forro del abrigo. Saca una <b>libreta de tapas negras</b> y te la da. <q>Guárdela usted. El tren sale a las seis, y Arturo lo sabe.</q></p>`,
+  o:[['Parar un taxi hacia Delicias','delicias'],['Llevarla a ver al inglés del bar Rayo','lola_hale'],['Llevarla a Sol, con Ruiz','lola_sol'],['Pedirle que te lo cuente todo','lola_historia']]},
+ lola_historia:{img:'lola',on:()=>set('confia','libreta'),t:`<p>Lola habla deprisa, en voz baja. Quintana fue su amante dos años. Un día la llevó al garaje de Brenner y vio las ampollas, la sal, los envíos al Niño Jesús. Luego murió Manolito.</p><p>La libreta que te ha dado son <b>sus cuentas</b>: se la quitó de la caja fuerte una noche que él dormía. <q>A mí me registrarán en la frontera. A usted, quizá no.</q></p>`,o:[['Parar un taxi hacia Delicias','delicias'],['Llevarla a ver al inglés del bar Rayo','lola_hale'],['Llevarla a Sol, con Ruiz','lola_sol'],['Hojear la libreta','libreta_leer2']]},
+ libreta_leer2:{img:'objeto',t:()=>N.libreta_leer.t,o:()=>N.lola_historia.o},
+ lola_hale:{go:()=>'rayo'},
+ lola_sol:{go:()=>'comisaria'},
+ /* ---- la estación de Delicias ---- */
+ delicias:{go:()=>has('lola')?N.anden_llegada.go():'estacion_sola'},
+ estacion_sola:{img:'anden',t:()=>`<p>La estación de <b>Delicias</b> es una catedral de hierro y cristal llena de vapor. En la vía dos espera el <b>expreso de Lisboa</b>, con la locomotora resoplando. Son ${nHoraTxt()}.</p><p>Hay más policía de paisano que viajeros. Todos miran hacia la entrada.</p>`,
+  o:[['Esperar a Lola en el andén','anden_espera'],['Preguntar al jefe de estación','anden_jefe'],['Comprar un billete tú también','anden_billete'],['Volver a la ciudad','taxi']]},
+ anden_jefe:{img:'anden',t:`<p>El jefe de estación consulta el reloj de bolsillo. <q>El expreso sale a las seis en punto, como siempre. Y hoy, ya ve, hay más policía que viajeros. Buscan a alguien.</q></p>`,o:()=>N.estacion_sola.o.filter(o=>o[1]!=='anden_jefe').concat([['Mirar el reloj de la estación','anden_reloj']])},
+ anden_reloj:{img:'anden',t:()=>`<p>El reloj de la estación marca <b>${nHoraTxt()}</b>. La aguja de los minutos salta con un chasquido que se oye por encima del vapor.</p>`,o:()=>N.estacion_sola.o},
+ anden_billete:{img:'anden',on:()=>set('billete_tuyo'),t:()=>`<p>En la ventanilla compras un billete a Lisboa${has('sobre')?' con el dinero del sobre de Rosario. Tiene gracia':''}. El empleado te mira la gabardina mojada y no dice nada.</p><p>Ahora tienes un sitio en ese tren. Falta saber para qué.</p>`,o:()=>N.estacion_sola.o.filter(o=>o[1]!=='anden_billete').concat([['Mirar a los policías','anden_jefe']])},
+ anden_espera:{img:'anden',on:()=>{S.t=Math.max(S.t,MAXT_NOIR-3);set('anden','lola','cara_a_cara')},t:`<p>Esperas en un banco, detrás de un periódico. A las seis menos cuarto, una mujer con velo y una maleta pequeña cruza el vestíbulo sin mirar a nadie. La reconoces por los andares. <b>Lola</b>.</p><p>No eres el único que la reconoce. Tres sombreros se despegan de las columnas al mismo tiempo, y en el andén aparece, fumando, el <b>comisario Quintana</b>.</p>`,o:()=>N.anden_quintana.o()},
+ anden_llegada:{go:()=>has('cara_a_cara')||has('chivato')||nTail()||has('trato')?'anden_quintana':'anden_guardia'},
+ anden_guardia:{img:'anden',on:()=>set('anden'),t:()=>`<p>Delicias, ${nHoraTxt()}. El <b>expreso de Lisboa</b> resopla en la vía dos, envuelto en vapor. Nadie os ha seguido. Lola aprieta tu brazo.</p><p>Al pie del vagón, una pareja de la <b>Guardia Civil</b> pide la documentación a todos los que suben. Lola lleva un pasaporte a nombre de Dolores Martín. No resistiría una mirada larga.</p>`,
+  o:()=>[has('sobre')?['Sobornarles con el sobre de Rosario','anden_soborno']:['Enseñarles tu vieja placa','anden_placa'],['Decir que es tu esposa','anden_esposa'],has('ruiz')?['Buscar a Ruiz en el andén','anden_ruiz_ok']:['Distraerlos mientras ella sube','anden_distraer'],['Correr con ella hacia el tren','anden_correr']]},
+ anden_soborno:{img:'anden',on:()=>delete S.f.sobre,t:`<p>Le tiendes al cabo el sobre de Rosario, doblado dentro del pasaporte. El cabo lo sopesa, lo guarda y devuelve el pasaporte. <q>Buen viaje, señora Martín.</q></p><p>Hay cierta justicia en que el dinero de Quintana pague la huida de Lola.</p>`,o:()=>N.anden_tren.o()},
+ anden_placa:{img:'anden',t:`<p>Sacas la placa que debiste devolver hace cinco años. <q>Brigada de Investigación. La señora viene conmigo.</q> El cabo la mira poco, porque nadie mira mucho una placa a las seis de la mañana.</p><p><q>Pasen.</q></p>`,o:()=>N.anden_tren.o()},
+ anden_esposa:{img:'anden',t:`<p><q>Es mi mujer. Va a ver a su madre, que está muy mala en Badajoz.</q> Lola se agarra a tu brazo y apoya la cabeza en tu hombro, con una tristeza tan buena que el cabo baja los ojos.</p><p><q>Que se mejore la señora.</q></p>`,o:()=>N.anden_tren.o()},
+ anden_distraer:{img:'anden',on:()=>set('distraccion'),t:`<p>Te acercas a los guardias con la gabardina abierta, preguntando a gritos por un baúl perdido. Mientras discutes, Lola sube por el otro extremo del vagón. El cabo te pide la documentación a ti, se la das, la mira despacio.</p><p>Cuando te la devuelve, Lola ya está dentro.</p>`,o:()=>N.anden_tren.o()},
+ anden_ruiz_ok:{img:'anden',on:()=>set('ruiz_anden'),t:`<p>Ruiz aparece entre el vapor, con el sombrero calado. Le enseña algo al cabo, que se cuadra. <q>La señora es testigo de la Dirección General. Va conmigo hasta la frontera.</q></p><p>Te guiña un ojo por encima del bigote.</p>`,o:()=>N.anden_tren.o()},
+ anden_correr:{img:'anden',t:`<p>Agarras a Lola y echáis a correr hacia el último vagón. <q>¡Alto!</q> Un guardia se echa el fusil a la cara. Lola llega al estribo; tú no. Un culatazo te tumba en el andén.</p><p>Lo último que ves, con la mejilla en el suelo, es el tren que arranca.</p>`,o:[['Levantar la cabeza','final_calabozo'],['Gritar su nombre','final_calabozo'],['Quedarte quieto','final_calabozo'],['Cerrar los ojos','final_calabozo']]},
+ anden_tren:{img:'anden',t:()=>`<p>Lola sube al estribo y se vuelve. El vapor le borra los pies y la maleta. <q>${has('libreta')?'¿Y la libreta, Sotelo?':'Gracias, Sotelo.'}</q></p><p>El jefe de estación levanta el banderín.</p>`,
+  o:()=>[has('billete_tuyo')?['Subir al tren con ella','fin_contigo']:['Darle un beso','fin_beso'],has('libreta')?['Dársela para que la lleve a Lisboa','fin_libreta']:['Decirle adiós con el sombrero','fin_tren'],has('libreta')&&has('ruiz')?['Quedártela para Ruiz','fin_ruiz']:['Pedirle que te mande una postal','fin_postal'],['Darte la vuelta sin mirar','fin_tren']]},
+ fin_contigo:{go:()=>{set('contigo');return N.fin_tren.go()}},
+ fin_beso:{go:()=>{set('beso');return N.fin_tren.go()}},
+ fin_postal:{go:()=>{set('postal');return N.fin_tren.go()}},
+ fin_libreta:{go:()=>{set('libreta_lola');return N.fin_tren.go()}},
+ fin_ruiz:{go:()=>'final_justicia'},
+ fin_tren:{go:()=>has('hale')?'final_verdad':has('ruiz_anden')&&has('libreta')&&!has('libreta_lola')?'final_justicia':'final_expreso'},
+ anden_quintana:{img:'anden',on:()=>set('anden','cara_a_cara','lola'),t:()=>`<p>En el andén, entre el vapor, el comisario <b>Quintana</b> fuma con dos hombres a la espalda.${has('desenmascarada')||has('chivato')?' A su lado, con el velo levantado, <b>Rosario</b> te mira sin ninguna emoción.':''}</p><p><q>Buenos días, Sotelo. Puntual, como el tren.</q> Uno de sus hombres agarra a Lola del brazo. <q>La señorita se viene conmigo. Y usted me da la libreta, se vuelve a su despacho y aquí no ha pasado nada.</q></p>`,
+  o:()=>[has('pistola')?['Sacar la pistola','final_tiroteo']:['Abalanzarte sobre él','final_encargo'],has('libreta')?['Ofrecerle la libreta a cambio de Lola','final_canje']:['Suplicarle','anden_suplica'],
+   has('hale')?['Decirle que la libreta ya va camino de Londres','anden_hale']:has('ruiz')?['Hacer una señal a Ruiz','final_justicia']:['Gritar para que se entere toda la estación','anden_grito'],has('hale')&&has('ruiz')?['Hacer una señal a Ruiz','final_justicia']:['Rendirte','final_encargo']]},
+ anden_suplica:{img:'anden',t:`<p><q>Déjela ir. Por favor. No tiene nada. Solo quiere irse.</q></p><p>Quintana se ríe con el cigarro en la boca. <q>Todos quieren irse, Sotelo. Por eso hay tantos policías.</q> Hace una seña a sus hombres.</p>`,o:()=>[['Gritar para que se entere toda la estación','anden_grito'],has('pistola')?['Sacar la pistola','final_tiroteo']:['Abalanzarte sobre él','final_encargo'],['Mentirle: la libreta la tiene un periodista','anden_farol'],['Bajar la cabeza','final_encargo']]},
+ anden_farol:{img:'anden',t:`<p><q>La libreta la tiene un periodista inglés. Si a ella le pasa algo, mañana la lee medio mundo.</q></p><p>Quintana te mira largo rato. Luego tira el cigarro a la vía. <q>Miente usted fatal, Sotelo. Siempre mintió fatal.</q></p>`,o:[['Gritar para que se entere toda la estación','anden_grito'],['Abalanzarte sobre él','final_encargo'],['Rendirte','final_encargo'],['Pedirle que te lleve a ti en su lugar','final_encargo']].map((o,i)=>i===3?['Ofrecerte tú a cambio','final_encargo']:o)},
+ anden_grito:{img:'anden',on:()=>set('grito'),t:`<p><q>¡Socorro! ¡Se llevan a una mujer!</q> Lo gritas con toda la voz que te queda. Cien cabezas se vuelven a la vez: viajeros, mozos, una pareja de la Guardia Civil que no sabe quién es Quintana. Por un segundo, los hombres del comisario dudan.</p><p>Es suficiente. Lola se suelta y corre hacia el tren, que ya se mueve.</p>`,o:[['Correr detrás de ella','final_calabozo'],['Ponerte delante de Quintana','final_calabozo'],['Seguir gritando','final_calabozo'],['Quedarte quieto, mirando el tren','final_calabozo']]},
+ anden_hale:{img:'anden',on:()=>set('libreta_lola'),t:()=>`<p><q>Anoche un periodista del <i>Times</i> fotografió cada página de la libreta. Las fotos salen hoy para Londres en la valija. Si a ella o a mí nos pasa algo, salen antes.</q></p><p>Quintana te mira. Mira a Lola. Hace cuentas, como siempre. Luego, muy despacio, hace una seña y su hombre la suelta.</p><p><q>Váyase a Lisboa, señorita. Y usted, Sotelo, cómprese un billete también.</q></p>`,o:()=>N.anden_tren.o()},
+ /* ---- los finales ---- */
+ final_verdad:{img:'amanecer',end:'Final: Primera plana',t:()=>`<p>El expreso sale a las seis en punto y se lleva a Lola entre el vapor${has('contigo')?', y a ti con ella, en el asiento de enfrente':''}.</p><p>Diez días después, el <i>Times</i> de Londres publica en primera plana las fotos de Hale: <b>«Penicilina de agua en el Madrid de Franco»</b>. Nadie en España lo lee, pero lo leen en Washington. El comisario Quintana es trasladado a Fernando Poo por «razones de servicio». Brenner embarca para Buenos Aires. Los envíos de agua al Niño Jesús se acaban.</p><p>${has('contigo')?'Desde Lisboa, Lola y tú le mandáis a Engracia una postal con el mar.':'En marzo, Engracia recibe una postal de Lisboa. Solo tiene dibujado el mar.'}</p>`},
+ final_expreso:{img:'amanecer',end:'Final: El expreso de Lisboa',t:()=>`<p>El expreso sale a las seis en punto y se lleva a Lola entre el vapor${has('contigo')?', y a ti con ella, en el asiento de enfrente':''}. ${has('beso')?'Todavía te sabe la boca a su carmín.':''}</p><p>En Madrid no cambia nada. Quintana sigue en su despacho de la cuarta planta y la penicilina de Brenner sigue llegando, aguada, a los hospitales.${has('libreta')&&!has('libreta_lola')?' La libreta negra duerme en tu cajón, junto a la Star, esperando a alguien con valor para leerla.':has('libreta_lola')?' La libreta viaja a Lisboa en el forro de un abrigo claro.':''}</p><p>${has('postal')||has('contigo')?'En marzo llega una postal de Lisboa: el mar, y una sola palabra: «Gracias».':'Lola está viva. Esta noche, eso es lo único que has ganado. En tu oficio, casi nunca se gana tanto.'}</p>`},
+ final_justicia:{img:'sol',end:'Final: Traslado forzoso',t:()=>`<p>Ruiz se lleva la libreta${has('lola')?' y a Lola':''} directamente al despacho del Director General, a las siete de la mañana, sin afeitar. Durante tres días no se sabe nada. Luego, una nota en el Boletín: el comisario Arturo Quintana, <b>trasladado</b> a Canarias. Brenner, expulsado del país.</p><p>No hay juicio: en este país los comisarios no van a juicio. Pero los envíos de agua se acaban.</p><p>Un mes después, Lola vuelve a cantar en el Bagdad. La primera canción te la dedica sin decir tu nombre.</p>`},
+ final_canje:{img:'anden',end:'Final: El canje',t:`<p>Le das la libreta. Quintana la hojea, satisfecho, y se la guarda en el bolsillo interior de la gabardina, junto al corazón, si lo tiene. Hace una seña y su hombre suelta a Lola.</p><p>Ella sube al tren sin mirarte. Lo entiendes: le has salvado la vida vendiendo lo único que la hacía valiente.</p><p>Quintana te da una palmada en el hombro. <q>Ve usted, Sotelo. Al final todos sabemos hacer cuentas.</q> Esa noche, en el Niño Jesús, alguien recibe una ampolla de agua con sal.</p>`},
+ final_tiroteo:{img:'anden',end:'Final: Humo y vapor',t:`<p>Sacas la Star y disparas las tres balas que te quedan. Quintana cae de espaldas sobre el andén con el cigarro todavía en la boca. El hombre que sujetaba a Lola la suelta para sacar su pistola, y te alcanza en el costado.</p><p>Desde el suelo, entre el vapor, ves a Lola subir al tren. El expreso arranca a las seis en punto.</p><p>Te curan para poder juzgarte. Treinta años. En la cárcel de Carabanchel, un preso viejo canta <i>Tatuaje</i> en las noches de verano, y tú cierras los ojos.</p>`},
+ final_encargo:{img:'sol',end:'Final: El encargo',t:()=>`<p>Se llevan a Lola en un coche negro hacia la Puerta del Sol. Ella no grita. No te mira.</p><p>A la semana, Rosario sube a tu despacho y deja otro sobre en la mesa. <q>Las otras doscientas, como le prometí. Ha sido usted <b>muy útil</b>.</q></p><p>Nadie vuelve a ver a Lola Montiel. En el Bagdad, la rubia sigue sin llegar a las notas altas. Y tú sigues mirando el rótulo del hotel encenderse y apagarse, rojo, rojo, rojo, como una herida que no cierra.</p>`},
+ final_trato:{img:'despacho',end:'Final: Veinticinco mil pesetas',t:`<p>Marcas el número. Lo coge Rosario al primer timbrazo. Le dices dónde está Lola con la voz de otro.</p><p>Al día siguiente hay un sobre de veinticinco mil pesetas en tu mesa. Con eso se compra un piso en Argüelles, un coche, la licencia que te quitaron. No te compras nada.</p><p>Te sientas en el despacho a oscuras y miras el rótulo del hotel encenderse y apagarse. No duermes esa noche. Ni la siguiente.</p>`},
+ final_rio:{img:'rio',end:'Final: El Manzanares',t:`<p>Te atan las manos con cable de embalar y te meten en el maletero de un coche que huele a éter. El viaje es corto. Al bajar oyes el agua: el Manzanares, crecido por la lluvia, bajo el puente de Segovia.</p><p><q>El comisario te lo advirtió</q>, dice uno. El agua está tan fría que ni siquiera duele.</p><p>Dos días después, el <i>ABC</i> publica una línea entre los sucesos: «Hallado en el río el cadáver de un antiguo agente, al parecer por accidente».</p>`},
+ final_calabozo:{img:'comisaria',end:'Final: Los sótanos de Sol',t:()=>`<p>Te bajan a los sótanos de la Dirección General por una escalera que no sale en los planos. Allí no hay ventanas ni relojes. Hay preguntas, siempre las mismas, a todas horas.</p><p>${has('lola')&&has('grito')?'Lo único que te sostiene es el recuerdo del tren arrancando con Lola dentro.':has('lola')?'Lo único que sabes de Lola es que no la has vuelto a ver.':'Nadie sabe que estás aquí. Nadie va a buscar a Lola.'}</p><p>Te sueltan a los tres meses, más delgado y más viejo, en la Puerta del Sol, un día de sol. El reloj de Gobernación sigue en hora. Es lo único que funciona en este país.</p>`},
+ final_seis:{img:'rio',end:'Final: Las seis en punto',t:`<p>A las seis en punto, el expreso de Lisboa sale de Delicias. Lola no va en él.</p><p>Dos días después, un barquero encuentra en el Manzanares, enganchado en las cañas, un abrigo de entretiempo de mujer, de color claro. En el forro descosido no hay nada.</p><p>Tú sigues cobrando las doscientas pesetas de Rosario. Llegaste tarde. En este oficio, llegar tarde es la única manera de llegar.</p>`},
+};
+
+// [lluvia, ciudad, zumbido de neón, filtro de interior]
+const AMB_NOIR={despacho:[.5,.25,.35,900],granvia:[1,.9,.25,14000],bagdad:[.08,.15,0,700],camerino:[.08,.1,.2,600],callejon:[.9,.4,.15,14000],rayo:[.25,.35,.1,800],taxi:[.75,.6,0,1200],metro:[0,.9,.1,2500],
+ corrala:[.8,.3,0,14000],cuarto:[.5,.2,0,900],sol:[1,.7,0,14000],comisaria:[.2,.2,.3,700],almacen:[.4,.35,.2,1000],fenix:[1,.8,.5,14000],sala:[.05,.2,0,600],cabina:[.15,.2,.1,700],tejado:[1.2,.7,.6,14000],
+ anden:[.3,.7,.1,6000],rio:[.8,.35,0,14000],amanecer:[0,.4,0,6000],rosario:[.4,.2,.3,900],lola:[.1,.2,.1,700],quintana:[.15,.2,.3,700],brenner:[.08,.15,0,700],paco:[.2,.3,.1,800],pura:[.4,.2,0,900],
+ ruiz:[.2,.2,.3,700],hale:[.2,.3,.1,800],objeto:[.3,.2,.2,900]};
+const OUT_NOIR=['granvia','callejon','corrala','sol','fenix','tejado','rio','amanecer'];
+const PL_NOIR={despacho:'El despacho',granvia:'La Gran Vía',bagdad:'El Bagdad',camerino:'El camerino de Lola',callejon:'Un callejón',rayo:'El bar Rayo',taxi:'En un taxi',metro:'El metro',corrala:'La corrala de Lavapiés',cuarto:'El cuarto de Lola',
+ sol:'La Puerta del Sol',comisaria:'La Dirección General',almacen:'El garaje de Brenner',fenix:'El cine Fénix',sala:'La sala del Fénix',cabina:'La cabina de proyección',tejado:'Los tejados',anden:'Estación de Delicias',rio:'El Manzanares',amanecer:'El amanecer',
+ rosario:'Con Rosario',lola:'Con Lola',quintana:'Con Quintana',brenner:'Con Brenner',paco:'Con Paco',pura:'Con doña Pura',ruiz:'Con Ruiz',hale:'Con Mr. Hale',objeto:'Examinando algo'};
+const SND_NOIR={copa:'pour',copa2:'match',copa_sola:'pour',ventana:'creak',rechazar:'coins',echar:'door steps',rosario_adios:'door',cajon:'drawer cock',foto_ver:'page',
+ telefono:'dial',telefono_bar:'dial',llamar_ruiz:'ring',llamar_rosario:'ring',llamar_bagdad:'ring',llamar_hora:'ring',chivatazo:'hangup',rosario_descubierta:'hangup',
+ granvia:p=>['despacho','inicio','rosario_adios','echar','cajon','foto_ver','copa_sola','telefono','rosario_descubierta'].includes(p)?'steps honk':'honk',metro:'steps subway',metro_salto:'subway',metro_tren:'subway',taxi:'carstart',taxi_vuelta:'brake',
+ portero_propina:'coins door',portero_lola:'door',bagdad_cocina:'door',camerino_forzar:'lock door',tocador:'drawer pickup',espejo:'glass',abrigo:'page',mesa:'glass',brenner_tarjeta:'pickup',brenner_pen:'glass punch',insultar:'punch',
+ callejon_golpes:'punch punch',puerta_atras:'door',basura:'rattle',paco:'pour',paco_lola:'coins',hale_fotos:'shutter',hale_brindis:'glass',
+ corrala:p=>p==='taxi'?'carstop':'',pura:'door',pura_llave:'key',cuarto_forzar:'snap door',cuarto:p=>p==='pura_llave'||p==='cuarto_cerrado'?'lock door':'',colchon:'page pickup',armario:'creak',engracia:'door',engracia_vial:'pickup',
+ sol:p=>p==='taxi'?'carstop':'',quintana:'steps door',quintana_trato:'page',quintana_golpe:'punch',comisaria:'steps',ruiz_si:'page',
+ almacen:'creak',almacen_tropiezo:'glass',almacen_luz:'switch',almacen_cajas:'pickup',almacen_albaran:'page',almacen_pillado:'door cock',almacen_pistola:'cock',almacen_huida:'glass shot fall',almacen_tarjeta:'steps',almacen_esconder:'steps',
+ fenix:p=>p==='taxi'?'carstop':'',fenix_sala:'door',cabina_puerta:'steps knock',tomasin_fuerza:'snap',tomasin_lola:'lock',tomasin_cerillas:'lock',cabina:p=>['tomasin_lola','tomasin_cerillas','tomasin_fuerza','tomasin_habla','cabina_puerta'].includes(p)?'door':'',
+ lola_libreta:'page',libreta_leer:'page',lola_tren:'steps',cabina_redada:'steps knock',redada_atrancar:'drawer knock',redada_humo:'match fire',redada_pistola:'shot',redada_pistola2:'shot',
+ tejado:'gust',tejado_salto:'fall',tejado_bajar:'clank fall',callejon_lola:'steps',
+ estacion_sola:'whistle',anden_guardia:'whistle steam',anden_quintana:'steam',anden_espera:'steam',anden_soborno:'coins',anden_correr:'punch fall',anden_grito:'gust',anden_hale:'steam',
+ final_verdad:'whistle sting',final_expreso:'whistle steam',final_justicia:'sting',final_canje:'whistle dark',final_tiroteo:'shot shot shot whistle',final_encargo:'carstart dark',final_trato:'dial dark',final_rio:'splash dark',final_calabozo:'door dark',final_seis:'whistle dark'};
+// efectos nuevos del noir
+Object.assign(FX,{
+ ring(t){for(let k=0;k<2;k++)for(let i=0;i<16;i++){tone(t+k*1.1+i*.05,i%2?1150:1300,.04,{type:'triangle',peak:.08})}return 2},
+ dial(t){let d=0;[3,7,2,5].forEach(n=>{for(let i=0;i<n;i++)nz(t+d+i*.09,.015,{type:'bandpass',f:2400,q:6,peak:.25});d+=n*.09+.35});return d},
+ hangup(t){thud(t,.3);nz(t,.03,{type:'highpass',f:2500,peak:.3});tone(t+.4,425,1.6,{peak:.05});return 2},
+ shot(t){nz(t,.04,{type:'highpass',f:800,peak:1});nz(t,.5,{type:'lowpass',f:2200,f2:200,peak:.9,buf:'brown'});tone(t,90,.4,{f2:40,peak:.6});flash('#ffffff');return .6},
+ cock(t){nz(t,.02,{type:'bandpass',f:3000,q:4,peak:.4});nz(t+.12,.02,{type:'bandpass',f:2200,q:4,peak:.5});return .3},
+ whistle(t){[523,659,784].forEach(f=>tone(t,f,1.6,{type:'sawtooth',peak:.05,a:.08,vib:[6,4]}));nz(t,1.6,{type:'bandpass',f:1800,q:2,peak:.06,a:.1});return 1.7},
+ steam(t){nz(t,1.4,{type:'highpass',f:1800,f2:600,peak:.35,a:.02});nz(t+.1,1.2,{type:'lowpass',f:500,peak:.2,buf:'brown'});return 1.2},
+ coins(t){for(let i=0;i<6;i++){const f=3000+Math.random()*2500;tone(t+i*.06+Math.random()*.03,f,.2,{peak:.05})}return .5},
+ shutter(t){for(let k=0;k<3;k++){nz(t+k*.45,.02,{type:'highpass',f:3500,peak:.4});nz(t+k*.45+.06,.02,{type:'bandpass',f:1800,q:3,peak:.3})}return 1.3},
+ subway(t){nz(t,3,{type:'lowpass',f:200,f2:700,peak:.6,a:1.2,buf:'brown'});tone(t+2.2,1900,.8,{type:'sawtooth',peak:.03,f2:1500});return 3},
+ brake(t){tone(t,1600,.9,{type:'sawtooth',peak:.05,f2:1200,vib:[30,60]});nz(t,.9,{type:'bandpass',f:2200,q:3,peak:.18});return 1},
+ carstart(t){nz(t,.4,{type:'lowpass',f:300,peak:.4,buf:'brown'});tone(t+.3,40,1.4,{type:'sawtooth',peak:.12,f2:70,a:.2});thud(t,.3);return 1.4},
+ carstop(t){tone(t,70,.8,{type:'sawtooth',peak:.1,f2:35});thud(t+.9,.35);return 1.2},
+ honk(t){[349,440].forEach(f=>tone(t,f,.35,{type:'square',peak:.035}));[349,440].forEach(f=>tone(t+.5,f,.25,{type:'square',peak:.03}));return .8},
+ switch(t){nz(t,.02,{type:'bandpass',f:2000,q:4,peak:.4});tone(t+.05,100,1,{type:'sawtooth',peak:.03,a:.1});return .4},
+ sting(t){[[466,.0],[440,.35],[392,.7],[349,1.05]].forEach(([f,d])=>tone(t+d,f,d>1?1.6:.32,{type:'sawtooth',peak:.06,a:.03,vib:[5.5,d>1?6:3]}));tone(t+1.05,58.3,1.6,{type:'triangle',peak:.18});return 2.4}
+});
+/* ---- el jazz del Bagdad: contrabajo que camina, piano a contratiempo, escobillas y una trompeta suelta ---- */
+const JAZZ={ch:[[73.4,87.3,110,130.8],[98,123.5,146.8,174.6],[65.4,82.4,98,123.5],[110,138.6,164.8,196]],
+ pno:[[349,440,523],[349,494,587],[330,392,494],[277,392,554]],scale:[587,659,698,784,880,988,1047]};
+function jtone(t,f,dur,peak,type='triangle',vib){const c=A.ctx,o=c.createOscillator();o.type=type;o.frequency.value=f;
+ if(vib){const l=c.createOscillator();l.frequency.value=vib[0];const lg=c.createGain();lg.gain.value=vib[1];l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+dur+.2)}
+ const g=c.createGain();env(g,t,.01,peak,dur);o.connect(g).connect(A.jz);o.start(t);o.stop(t+dur+.1)}
+function jazzBar(t){const sc=S.scene,vol={bagdad:1,camerino:.55,callejon:.4,brenner:.85,objeto:.4}[sc]||0;if(!vol)return;
+ const c=A.ctx;A.jz.frequency.setTargetAtTime({bagdad:4200,brenner:4200,camerino:800,callejon:500,objeto:700}[sc],c.currentTime,.3);A.jzg.gain.setTargetAtTime(vol*.9,c.currentTime,.3);
+ const i=(A.jzi=(A.jzi||0)+1)%4,q=.55,ch=JAZZ.ch[i];
+ ch.forEach((f,k)=>jtone(t+k*q,f,q*.9,.26,'triangle'));
+ [1,3].forEach(k=>JAZZ.pno[i].forEach(f=>jtone(t+k*q+.02,f,.18,.035,'triangle')));
+ for(let k=0;k<4;k++){nz(t+k*q,.18,{type:'bandpass',f:5200,q:.8,peak:.05,a:.04,dest:A.jz});nz(t+k*q+q*.66,.06,{type:'highpass',f:6000,peak:.04,dest:A.jz})}
+ if(A.jzi%2===0){let d=Math.random()*.4;for(let n=0;n<4+Math.random()*3|0;n++){const f=JAZZ.scale[Math.random()*JAZZ.scale.length|0];const L=[.27,.27,.55][Math.random()*3|0];jtone(t+d,f,L*.95,.045,'sawtooth',[5,3]);d+=L}}}
+// sonido del noir: lluvia, rumor de ciudad y zumbido de neón; jazz en el Bagdad, proyector en el Fénix, bocinas y silbatos
+const SOUND_NOIR={home:[0,0,0,3000],def:[.3,.3,.1,900],
+ layers:()=>{const c=A.ctx;A.jz=c.createBiquadFilter();A.jz.type='lowpass';A.jz.frequency.value=4200;A.jzg=c.createGain();A.jzg.gain.value=0;A.jz.connect(A.jzg).connect(A.master);
+  return [layer(A.white,'highpass',1100,.7,.1,0,0),layer(A.brown,'lowpass',230,.7,.42,.05,.15),oscLayer([100,100.6,150.3,200.8],'sawtooth','bandpass',320,2,.022,.31,.01)]},
+ loops:[{every:[2200,2200],when:()=>['bagdad','camerino','callejon','brenner'].includes(S.scene)&&!(S.node&&N[S.node].end),play:t=>jazzBar(t)},
+  {every:[2000,2000],when:()=>['cabina','sala'].includes(S.scene),play:t=>{for(let i=0;i<40;i++)nz(t+i*.05,.012,{type:'bandpass',f:S.scene==='sala'?900:1800,q:3,peak:S.scene==='sala'?.03:.09})}},
+  {every:[7000,19000],when:()=>['granvia','fenix','sol'].includes(S.scene),play:t=>Math.random()<.5?FX.honk(t):FX.carstop(t)},
+  {every:[9000,22000],when:()=>S.scene==='anden'&&!(S.node&&N[S.node].end),play:t=>Math.random()<.5?FX.steam(t):FX.whistle(t)},
+  {every:[1000,1000],when:()=>S.scene==='comisaria',play:t=>FX.tick(t)}]};
+// el mapa de Madrid: los sitios de esta noche
+const MAP_NOIR={
+ places:[{id:'despacho',label:'Despacho',node:'despacho',img:['despacho'],x:214,y:118},{id:'granvia',label:'Gran Vía',node:'granvia',img:['granvia','metro'],x:176,y:84},
+  {id:'bagdad',label:'Bagdad',node:'bagdad',img:['bagdad','camerino','brenner'],x:120,y:70},{id:'rayo',label:'Bar Rayo',node:'rayo',img:['rayo','paco','hale'],x:206,y:62},
+  {id:'fenix',label:'Cine Fénix',node:'fenix',img:['fenix','sala'],x:264,y:72},{id:'sol',label:'Sol',node:'sol',img:['sol','comisaria','ruiz','quintana'],x:214,y:152},
+  {id:'corrala',label:'Lavapiés',node:'corrala',img:['corrala','cuarto','pura'],x:250,y:206},{id:'almacen',label:'Embajadores',node:'almacen',img:['almacen'],x:180,y:222},
+  {id:'delicias',label:'Delicias',node:'delicias',img:['anden'],x:300,y:240}],
+ free:['despacho','granvia','bagdad','camerino','rayo','paco','hale','corrala','cuarto','pura','sol','comisaria','ruiz','fenix','sala','objeto','callejon','taxi','metro','brenner'],
+ block:()=>has('anden')||['almacen_pillado','cabina_redada','redada_atrancar','redada_humo','redada_pistola','redada_pistola2','camerino_puerta'].includes(S.node),
+ why:()=>has('anden')?'estás en el andén y el tren está a punto de salir.':'tienes algo más urgente delante.',
+ travel:p=>{if(['despacho','sol'].includes(p.id))delete S.f.despiste},
+ bg:()=>`<rect width="400" height="260" fill="#e4e1d6"/>${[...Array(26)].map((_,i)=>`<path d="M${i*16} 0V260" stroke="#d2cebf" stroke-width=".6"/>`).join('')}
+  <g stroke="#3a3a3a" fill="none" stroke-linecap="round"><path d="M40 86Q120 70 176 84T330 66" stroke-width="7"/><path d="M40 86Q120 70 176 84T330 66" stroke="#e4e1d6" stroke-width="4"/>
+  <path d="M176 84L214 152L250 206M214 152L180 222M214 152L120 150M214 152L330 160M250 206L300 240M214 118L176 84" stroke-width="2"/></g>
+  <path d="M20 250Q90 230 130 250T240 256" stroke="#7a8a9a" stroke-width="6" fill="none" opacity=".7"/><text x="60" y="246" font-family="Libre Baskerville,serif" font-size="9" fill="#5a6a7a" font-style="italic">Manzanares</text>
+  <text x="200" y="28" text-anchor="middle" font-family="Limelight,serif" font-size="16" fill="#1a1a1a">MADRID · 1947</text><circle cx="214" cy="152" r="14" fill="none" stroke="#1a1a1a" stroke-dasharray="2 2"/>
+  <path d="M360 200l10 0M365 195v10" stroke="#1a1a1a"/><text x="365" y="190" text-anchor="middle" font-size="9" fill="#1a1a1a">N</text>`};
+const STORY_NOIR={id:'granvia',key:'granvia',title:'Medianoche en la Gran Vía',blurb:'Madrid, 1947. Llueve neón sobre la Gran Vía. Un detective sin licencia busca a una cantante desaparecida antes de que salga el último tren.',
+  meter:'Hasta las seis',start:'inicio',N:N_NOIR,SC:SC_NOIR,ITEMS:ITEMS_NOIR,SND:SND_NOIR,AMB:AMB_NOIR,OUT:OUT_NOIR,PL:PL_NOIR,MAXT:MAXT_NOIR,map:MAP_NOIR,
+  timeout:()=>has('anden')?null:'final_seis',sound:SOUND_NOIR,
+  theme:{bg:'#0a0a0a',panel:'#111111',ink:'#ececec',mute:'#9c9c9c',amb:'#ff4d6a',line:'#2a2a2a',btn:'#191919',btnh:'#242424',btnb:'#3a3a3a',title:'#f4f4f4',tf:'"Limelight",serif',bf:'"Libre Baskerville",Georgia,serif',fl:'#ffffff'}};
 const STORIES=[
  {id:'faro',key:'faro',title:'El Faro de Punta Gris',blurb:'Naufragas en plena tormenta. Un faro apagado y un barco rumbo al arrecife.',meter:'Barco',start:'inicio',
   N:N_FARO,SC:SC_FARO,ITEMS:ITEMS_FARO,SND:SND_FARO,AMB:AMB_FARO,OUT:OUT_FARO,PL:PL_FARO,MAXT:MAXT_FARO,map:MAP_FARO,
   timeout:()=>has('encendido')?null:'naufragio',sound:SOUND_FARO},
  STORY_VAL,
+ STORY_NOIR,
 ];
 const endCount=()=>Object.values(N).filter(n=>n.end).length;
 const THEME_KEYS=['bg','panel','ink','mute','amb','line','btn','btnh','btnb','title','tf','bf','fl'];
