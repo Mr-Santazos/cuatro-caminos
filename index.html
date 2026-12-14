@@ -945,15 +945,11 @@ function nightAmb(on,now){const c=A.ctx,t=c.currentTime;
   A.night.gain.cancelScheduledValues(t);A.night.gain.setTargetAtTime(on?1:0,t,on?(now?.3:1):.12)}
 function nightLoop(f,a,b){setTimeout(()=>{try{if(A.on&&!$('home').hidden)f()}catch(e){}nightLoop(f,a,b)},a+Math.random()*(b-a))}
 function nPan(x,dest){const c=A.ctx;if(!c.createStereoPanner)return dest||A.night;const p=c.createStereoPanner();p.pan.value=x;p.connect(dest||A.night);return p}
-// cada segundo: rachas de la brisa, el trino lejano, tres grillos cerca (cada uno con su tono, su ritmo y su sitio) y otros más lejos
+// cada segundo: rachas de la brisa, el trino lejano y un par de grillos a lo lejos, cada uno con su tono, su ritmo y su sitio
 function nightCrickets(){const c=A.ctx,now=c.currentTime,end=now+1.1;
   if(Math.random()<.35){const r=Math.random();A.nBz.gain.setTargetAtTime(.008+r*r*.03,now,1.4);A.nBzF.frequency.setTargetAtTime(900+r*900,now,1.4)}
-  if(Math.random()<.2)A.nTr.gain.setTargetAtTime(Math.random()<.3?0:.003+Math.random()*.005,now,3);
-  A.nCr=A.nCr||[{f:4350,pan:-.55,gap:.58,n:4,v:.045},{f:4720,pan:.5,gap:.74,n:3,v:.035},{f:5050,pan:.1,gap:1.05,n:5,v:.024}];
-  A.nCr.forEach(k=>{if(!k.out)k.out=nPan(k.pan);if(!k.next||k.next<now)k.next=now+.05+Math.random()*k.gap;
-    for(;k.next<end;k.next+=k.gap*(.96+Math.random()*.08)){if(Math.random()<.025){k.next+=2+Math.random()*6;continue}
-      chirp(k.next,k.f*(1+(Math.random()-.5)*.006),k.n,k.v*(.75+Math.random()*.25),k.out)}});
-  A.nFc=A.nFc||[-.9,-.3,.35,.85].map(p=>({pan:p,f:3900+Math.random()*1300,gap:.5+Math.random()*.6}));
+  if(Math.random()<.2)A.nTr.gain.setTargetAtTime(Math.random()<.3?0:.004+Math.random()*.005,now,3);
+  A.nFc=A.nFc||[-.6,.55].map(p=>({pan:p,f:3900+Math.random()*1300,gap:.5+Math.random()*.6}));
   A.nFc.forEach(k=>{if(!k.out)k.out=nPan(k.pan,A.nDist);if(!k.next||k.next<now)k.next=now+Math.random()*k.gap;
     for(;k.next<end;k.next+=k.gap*(.95+Math.random()*.1))if(Math.random()<.85)chirp(k.next,k.f,3,.009+Math.random()*.007,k.out)})}
 // un chirrido de grillo: 3 a 5 golpes de unos 16 ms con la nota cayendo un poco y un armónico débil
