@@ -39,8 +39,10 @@ Una colección de aventuras conversacionales en primera persona, del estilo de l
 
 Es un único archivo de unas 4100 líneas. Todo el script está dentro de un bloque `{ … }`.
 
+Hay dos scripts: `#cc-main` (el juego) y `#cc-app` (instalación y aviso de versión nueva). Su texto y `<meta name="cc-version">` forman la firma con la que la app detecta que hay versión nueva: si un cambio toca solo HTML o CSS, sube `cc-version`.
+
 1. `<head>`: fuentes, variables de color y `prefers-reduced-motion`.
-2. Portada: `#home`, una sección fija con su SVG y `#list`.
+2. Pantalla de entrada `#splash` (título e «Iniciar») y portada: `#home`, una sección fija con su SVG, el altavoz `#hsnd`, el aviso `#hupd` y `#list`.
 3. Juego: `.view` con `#flash`, el HUD (`#ttl`, `#mlab` y `#mt`, que es el medidor) y `.panel` (`#inv`, botones `#snd`/`#sv`/`#hm`, `#txt`, `#opts`).
 4. El diálogo `#dlg` de partidas y el aviso flotante `#toast`.
 5. Script, por partes:
@@ -335,6 +337,7 @@ Añadidos con Medianoche en la Gran Vía: ring (teléfono), dial (marcar), hangu
 34. **Botón «atrás» del móvil:** dentro de una historia vuelve a la portada en vez de cerrar la página. Al entrar en una historia se añade una entrada al historial con `history.pushState({cc:1},'')` (sin cambiar la URL) y `popstate` cierra los diálogos y llama a `showHome()`; el botón Inicio consume esa entrada con `history.back()` (con `showHome()` de respaldo a los 400 ms).
 35. **Pantalla de entrada sin transparencias:** el panel de abajo de `#splash` es opaco desde el primer instante (solo aparecen poco a poco el título y el botón) y `#splash` va en el HTML antes que `#home`, así la lista de historias no se intuye al abrir.
 36. **Altavoz en la portada:** botón redondo arriba a la izquierda de la ilustración (`#hsnd`) para activar o quitar el sonido; hace lo mismo que el botón Sonido de la barra (misma preferencia `faro-sonido`) y su icono muestra ondas o una cruz.
+37. **Aviso de versión nueva:** la app instalada podía abrir una copia vieja. Ahora, a los 4 s de abrir y cada vez que vuelves a la app (como mucho cada 2 minutos), se descarga la página con `fetch(..., {cache:'reload'})` y se compara su firma (`<meta name="cc-version">` y el texto de los scripts `#cc-main` y `#cc-app`) con la cargada; si cambia, sale en la portada el botón «Hay una versión nueva · Actualizar» (`#hupd`), que recarga. **Al cambiar solo HTML o CSS sin tocar los scripts, hay que subir `cc-version`.**
 
 ## Pendiente o ideas
 
